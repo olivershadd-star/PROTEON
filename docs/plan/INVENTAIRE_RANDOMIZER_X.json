@@ -1,0 +1,5687 @@
+{
+  "revision": "c6799d450abbd2eebb32a3429a93b632db3cc255",
+  "count": 84,
+  "method": "39 executed core descriptors + 45 imported registration declarations; no full plugin catalog execution",
+  "modules": [
+    {
+      "id": "CLOCK",
+      "family": "Sequenceurs",
+      "help": "Horloge calee sur le tempo du morceau",
+      "ins": [],
+      "outs": [
+        "1/16",
+        "1/8",
+        "1/4",
+        "BAR"
+      ],
+      "params": [],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1673,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "TRIGSEQ",
+      "family": "Sequenceurs",
+      "help": "Sequenceur de declenchements pour les batteries",
+      "ins": [],
+      "outs": [
+        "TRIG",
+        "GATE",
+        "ACC",
+        "VEL"
+      ],
+      "params": [
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SWING",
+          "min": 0,
+          "max": 0.4,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CHANCE",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SHIFT",
+          "min": 0,
+          "max": 15,
+          "default": 0,
+          "steps": 16,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "GATELEN",
+          "min": 0.05,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ALIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1674,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "STEPSEQ",
+      "family": "Sequenceurs",
+      "help": "Sequenceur de notes 16 pas avec accents et slides",
+      "ins": [
+        "TRANS"
+      ],
+      "outs": [
+        "PITCH",
+        "GATE",
+        "TRIG",
+        "ACC",
+        "SLIDE"
+      ],
+      "params": [
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SWING",
+          "min": 0,
+          "max": 0.4,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "GATELEN",
+          "min": 0.05,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCT",
+          "min": -3,
+          "max": 2,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CHANCE",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ALIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1677,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "EUCLID",
+      "family": "Sequenceurs",
+      "help": "Rythme euclidien (pas, coups, rotation)",
+      "ins": [],
+      "outs": [
+        "TRIG",
+        "INV",
+        "GATE"
+      ],
+      "params": [
+        {
+          "name": "STEPS",
+          "min": 2,
+          "max": 32,
+          "default": 16,
+          "steps": 31,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "HITS",
+          "min": 0,
+          "max": 32,
+          "default": 5,
+          "steps": 33,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ROT",
+          "min": 0,
+          "max": 31,
+          "default": 0,
+          "steps": 32,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ALIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1680,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "HARMONY",
+      "family": "Sequenceurs",
+      "help": "Progression d'accords qui garde le morceau dans la tonalite",
+      "ins": [],
+      "outs": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "ROOT",
+        "TRANS",
+        "CHANGE"
+      ],
+      "params": [
+        {
+          "name": "TYPE",
+          "min": 0,
+          "max": 5,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCT",
+          "min": -2,
+          "max": 2,
+          "default": 0,
+          "steps": 5,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SPREAD",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 2,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1683,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "RANDOM",
+      "family": "Sequenceurs",
+      "help": "Notes aleatoires en boucle qui mutent lentement",
+      "ins": [],
+      "outs": [
+        "PITCH",
+        "GATE",
+        "TRIG",
+        "SMTH"
+      ],
+      "params": [
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CHANGE",
+          "min": 0,
+          "max": 1,
+          "default": 0.1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DENS",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RANGE",
+          "min": 0.3,
+          "max": 2,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCT",
+          "min": -3,
+          "max": 2,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1685,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "VCO",
+      "family": "Sources",
+      "help": "Oscillateur (sinus, triangle, scie, carre) avec deformation de phase de MS1",
+      "ins": [
+        "PITCH",
+        "FM",
+        "PWM"
+      ],
+      "outs": [
+        "SAW",
+        "SQR",
+        "TRI",
+        "SIN",
+        "MIX"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FINE",
+          "min": -0.5,
+          "max": 0.5,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WAVE",
+          "min": 0,
+          "max": 3,
+          "default": 2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "PW",
+          "min": 0.05,
+          "max": 0.95,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FMAMT",
+          "min": 0,
+          "max": 2,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WARP",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WMODE",
+          "min": 0,
+          "max": 9,
+          "default": 0,
+          "steps": 10,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIFT",
+          "min": 0,
+          "max": 1,
+          "default": 0.25,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1688,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SUPER",
+      "family": "Sources",
+      "help": "Sept dents de scie desaccordees",
+      "ins": [
+        "PITCH",
+        "DETUNE"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DETUNE",
+          "min": 0,
+          "max": 1,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "UMODE",
+          "min": 0,
+          "max": 7,
+          "default": 2,
+          "steps": 8,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIFT",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1691,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "7 scies internes"
+    },
+    {
+      "id": "ACID",
+      "family": "Sources",
+      "help": "Voix acid : filtre diode de MS1, accents, slide",
+      "ins": [
+        "PITCH",
+        "GATE",
+        "ACC",
+        "SLIDE",
+        "CUT"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "WAVE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 2,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CUTOFF",
+          "min": 60,
+          "max": 3000,
+          "default": 300,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RES",
+          "min": 0,
+          "max": 1,
+          "default": 0.7,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ENVMOD",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.05,
+          "max": 1.2,
+          "default": 0.25,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ACCENT",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FTYPE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 2,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1694,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FMVOICE",
+      "family": "Sources",
+      "help": "Voix FM 2 operateurs (calcul a 2x facon MODULAR)",
+      "ins": [
+        "PITCH",
+        "GATE",
+        "FM"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "RATIO",
+          "min": 0.25,
+          "max": 8,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "INDEX",
+          "min": 0,
+          "max": 3,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.02,
+          "max": 3,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "IDECAY",
+          "min": 0.01,
+          "max": 2,
+          "default": 0.15,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FEEDBACK",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SUSTAIN",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SWEEP",
+          "min": 0,
+          "max": 2,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1697,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "NOISE",
+      "family": "Sources",
+      "help": "Bruit blanc, rose, rouge et echantillonneur-bloqueur",
+      "ins": [
+        "TRIG"
+      ],
+      "outs": [
+        "WHITE",
+        "PINK",
+        "RED",
+        "S&H"
+      ],
+      "params": [
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1700,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "DRIFT",
+      "family": "Sources",
+      "help": "Nappe analogique 4 voix qui derive",
+      "ins": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "BRIGHT"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "DETUNE",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "BRIGHT",
+          "min": 0,
+          "max": 1,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIFT",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FTYPE",
+          "min": 0,
+          "max": 3,
+          "default": 0,
+          "steps": 4,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1702,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "4 hauteurs internes"
+    },
+    {
+      "id": "KICK",
+      "family": "Batteries",
+      "help": "Kick techno : balayage de hauteur, clic, saturation",
+      "ins": [
+        "TRIG",
+        "PITCH"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "PITCH",
+          "min": 30,
+          "max": 90,
+          "default": 50,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SWEEP",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "PTIME",
+          "min": 5,
+          "max": 120,
+          "default": 35,
+          "steps": 0,
+          "unit": "ms",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.08,
+          "max": 1.5,
+          "default": 0.45,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CLICK",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.15,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 200,
+          "max": 12000,
+          "default": 6000,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.9,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1705,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SNARE",
+      "family": "Batteries",
+      "help": "Caisse claire : peau resonante + timbre",
+      "ins": [
+        "TRIG"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min": 120,
+          "max": 400,
+          "default": 190,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 1000,
+          "max": 9000,
+          "default": 3500,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.04,
+          "max": 0.6,
+          "default": 0.18,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SNAPPY",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1708,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "CLAP",
+      "family": "Batteries",
+      "help": "Clap : 4 claquements irreguliers + salle",
+      "ins": [
+        "TRIG"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "DECAY",
+          "min": 0.05,
+          "max": 0.8,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 600,
+          "max": 3000,
+          "default": 1200,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SPREAD",
+          "min": 0,
+          "max": 1,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1710,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "HATS",
+      "family": "Batteries",
+      "help": "Charleston / cymbale : 6 carres + plaque resonante",
+      "ins": [
+        "TRIG"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "DECAY",
+          "min": 0.01,
+          "max": 1.5,
+          "default": 0.05,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 3000,
+          "max": 14000,
+          "default": 8000,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "METAL",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1712,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FMPERC",
+      "family": "Batteries",
+      "help": "Percussion FM : toms, bois, metal",
+      "ins": [
+        "TRIG",
+        "PITCH"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "PITCH",
+          "min": 40,
+          "max": 1200,
+          "default": 180,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RATIO",
+          "min": 0.5,
+          "max": 7,
+          "default": 1.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "INDEX",
+          "min": 0,
+          "max": 2,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.02,
+          "max": 1,
+          "default": 0.15,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SWEEP",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "NOISE",
+          "min": 0,
+          "max": 1,
+          "default": 0.1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.7,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1714,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "VCF",
+      "family": "Filtres",
+      "help": "Filtre resonant LP / BP / HP, 5 caracteres (filtres de MS1)",
+      "ins": [
+        "IN",
+        "CV",
+        "CV2"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "CUTOFF",
+          "min": 40,
+          "max": 16000,
+          "default": 1200,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RES",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MODE",
+          "min": 0,
+          "max": 2,
+          "default": 0,
+          "steps": 3,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CVAMT",
+          "min": 0,
+          "max": 6,
+          "default": 2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TYPE",
+          "min": 0,
+          "max": 4,
+          "default": 1,
+          "steps": 5,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1718,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "LPG",
+      "family": "Filtres",
+      "help": "Porte passe-bas facon vactrol",
+      "ins": [
+        "IN",
+        "CV"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "DECAY",
+          "min": 0.03,
+          "max": 2,
+          "default": 0.25,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "COLOR",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1721,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FOLD",
+      "family": "Filtres",
+      "help": "Replieur d'onde",
+      "ins": [
+        "IN",
+        "CV"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "AMOUNT",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SYM",
+          "min": -1,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1723,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "ADSR",
+      "family": "Modulation",
+      "help": "Enveloppe 4 etapes (ou AD declenchee)",
+      "ins": [
+        "GATE"
+      ],
+      "outs": [
+        "ENV"
+      ],
+      "params": [
+        {
+          "name": "ATTACK",
+          "min": 0.001,
+          "max": 4,
+          "default": 0.005,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DECAY",
+          "min": 0.01,
+          "max": 4,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SUSTAIN",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RELEASE",
+          "min": 0.01,
+          "max": 6,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MODE",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 2,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1726,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "STEPLFO",
+      "family": "Modulation",
+      "help": "LFO a pas : 16 valeurs qui defilent avec le morceau",
+      "ins": [],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "RATE",
+          "min": 0,
+          "max": 5,
+          "default": 2,
+          "steps": 6,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "STEPS",
+          "min": 2,
+          "max": 16,
+          "default": 8,
+          "steps": 15,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SMOOTH",
+          "min": 0,
+          "max": 1,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DEPTH",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1729,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "MACRO",
+      "family": "Modulation",
+      "help": "Mouvement lent sur 4 a 32 mesures",
+      "ins": [],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "BARS",
+          "min": 0,
+          "max": 3,
+          "default": 2,
+          "steps": 4,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SHAPE",
+          "min": 0,
+          "max": 4,
+          "default": 0,
+          "steps": 5,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DEPTH",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1732,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FOLLOW",
+      "family": "Modulation",
+      "help": "Suiveur : le niveau d'un autre son module celui-ci",
+      "ins": [
+        "IN"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "ATTACK",
+          "min": 0.001,
+          "max": 0.2,
+          "default": 0.005,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RELEASE",
+          "min": 0.02,
+          "max": 1,
+          "default": 0.15,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "GAIN",
+          "min": 0.5,
+          "max": 8,
+          "default": 2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1735,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "LFO",
+      "family": "Modulation",
+      "help": "LFO cale sur le morceau",
+      "ins": [],
+      "outs": [
+        "OUT",
+        "UNI"
+      ],
+      "params": [
+        {
+          "name": "RATE",
+          "min": 0,
+          "max": 8,
+          "default": 4,
+          "steps": 9,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SHAPE",
+          "min": 0,
+          "max": 5,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DEPTH",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1737,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "VCA",
+      "family": "Modulation",
+      "help": "Volume commande en tension",
+      "ins": [
+        "IN",
+        "CV"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "GAIN",
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "BIAS",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1740,
+      "role": "contrôle/modulation",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "DIST",
+      "family": "Effets",
+      "help": "Distorsion a 4 courbes",
+      "ins": [
+        "IN",
+        "CV"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 36,
+          "default": 12,
+          "steps": 0,
+          "unit": "dB",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CURVE",
+          "min": 0,
+          "max": 3,
+          "default": 0,
+          "steps": 4,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 500,
+          "max": 16000,
+          "default": 7000,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1743,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "CRUSH",
+      "family": "Effets",
+      "help": "Reducteur de bits et de frequence",
+      "ins": [
+        "IN"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "BITS",
+          "min": 2,
+          "max": 16,
+          "default": 8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RATE",
+          "min": 1,
+          "max": 32,
+          "default": 4,
+          "steps": 32,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1745,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "DELAY",
+      "family": "Effets",
+      "help": "Delay synchronise, ping-pong",
+      "ins": [
+        "IN"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TIME",
+          "min": 0,
+          "max": 7,
+          "default": 3,
+          "steps": 8,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FDBK",
+          "min": 0,
+          "max": 0.92,
+          "default": 0.45,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 500,
+          "max": 12000,
+          "default": 4000,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "PINGPONG",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "steps": 2,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WOW",
+          "min": 0,
+          "max": 1,
+          "default": 0.1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1747,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "REVERB",
+      "family": "Effets",
+      "help": "Reverbe stereo de MS1 (8 lignes modulees)",
+      "ins": [
+        "IN"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "SIZE",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DAMP",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WIDTH",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1750,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "TURING",
+      "family": "Sequenceurs",
+      "help": "Machine de Turing : registre a decalage qui boucle (VERROU a 1) ou mute un peu a chaque tour",
+      "ins": [
+        "TRANS"
+      ],
+      "outs": [
+        "PITCH",
+        "GATE",
+        "TRIG",
+        "ACC"
+      ],
+      "params": [
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LENGTH",
+          "min": 2,
+          "max": 16,
+          "default": 8,
+          "steps": 15,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LOCK",
+          "min": 0,
+          "max": 1,
+          "default": 0.85,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RANGE",
+          "min": 1,
+          "max": 14,
+          "default": 7,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DENS",
+          "min": 0,
+          "max": 1,
+          "default": 0.7,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "GATELEN",
+          "min": 0.05,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCT",
+          "min": -3,
+          "max": 2,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1753,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "ARP",
+      "family": "Sequenceurs",
+      "help": "Arpegiateur : joue les notes de l'harmonie (N1 a N4) sur une a trois octaves",
+      "ins": [
+        "N1",
+        "N2",
+        "N3",
+        "N4"
+      ],
+      "outs": [
+        "PITCH",
+        "GATE",
+        "TRIG"
+      ],
+      "params": [
+        {
+          "name": "DIV",
+          "min": 0,
+          "max": 6,
+          "default": 0,
+          "steps": 7,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MODE",
+          "min": 0,
+          "max": 5,
+          "default": 0,
+          "steps": 6,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCTS",
+          "min": 1,
+          "max": 3,
+          "default": 2,
+          "steps": 3,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "GATELEN",
+          "min": 0.05,
+          "max": 1,
+          "default": 0.45,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DENS",
+          "min": 0,
+          "max": 1,
+          "default": 0.85,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "OCT",
+          "min": -2,
+          "max": 1,
+          "default": 0,
+          "steps": 4,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1756,
+      "role": "séquenceur",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FORMANT",
+      "family": "Sources",
+      "help": "Voix sombre : souffle et bourdon dans trois formants de voyelle (U O A E I), en choeur",
+      "ins": [
+        "PITCH",
+        "GATE",
+        "VOWEL"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "VOWEL",
+          "min": 0,
+          "max": 4,
+          "default": 1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DARK",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "BREATH",
+          "min": 0,
+          "max": 1,
+          "default": 0.25,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "BUZZ",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CHOIR",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "ATTACK",
+          "min": 0.005,
+          "max": 3,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RELEASE",
+          "min": 0.05,
+          "max": 6,
+          "default": 1.5,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1759,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "REESE",
+      "family": "Sources",
+      "help": "Basse reese : trois scies desaccordees qui battent lentement, sous-oscillateur, filtre, saturation",
+      "ins": [
+        "PITCH",
+        "GATE"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min": -24,
+          "max": 24,
+          "default": 0,
+          "steps": 49,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DETUNE",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MOVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SUB",
+          "min": 0,
+          "max": 1,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CUT",
+          "min": 60,
+          "max": 6000,
+          "default": 900,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RES",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "RELEASE",
+          "min": 0.02,
+          "max": 2,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LEVEL",
+          "min": 0,
+          "max": 1,
+          "default": 0.8,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1763,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "DUBDELAY",
+      "family": "Effets",
+      "help": "Delay dub : bande qui pleure, filtres et saturation dans la boucle, auto-oscillation au-dela de 1",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TIME",
+          "min": 0,
+          "max": 7,
+          "default": 4,
+          "steps": 8,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FDBK",
+          "min": 0,
+          "max": 1.15,
+          "default": 0.65,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 400,
+          "max": 8000,
+          "default": 2200,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LOWCUT",
+          "min": 40,
+          "max": 900,
+          "default": 250,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "WOW",
+          "min": 0,
+          "max": 1,
+          "default": 0.35,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIVE",
+          "min": 0,
+          "max": 1,
+          "default": 0.35,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SPREAD",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 0.35,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1766,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SPRING",
+      "family": "Effets",
+      "help": "Reverbe a ressort : dispersion (le boing), deux boucles par cote",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "DECAY",
+          "min": 0.3,
+          "max": 6,
+          "default": 2.2,
+          "steps": 0,
+          "unit": "s",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TONE",
+          "min": 1200,
+          "max": 9000,
+          "default": 4000,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DRIP",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 0.3,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1769,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "CHORUS",
+      "family": "Effets",
+      "help": "Chorus stereo de MS1",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "RATE",
+          "min": 0.05,
+          "max": 3,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DEPTH",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DELAY",
+          "min": 4,
+          "max": 25,
+          "default": 12,
+          "steps": 0,
+          "unit": "ms",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FDBK",
+          "min": 0,
+          "max": 0.7,
+          "default": 0.1,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1772,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "PHASER",
+      "family": "Effets",
+      "help": "Phaser 6 etages de MS1",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "RATE",
+          "min": 0.02,
+          "max": 2,
+          "default": 0.2,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DEPTH",
+          "min": 0,
+          "max": 1,
+          "default": 0.6,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "CENTRE",
+          "min": 200,
+          "max": 4000,
+          "default": 900,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "FDBK",
+          "min": 0,
+          "max": 0.85,
+          "default": 0.4,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "MIX",
+          "min": 0,
+          "max": 1,
+          "default": 0.5,
+          "steps": 0,
+          "unit": "",
+          "varies": true,
+          "hidden": false,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1774,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "OUT",
+      "family": "Sortie",
+      "help": "Sortie de la partie : niveau, pano, sidechain",
+      "ins": [
+        "IN",
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "LEVEL",
+          "min": -60,
+          "max": 6,
+          "default": 0,
+          "steps": 0,
+          "unit": "dB",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "PAN",
+          "min": -1,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "DUCK",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "LOWCUT",
+          "min": 20,
+          "max": 500,
+          "default": 20,
+          "steps": 0,
+          "unit": "Hz",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "EQLOW",
+          "min": -12,
+          "max": 12,
+          "default": 0,
+          "steps": 0,
+          "unit": "dB",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "EQMID",
+          "min": -12,
+          "max": 12,
+          "default": 0,
+          "steps": 0,
+          "unit": "dB",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "EQHIGH",
+          "min": -12,
+          "max": 12,
+          "default": 0,
+          "steps": 0,
+          "unit": "dB",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SENDA",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "SENDB",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "steps": 0,
+          "unit": "",
+          "varies": false,
+          "hidden": false,
+          "rebuild": false
+        },
+        {
+          "name": "TRIM",
+          "min": -30,
+          "max": 30,
+          "default": 0,
+          "steps": 0,
+          "unit": "dB",
+          "varies": false,
+          "hidden": true,
+          "rebuild": false
+        }
+      ],
+      "file": "Source/Core/Modules.h",
+      "kind": "core",
+      "line": 1776,
+      "role": "sortie/mixage",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "Mixage/EQ/envois ; pas un moteur sonore"
+    },
+    {
+      "id": "MS1",
+      "family": "Sources",
+      "help": "Synthe MS1 complet (tables d'onde, filtres, effets) : un son de sa banque, varie",
+      "ins": [
+        "PITCH",
+        "GATE",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "PRESET",
+          "min_expr": "0",
+          "max_expr": "last",
+          "default_expr": "0",
+          "steps_expr": "(int) bank.size()",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"PRESET\", 0, last, 0, (int) bank.size(), false, \"\", names, \"Preset\", false, true }"
+        },
+        {
+          "name": "MUTATE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"MUTATE\", 0, 1, 0, 0, false, \"\", {}, \"Mutation\", false, true }"
+        },
+        {
+          "name": "SEED",
+          "min_expr": "0",
+          "max_expr": "9999",
+          "default_expr": "1",
+          "steps_expr": "10000",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"SEED\", 0, 9999, 1, 10000, false, \"\", {}, \"Graine\", false, true }"
+        },
+        {
+          "name": "MACRO1",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MACRO1\", 0, 1, 0, 0, true, \"\", {}, nullptr, true }"
+        },
+        {
+          "name": "MACRO2",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MACRO2\", 0, 1, 0, 0, true, \"\", {}, nullptr, true }"
+        },
+        {
+          "name": "MACRO3",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MACRO3\", 0, 1, 0, 0, true, \"\", {}, nullptr, true }"
+        },
+        {
+          "name": "MACRO4",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MACRO4\", 0, 1, 0, 0, true, \"\", {}, nullptr, true }"
+        },
+        {
+          "name": "OCT",
+          "min_expr": "-3",
+          "max_expr": "2",
+          "default_expr": "0",
+          "steps_expr": "6",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"OCT\", -3, 2, 0, 6, false, \"\", {}, \"Octave\" }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\", {}, \"Volume\" }"
+        },
+        {
+          "name": "UNIMAX",
+          "min_expr": "1",
+          "max_expr": "7",
+          "default_expr": "4",
+          "steps_expr": "7",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"UNIMAX\", 1, 7, 4, 7, false, \"\", {}, \"Voix max\", false, true }"
+        },
+        {
+          "name": "FILTRE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"FILTRE\", -1, 1, 0, 0, true, \"\", {}, \"Filtre\" }"
+        },
+        {
+          "name": "RESO",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"RESO\", -1, 1, 0, 0, true, \"\", {}, \"Resonance\" }"
+        },
+        {
+          "name": "ENVF",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ENVF\", -1, 1, 0, 0, true, \"\", {}, \"Env. filtre\" }"
+        },
+        {
+          "name": "TABLE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TABLE\", -1, 1, 0, 0, true, \"\", {}, \"Table d'onde\" }"
+        },
+        {
+          "name": "DISTO",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DISTO\", 0, 1, 0, 0, true, \"\", {}, \"Distorsion\" }"
+        },
+        {
+          "name": "ATTAQUE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ATTAQUE\", -1, 1, 0, 0, true, \"\", {}, \"Attaque\" }"
+        },
+        {
+          "name": "DECLIN",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DECLIN\", -1, 1, 0, 0, true, \"\", {}, \"Declin\" }"
+        },
+        {
+          "name": "RELACHE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"RELACHE\", -1, 1, 0, 0, true, \"\", {}, \"Relache\" }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 668,
+      "role": "source",
+      "compatibility": true,
+      "cost": "non mesuré dans cet audit",
+      "notes": "Synthèse complète historique avec unison"
+    },
+    {
+      "id": "TONE",
+      "family": "Sources",
+      "help": "Ligne TONE de RMC7 (4 partials facon ZEN-Core) : un son de la banque, avec ses reglages",
+      "ins": [
+        "PITCH",
+        "GATE",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "PRESET",
+          "min_expr": "0",
+          "max_expr": "(float) std::max (1, (int) bank.size() - 1)",
+          "default_expr": "0",
+          "steps_expr": "(int) bank.size()",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"PRESET\", 0, (float) std::max (1, (int) bank.size() - 1), 0, (int) bank.size(), false, \"\", names, \"Preset\", false, true }"
+        },
+        {
+          "name": "CUT",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"CUT\", -1, 1, 0, 0, true, \"\", {}, \"Filtre\" }"
+        },
+        {
+          "name": "RES",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"RES\", -1, 1, 0, 0, true, \"\", {}, \"Resonance\" }"
+        },
+        {
+          "name": "DEC",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DEC\", -1, 1, 0, 0, true, \"\", {}, \"Declin\" }"
+        },
+        {
+          "name": "ENV",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ENV\", -1, 1, 0, 0, true, \"\", {}, \"Env. filtre\" }"
+        },
+        {
+          "name": "OCT",
+          "min_expr": "-3",
+          "max_expr": "2",
+          "default_expr": "0",
+          "steps_expr": "6",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"OCT\", -3, 2, 0, 6, false, \"\", {}, \"Octave\" }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\", {}, \"Volume\" }"
+        },
+        {
+          "name": "ATK",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ATK\", -1, 1, 0, 0, true, \"\", {}, \"Attaque\" }"
+        },
+        {
+          "name": "REL",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"REL\", -1, 1, 0, 0, true, \"\", {}, \"Relache\" }"
+        },
+        {
+          "name": "LFORATE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LFORATE\", -1, 1, 0, 0, true, \"\", {}, \"Vitesse LFO\" }"
+        },
+        {
+          "name": "LFOPITCH",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LFOPITCH\", -1, 1, 0, 0, true, \"\", {}, \"LFO hauteur\" }"
+        },
+        {
+          "name": "LFOFILT",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LFOFILT\", -1, 1, 0, 0, true, \"\", {}, \"LFO filtre\" }"
+        },
+        {
+          "name": "LFOAMP",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LFOAMP\", -1, 1, 0, 0, true, \"\", {}, \"LFO volume\" }"
+        },
+        {
+          "name": "UNI",
+          "min_expr": "0",
+          "max_expr": "8",
+          "default_expr": "0",
+          "steps_expr": "9",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"UNI\", 0, 8, 0, 9, false, \"\", {}, \"Unisson\" }"
+        },
+        {
+          "name": "UNIDET",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"UNIDET\", -1, 1, 0, 0, true, \"\", {}, \"Desaccord\" }"
+        },
+        {
+          "name": "ANALOG",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ANALOG\", -1, 1, 0, 0, true, \"\", {}, \"Analogique\" }"
+        },
+        {
+          "name": "PORTA",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"PORTA\", -1, 1, 0, 0, true, \"\", {}, \"Portamento\" }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 689,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "4 partials et plusieurs notes possibles ; ancienne banque RMC7"
+    },
+    {
+      "id": "KIT",
+      "family": "Batteries",
+      "help": "Kits de batterie de RMC7 (3 couches par instrument)",
+      "ins": [
+        "TRIG"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "KIT",
+          "min_expr": "0",
+          "max_expr": "(float) std::max (1, (int) bank.size() - 1)",
+          "default_expr": "0",
+          "steps_expr": "(int) bank.size()",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"KIT\", 0, (float) std::max (1, (int) bank.size() - 1), 0, (int) bank.size(), false, \"\", names, \"Kit\", false, true }"
+        },
+        {
+          "name": "PAD",
+          "min_expr": "0",
+          "max_expr": "15",
+          "default_expr": "0",
+          "steps_expr": "16",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"PAD\", 0, 15, 0, 16, false, \"\", pads, \"Instrument\", false, true }"
+        },
+        {
+          "name": "TUNE",
+          "min_expr": "-12",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "25",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TUNE\", -12, 12, 0, 25 }"
+        },
+        {
+          "name": "DECAY",
+          "min_expr": "0.2f",
+          "max_expr": "1.5f",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DECAY\", 0.2f, 1.5f, 1 }"
+        },
+        {
+          "name": "CUT",
+          "min_expr": "0.2f",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"CUT\", 0.2f, 1, 1 }"
+        },
+        {
+          "name": "FX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"FX\", 0, 1, 1, 2, false, \"\", onoff }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\" }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 711,
+      "role": "source",
+      "compatibility": true,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "MFX",
+      "family": "Effets",
+      "help": "Effets de RMC7 (filtres, distos, lo-fi, delays, slicer...)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TYPE",
+          "min_expr": "0",
+          "max_expr": "(float) (mcr7::Mfx::NumTypes - 1)",
+          "default_expr": "5",
+          "steps_expr": "mcr7::Mfx::NumTypes",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TYPE\", 0, (float) (mcr7::Mfx::NumTypes - 1), 5, mcr7::Mfx::NumTypes, true, \"\", names }"
+        },
+        {
+          "name": "P1",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"P1\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "P2",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"P2\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 1 }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 722,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SCATTER",
+      "family": "Effets",
+      "help": "Effets rythmiques de RMC7 (stutter, roll, tape stop...)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TYPE",
+          "min_expr": "0",
+          "max_expr": "9",
+          "default_expr": "0",
+          "steps_expr": "10",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TYPE\", 0, 9, 0, 10, true, \"\", sc }"
+        },
+        {
+          "name": "DEPTH",
+          "min_expr": "1",
+          "max_expr": "10",
+          "default_expr": "4",
+          "steps_expr": "10",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DEPTH\", 1, 10, 4, 10 }"
+        },
+        {
+          "name": "ON",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ON\", 0, 1, 0, 2, true, \"\", onoff }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 727,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FXR",
+      "family": "Effets",
+      "help": "Rack d'effets de MS1 (ring, formant, tape, shimmer, glue...)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TYPE",
+          "min_expr": "1",
+          "max_expr": "(float) (FxRack::NumTypes - 1)",
+          "default_expr": "1",
+          "steps_expr": "FxRack::NumTypes - 1",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TYPE\", 1, (float) (FxRack::NumTypes - 1), 1, FxRack::NumTypes - 1, true, \"\", [&] { auto v = namesOf (tn); v.erase (v.begin()); return v; }() }"
+        },
+        {
+          "name": "A",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"A\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "B",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"B\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "C",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"C\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "D",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"D\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 0.5f }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 735,
+      "role": "traitement audio",
+      "compatibility": true,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SHAPER",
+      "family": "Effets",
+      "help": "Waveshapers de Surge XT (saturations, fuzz, replis, redresseurs)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "SHAPE",
+          "min_expr": "0",
+          "max_expr": "(float) (kNumShapes - 1)",
+          "default_expr": "0",
+          "steps_expr": "kNumShapes",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"SHAPE\", 0, (float) (kNumShapes - 1), 0, kNumShapes, true, \"\", kShapeNames }"
+        },
+        {
+          "name": "DRIVE",
+          "min_expr": "0",
+          "max_expr": "36",
+          "default_expr": "12",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "dB",
+          "declaration": "{ \"DRIVE\", 0, 36, 12, 0, true, \"dB\" }"
+        },
+        {
+          "name": "BIAS",
+          "min_expr": "-0.5f",
+          "max_expr": "0.5f",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"BIAS\", -0.5f, 0.5f, 0 }"
+        },
+        {
+          "name": "TONE",
+          "min_expr": "800",
+          "max_expr": "18000",
+          "default_expr": "9000",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"TONE\", 800, 18000, 9000, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 1 }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 742,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "RESO",
+      "family": "Sources",
+      "help": "Moteur de MODULAR : excitation + resonateurs, granulaire, Surge",
+      "ins": [
+        "PITCH",
+        "GATE"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "KIND",
+          "min_expr": "0",
+          "max_expr": "5",
+          "default_expr": "0",
+          "steps_expr": "6",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"KIND\", 0, 5, 0, 6, false, \"\", kinds }"
+        },
+        {
+          "name": "EXC",
+          "min_expr": "0",
+          "max_expr": "(float) std::max (1, (int) bank.size() - 1)",
+          "default_expr": "0",
+          "steps_expr": "(int) bank.size()",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"EXC\", 0, (float) std::max (1, (int) bank.size() - 1), 0, (int) bank.size(), false, \"\", names }"
+        },
+        {
+          "name": "DECAY",
+          "min_expr": "0.05f",
+          "max_expr": "6",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"DECAY\", 0.05f, 6, 1, 0, true, \"s\" }"
+        },
+        {
+          "name": "BRIGHT",
+          "min_expr": "0.05f",
+          "max_expr": "1",
+          "default_expr": "0.7f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"BRIGHT\", 0.05f, 1, 0.7f }"
+        },
+        {
+          "name": "TONE",
+          "min_expr": "100",
+          "max_expr": "18000",
+          "default_expr": "6000",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"TONE\", 100, 18000, 6000, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "DRIVE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DRIVE\", 0, 1, 0.2f }"
+        },
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 49 }"
+        },
+        {
+          "name": "SIZE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"SIZE\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\" }"
+        }
+      ],
+      "file": "Source/Engines/Engines.cpp",
+      "kind": "import-static",
+      "line": 755,
+      "role": "source",
+      "compatibility": true,
+      "cost": "non mesuré dans cet audit",
+      "notes": "Ancien moteur Modular complet limité à quatre voix dans cette copie"
+    },
+    {
+      "id": "EXCITER",
+      "family": "Sources",
+      "help": "Excitation de MODULAR : un son d'attaque (bois, metal, texture...) joue a chaque coup",
+      "ins": [
+        "TRIG",
+        "PITCH"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "EXC",
+          "min_expr": "0",
+          "max_expr": "(float) std::max (1, (int) bank.size() - 1)",
+          "default_expr": "0",
+          "steps_expr": "(int) bank.size()",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"EXC\", 0, (float) std::max (1, (int) bank.size() - 1), 0, (int) bank.size(), false, \"\", names, \"Excitation\" }"
+        },
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 0, true, \"demi-t.\" }"
+        },
+        {
+          "name": "START",
+          "min_expr": "0",
+          "max_expr": "0.9f",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"START\", 0, 0.9f, 0, 0, true, \"\", {}, \"Depart\" }"
+        },
+        {
+          "name": "DECAY",
+          "min_expr": "0.01f",
+          "max_expr": "3",
+          "default_expr": "0.4f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"DECAY\", 0.01f, 3, 0.4f, 0, true, \"s\" }"
+        },
+        {
+          "name": "TONE",
+          "min_expr": "200",
+          "max_expr": "18000",
+          "default_expr": "9000",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"TONE\", 200, 18000, 9000, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\" }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 283,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "RESONATOR",
+      "family": "Filtres",
+      "help": "Resonateur de MODULAR : deux corps (cordes, tubes) accordes sur la note",
+      "ins": [
+        "L",
+        "R",
+        "PITCH"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "DECAY",
+          "min_expr": "0.05f",
+          "max_expr": "8",
+          "default_expr": "1.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"DECAY\", 0.05f, 8, 1.2f, 0, true, \"s\" }"
+        },
+        {
+          "name": "BRIGHT",
+          "min_expr": "0.05f",
+          "max_expr": "1",
+          "default_expr": "0.7f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"BRIGHT\", 0.05f, 1, 0.7f, 0, true, \"\", {}, \"Brillance\" }"
+        },
+        {
+          "name": "POS",
+          "min_expr": "0.02f",
+          "max_expr": "0.48f",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"POS\", 0.02f, 0.48f, 0.2f, 0, true, \"\", {}, \"Position\" }"
+        },
+        {
+          "name": "DECAY2",
+          "min_expr": "0.05f",
+          "max_expr": "8",
+          "default_expr": "1.8f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"DECAY2\", 0.05f, 8, 1.8f, 0, true, \"s\", {}, \"Decay 2\" }"
+        },
+        {
+          "name": "DETUNE2",
+          "min_expr": "-1200",
+          "max_expr": "1200",
+          "default_expr": "7",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "cents",
+          "declaration": "{ \"DETUNE2\", -1200, 1200, 7, 0, true, \"cents\", {}, \"Ecart 2\" }"
+        },
+        {
+          "name": "BODY2",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"BODY2\", 0, 1, 1, 2, false, \"\", onoff, \"Corps 2\" }"
+        },
+        {
+          "name": "ODD",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"ODD\", 0, 1, 0, 2, false, \"\", onoff, \"Impair\" }"
+        },
+        {
+          "name": "BALANCE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"BALANCE\", 0, 1, 0.5f }"
+        },
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.85f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 0.85f }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 289,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "GRANULAR",
+      "family": "Effets",
+      "help": "Granulaire de MODULAR : nuage de grains pris dans le son",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "SIZE",
+          "min_expr": "0.01f",
+          "max_expr": "0.5f",
+          "default_expr": "0.08f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"SIZE\", 0.01f, 0.5f, 0.08f, 0, true, \"s\", {}, \"Taille\" }"
+        },
+        {
+          "name": "DENSITY",
+          "min_expr": "2",
+          "max_expr": "80",
+          "default_expr": "20",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "/s",
+          "declaration": "{ \"DENSITY\", 2, 80, 20, 0, true, \"/s\", {}, \"Densite\" }"
+        },
+        {
+          "name": "POSITION",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"POSITION\", 0, 1, 0.3f }"
+        },
+        {
+          "name": "SCATTER",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"SCATTER\", 0, 1, 0.3f }"
+        },
+        {
+          "name": "PITCH",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"PITCH\", -24, 24, 0, 0, true, \"demi-t.\" }"
+        },
+        {
+          "name": "WIDTH",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.7f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"WIDTH\", 0, 1, 0.7f, 0, true, \"\", {}, \"Largeur\" }"
+        },
+        {
+          "name": "REVERSE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"REVERSE\", 0, 1, 0, 2, false, \"\", onoff, \"Inverse\" }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.7f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 0.7f }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 295,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "Même noyau GranularV2 que Modular à format/commentaires près ; paramètres exposés différents"
+    },
+    {
+      "id": "FREEZE",
+      "family": "Effets",
+      "help": "Gel spectral de MODULAR : fige le son (bouton ou gate)",
+      "ins": [
+        "L",
+        "R",
+        "GATE"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "HOLD",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"HOLD\", 0, 1, 0, 2, true, \"\", onoff, \"Gel\" }"
+        },
+        {
+          "name": "ATTACK",
+          "min_expr": "0",
+          "max_expr": "2",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"ATTACK\", 0, 2, 0.2f, 0, true, \"s\" }"
+        },
+        {
+          "name": "RELEASE",
+          "min_expr": "0",
+          "max_expr": "4",
+          "default_expr": "0.8f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"RELEASE\", 0, 4, 0.8f, 0, true, \"s\" }"
+        },
+        {
+          "name": "HIGHPASS",
+          "min_expr": "20",
+          "max_expr": "2000",
+          "default_expr": "80",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"HIGHPASS\", 20, 2000, 80, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "COLOR",
+          "min_expr": "500",
+          "max_expr": "18000",
+          "default_expr": "12000",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"COLOR\", 500, 18000, 12000, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.8f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 0.8f }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 300,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "CreativeDsp commun ; wrapper et prise en compte de latence à confronter"
+    },
+    {
+      "id": "SEMI",
+      "family": "Filtres",
+      "help": "Voix semi-modulaire de MODULAR : filtre + enveloppe + LFO sur le son entrant",
+      "ins": [
+        "L",
+        "R",
+        "GATE"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "CUTOFF",
+          "min_expr": "40",
+          "max_expr": "16000",
+          "default_expr": "1800",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"CUTOFF\", 40, 16000, 1800, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "RES",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"RES\", 0, 1, 0.3f }"
+        },
+        {
+          "name": "DRIVE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DRIVE\", 0, 1, 0.2f }"
+        },
+        {
+          "name": "ATTACK",
+          "min_expr": "0.001f",
+          "max_expr": "2",
+          "default_expr": "0.01f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"ATTACK\", 0.001f, 2, 0.01f, 0, true, \"s\" }"
+        },
+        {
+          "name": "DECAY",
+          "min_expr": "0.01f",
+          "max_expr": "4",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"DECAY\", 0.01f, 4, 0.3f, 0, true, \"s\" }"
+        },
+        {
+          "name": "SUSTAIN",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.6f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"SUSTAIN\", 0, 1, 0.6f }"
+        },
+        {
+          "name": "RELEASE",
+          "min_expr": "0.01f",
+          "max_expr": "6",
+          "default_expr": "0.4f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "s",
+          "declaration": "{ \"RELEASE\", 0.01f, 6, 0.4f, 0, true, \"s\" }"
+        },
+        {
+          "name": "LFO",
+          "min_expr": "0.05f",
+          "max_expr": "12",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"LFO\", 0.05f, 12, 0.5f, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "LFOAMT",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0.1f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LFOAMT\", -1, 1, 0.1f }"
+        },
+        {
+          "name": "ENVAMT",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0.4f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"ENVAMT\", -1, 1, 0.4f }"
+        },
+        {
+          "name": "HIGHPASS",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"HIGHPASS\", 0, 1, 0, 2, false, \"\", onoff, \"Passe-haut\" }"
+        },
+        {
+          "name": "DRONE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"DRONE\", 0, 1, 0, 2, false, \"\", onoff, \"Bourdon\" }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 304,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "CreativeDsp commun ; wrapper différent"
+    },
+    {
+      "id": "WTABLE",
+      "family": "Sources",
+      "help": "Table d'onde de MODULAR",
+      "ins": [
+        "L",
+        "R",
+        "PITCH"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 0, true, \"demi-t.\" }"
+        },
+        {
+          "name": "POSITION",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"POSITION\", 0, 1, 0.3f }"
+        },
+        {
+          "name": "RATE",
+          "min_expr": "0.01f",
+          "max_expr": "8",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"RATE\", 0.01f, 8, 0.3f, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "DEPTH",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DEPTH\", 0, 1, 0.2f }"
+        },
+        {
+          "name": "COLOR",
+          "min_expr": "200",
+          "max_expr": "18000",
+          "default_expr": "9000",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"COLOR\", 200, 18000, 9000, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "6",
+          "default_expr": "-6",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 6, -6, 0, false, \"dB\" }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 310,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "COMBULATOR",
+      "family": "Effets",
+      "help": "Combulator de Surge : trois peignes accordes",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "FREQ",
+          "min_expr": "30",
+          "max_expr": "1000",
+          "default_expr": "110",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"FREQ\", 30, 1000, 110, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "OFFSET2",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "7",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"OFFSET2\", -24, 24, 7, 0, true, \"demi-t.\" }"
+        },
+        {
+          "name": "OFFSET3",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "12",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"OFFSET3\", -24, 24, 12, 0, true, \"demi-t.\" }"
+        },
+        {
+          "name": "FEEDBACK",
+          "min_expr": "0",
+          "max_expr": "0.98f",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"FEEDBACK\", 0, 0.98f, 0.5f }"
+        },
+        {
+          "name": "NOISE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"NOISE\", 0, 1, 0 }"
+        },
+        {
+          "name": "SPREAD",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.7f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"SPREAD\", 0, 1, 0.7f }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.6f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 0.6f }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 314,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FRAGMENT",
+      "family": "Effets",
+      "help": "FRAGMENT ENGINE : capture un fragment cale sur le tempo et le repete (hauteur en pas ou en motif)",
+      "ins": [
+        "L",
+        "R",
+        "REPEAT"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [
+        {
+          "name": "STUTTER",
+          "min_expr": "0",
+          "max_expr": "6",
+          "default_expr": "4",
+          "steps_expr": "7",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"STUTTER\", 0, 6, 4, 7, false, \"\", divs, \"Fragment\" }"
+        },
+        {
+          "name": "REFRESH",
+          "min_expr": "0",
+          "max_expr": "6",
+          "default_expr": "2",
+          "steps_expr": "7",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"REFRESH\", 0, 6, 2, 7, false, \"\", divs, \"Rafraichir\" }"
+        },
+        {
+          "name": "REPEAT",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "2",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"REPEAT\", 0, 1, 1, 2, true, \"\", onoff, \"Repete\" }"
+        },
+        {
+          "name": "PMODE",
+          "min_expr": "0",
+          "max_expr": "2",
+          "default_expr": "0",
+          "steps_expr": "3",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"PMODE\", 0, 2, 0, 3, false, \"\", modes, \"Hauteur\" }"
+        },
+        {
+          "name": "STEP",
+          "min_expr": "-12",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "25",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"STEP\", -12, 12, 0, 25, true, \"demi-t.\", {}, \"Pas\" }"
+        },
+        {
+          "name": "P1",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"P1\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "P2",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"P2\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "P3",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"P3\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "P4",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"P4\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "MIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "1",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MIX\", 0, 1, 1 }"
+        }
+      ],
+      "file": "Source/Engines/ModularModules.cpp",
+      "kind": "import-static",
+      "line": 321,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "PLAITS",
+      "family": "Sources",
+      "help": "Plaits de Mutable Instruments : 24 moteurs (analogique, FM 6 op., accords, voix, particules, modal, batteries...). HARMO / TIMBRE / MORPH changent tout le caractere.",
+      "ins": [
+        "PITCH",
+        "TRIG"
+      ],
+      "outs": [
+        "OUT",
+        "AUX"
+      ],
+      "params": [
+        {
+          "name": "ENGINE",
+          "min_expr": "0",
+          "max_expr": "23",
+          "default_expr": "8",
+          "steps_expr": "24",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"ENGINE\", 0, 23, 8, 24, false, \"\", engineNames(), \"Moteur\" }"
+        },
+        {
+          "name": "MODE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "2",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"MODE\", 0, 1, 0, 2, false, \"\", modes, \"Porte\" }"
+        },
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "HARMO",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"HARMO\", 0, 1, 0.5f, 0, true, \"\", {}, \"Harmonics\" }"
+        },
+        {
+          "name": "TIMBRE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"TIMBRE\", 0, 1, 0.5f, 0, true, \"\", {}, \"Timbre\" }"
+        },
+        {
+          "name": "MORPH",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"MORPH\", 0, 1, 0.5f, 0, true, \"\", {}, \"Morph\" }"
+        },
+        {
+          "name": "DECAY",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DECAY\", 0, 1, 0.5f, 0, true, \"\", {}, \"Declin\" }"
+        },
+        {
+          "name": "COLOR",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"COLOR\", 0, 1, 0.5f, 0, true, \"\", {}, \"Couleur LPG\" }"
+        },
+        {
+          "name": "AUXMIX",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"AUXMIX\", 0, 1, 0, 0, true, \"\", {}, \"Sortie aux\" }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "-24",
+          "max_expr": "12",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "false",
+          "unit": "dB",
+          "declaration": "{ \"LEVEL\", -24, 12, 0, 0, false, \"dB\" }"
+        }
+      ],
+      "file": "Source/Engines/PlaitsModule.cpp",
+      "kind": "import-static",
+      "line": 125,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "24 modes internes ; certains produisent des accords"
+    },
+    {
+      "id": "FILTER",
+      "family": "Filtres",
+      "help": "Filtres de Surge XT : OB-Xd, K35, Diode, Vintage Ladder, Tri-pole, Warp, Comb...",
+      "ins": [
+        "IN",
+        "CV",
+        "CV2"
+      ],
+      "outs": [
+        "OUT"
+      ],
+      "params": [
+        {
+          "name": "CUTOFF",
+          "min_expr": "30",
+          "max_expr": "18000",
+          "default_expr": "1200",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "Hz",
+          "declaration": "{ \"CUTOFF\", 30, 18000, 1200, 0, true, \"Hz\" }"
+        },
+        {
+          "name": "RES",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.3f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"RES\", 0, 1, 0.3f }"
+        },
+        {
+          "name": "MODE",
+          "min_expr": "0",
+          "max_expr": "2",
+          "default_expr": "0",
+          "steps_expr": "3",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"MODE\", 0, 2, 0, 3, false, \"\", { \"LP\", \"BP\", \"HP\" } }"
+        },
+        {
+          "name": "CVAMT",
+          "min_expr": "0",
+          "max_expr": "6",
+          "default_expr": "2",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"CVAMT\", 0, 6, 2 }"
+        },
+        {
+          "name": "DRIVE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DRIVE\", 0, 1, 0 }"
+        },
+        {
+          "name": "MODEL",
+          "min_expr": "0",
+          "max_expr": "(float) (kNumModels - 1)",
+          "default_expr": "0",
+          "steps_expr": "kNumModels",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"MODEL\", 0, (float) (kNumModels - 1), 0, kNumModels, false, \"\", names, \"Modele\" }"
+        }
+      ],
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-static",
+      "line": 374,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "OSC",
+      "family": "Sources",
+      "help": "Oscillateur Surge anti-repliement : synchro, unisson, derive",
+      "ins": [
+        "PITCH",
+        "FM",
+        "PWM"
+      ],
+      "outs": [
+        "SAW",
+        "SQR",
+        "TRI",
+        "SIN",
+        "MIX"
+      ],
+      "params": [
+        {
+          "name": "TUNE",
+          "min_expr": "-24",
+          "max_expr": "24",
+          "default_expr": "0",
+          "steps_expr": "49",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"TUNE\", -24, 24, 0, 49, true, \"demi-t.\" }"
+        },
+        {
+          "name": "FINE",
+          "min_expr": "-1",
+          "max_expr": "1",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"FINE\", -1, 1, 0 }"
+        },
+        {
+          "name": "WAVE",
+          "min_expr": "0",
+          "max_expr": "3",
+          "default_expr": "2",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"WAVE\", 0, 3, 2 }"
+        },
+        {
+          "name": "PW",
+          "min_expr": "0.05f",
+          "max_expr": "0.95f",
+          "default_expr": "0.5f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"PW\", 0.05f, 0.95f, 0.5f }"
+        },
+        {
+          "name": "FMAMT",
+          "min_expr": "0",
+          "max_expr": "2",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"FMAMT\", 0, 2, 0 }"
+        },
+        {
+          "name": "LEVEL",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.8f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"LEVEL\", 0, 1, 0.8f }"
+        },
+        {
+          "name": "SYNC",
+          "min_expr": "0",
+          "max_expr": "36",
+          "default_expr": "0",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "demi-t.",
+          "declaration": "{ \"SYNC\", 0, 36, 0, 0, true, \"demi-t.\", {}, \"Synchro\" }"
+        },
+        {
+          "name": "UNISON",
+          "min_expr": "1",
+          "max_expr": "7",
+          "default_expr": "1",
+          "steps_expr": "7",
+          "varies_expr": "false",
+          "unit": "",
+          "declaration": "{ \"UNISON\", 1, 7, 1, 7, false, \"\", {}, \"Unisson\" }"
+        },
+        {
+          "name": "DETUNE",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.2f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DETUNE\", 0, 1, 0.2f, 0, true, \"\", {}, \"Desaccord\" }"
+        },
+        {
+          "name": "DRIFT",
+          "min_expr": "0",
+          "max_expr": "1",
+          "default_expr": "0.25f",
+          "steps_expr": "0",
+          "varies_expr": "true",
+          "unit": "",
+          "declaration": "{ \"DRIFT\", 0, 1, 0.25f, 0, true, \"\", {}, \"Derive\" }"
+        }
+      ],
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-static",
+      "line": 380,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "BITCRUSH",
+      "family": "Effets",
+      "help": "Bitcrusher de Surge (bits, frequence, filtre)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::distortion::BitCrusher<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 389,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SLEWER",
+      "family": "Effets",
+      "help": "Slewer de Surge : distorsion par limitation de pente",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::distortion::Slewer<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 391,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "TREEMONSTER",
+      "family": "Effets",
+      "help": "TreeMonster de Surge : ring mod qui suit la hauteur du son",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::distortion::TreeMonster<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 393,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "AUTOWAH",
+      "family": "Effets",
+      "help": "Auto-wah de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::dynamics::AutoWah<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 395,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "COMP",
+      "family": "Effets",
+      "help": "Compresseur de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::dynamics::Compressor<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 397,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "MORPHEQ",
+      "family": "Effets",
+      "help": "Egaliseur morphant de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::eq::MorphEQ<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 399,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "TILTEQ",
+      "family": "Effets",
+      "help": "Egaliseur tilt de Surge (plus sombre / plus clair)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::eq::TiltEQ<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 401,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "STRINGRES",
+      "family": "Effets",
+      "help": "Resonateur a cordes de Surge : le son fait vibrer deux cordes",
+      "ins": [
+        "L",
+        "R",
+        "PITCH"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::generator::StringResonator<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 403,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "RES4",
+      "family": "Effets",
+      "help": "Resonateur 4 voix de Surge",
+      "ins": [
+        "L",
+        "R",
+        "PITCH"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::generator::FourVoiceResonator<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 405,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": "4 résonateurs internes"
+    },
+    {
+      "id": "SHORTDELAY",
+      "family": "Effets",
+      "help": "Delay court de Surge (doublage, comb, slapback)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::delay::ShortDelay<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 407,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "MICROGATE",
+      "family": "Effets",
+      "help": "Microgate de Surge : petits bouts qui bouclent",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::delay::MicroGate<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 409,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "WIDENER",
+      "family": "Effets",
+      "help": "Elargisseur stereo de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::delay::Widener<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 411,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "REVERB1",
+      "family": "Effets",
+      "help": "Reverbe 1 de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::liftbus::LiftedReverb1<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 413,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "REVERB2",
+      "family": "Effets",
+      "help": "Reverbe 2 de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::liftbus::LiftedReverb2<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 415,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SDELAY",
+      "family": "Effets",
+      "help": "Delay de Surge (synchro, ping-pong, filtres)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::liftbus::LiftedDelay<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 417,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SCHORUS",
+      "family": "Effets",
+      "help": "Chorus de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::Chorus<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 419,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FLANGER",
+      "family": "Effets",
+      "help": "Flanger de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::VoiceFlanger<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 421,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FMFILTER",
+      "family": "Effets",
+      "help": "Filtre module en FM de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::FMFilter<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 423,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FREQSHIFT",
+      "family": "Effets",
+      "help": "Decalage de frequence de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::FreqShiftMod<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 425,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "NOISEAM",
+      "family": "Effets",
+      "help": "Modulation d'amplitude par bruit de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::NoiseAM<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 427,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "PHASEMOD",
+      "family": "Effets",
+      "help": "Modulation de phase de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::PhaseMod<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 429,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SPHASER",
+      "family": "Effets",
+      "help": "Phaser de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::Phaser<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 431,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "RINGMOD",
+      "family": "Effets",
+      "help": "Modulateur en anneau de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::RingMod<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 433,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "SHEPARD",
+      "family": "Effets",
+      "help": "Phaser Shepard de Surge (monte sans fin)",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::ShepardPhaser<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 435,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "TREMOLO",
+      "family": "Effets",
+      "help": "Tremolo de Surge",
+      "ins": [
+        "L",
+        "R"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::modulation::Tremolo<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 437,
+      "role": "traitement audio",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    },
+    {
+      "id": "FM3",
+      "family": "Sources",
+      "help": "FM 3 operateurs de Surge",
+      "ins": [
+        "L",
+        "R",
+        "PITCH"
+      ],
+      "outs": [
+        "L",
+        "R"
+      ],
+      "params": [],
+      "metadata": "Float/int params from FX::paramAt/intParamAt + MIX; values not executed in this audit",
+      "template": "vfx::generator::ThreeOpPhaseMod<VfxConfig>",
+      "file": "Source/Engines/SurgeModules.cpp",
+      "kind": "import-dynamic",
+      "line": 439,
+      "role": "source",
+      "compatibility": false,
+      "cost": "non mesuré dans cet audit",
+      "notes": ""
+    }
+  ]
+}

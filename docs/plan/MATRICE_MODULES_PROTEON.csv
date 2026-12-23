@@ -1,0 +1,30 @@
+﻿type_modular,nom_modular,rapprochement_ids_rx,statut,consequence,decision_de_retrait,cout
+Module::Resonator,Double corps,RESONATOR;RESO;RES4;STRINGRES,parenté historique + famille,RackDsp différent ; RESO est un ancien moteur complet ; pas un remplacement direct,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Filter,Filtre / EQ,VCF;FILTER;LPG;FMFILTER;MORPHEQ;TILTEQ,famille fonctionnelle,"Modèles, unités, pentes et modulation à comparer",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Saturation,Saturation,DIST;FOLD;SHAPER,famille fonctionnelle,"Courbes, gain et état à tester ; SHAPER a plusieurs modes",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Granular,Granulaire,GRANULAR,noyau commun vérifié,GranularV2 identique à format/commentaires près ; adaptateur RX fixe Nuage et expose des réglages différents,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Delay,Delay,DELAY;DUBDELAY;SHORTDELAY;SDELAY,famille fonctionnelle,"Temps, modulation, feedback et queues distincts",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Chorus,Chorus,CHORUS;SCHORUS,famille fonctionnelle,"Comparer nombre de voix, interpolation et stéréo",aucune ; comparaison et écoute avant choix,non mesuré
+Module::FrequencyShifter,Décalage de fréquence,FREQSHIFT,famille fonctionnelle,"DSP/adaptateur, modes et latence à comparer",aucune ; comparaison et écoute avant choix,non mesuré
+Module::SpectralFreeze,Freeze spectral,FREEZE,brique commune vérifiée,"CreativeDsp commun ; contexte, modes et latence à confronter",aucune ; comparaison et écoute avant choix,non mesuré
+Module::SemiModular,Semi-modulaire,SEMI;LPG;VCF,brique commune + famille,CreativeDsp commun pour SEMI ; adaptation entrée/gate et enveloppe à comparer,aucune ; comparaison et écoute avant choix,non mesuré
+Module::RingMod,Ring mod,RINGMOD;NOISEAM;PHASEMOD,famille fonctionnelle,Pas une équivalence de toutes les modulations,aucune ; comparaison et écoute avant choix,non mesuré
+Module::BitCrusher,Bitcrusher,CRUSH;BITCRUSH,famille fonctionnelle,"Comparer quantification, cadence et niveaux",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Phaser,Phaser,PHASER;SPHASER,famille fonctionnelle,"Stages, modulation et feedback à confronter",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Comb,Peigne / Comb,COMBULATOR;STRINGRES;RES4,famille fonctionnelle,Résonateurs multiples ≠ peigne simple,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Fm,FM,FMVOICE;FM3;OSC;PLAITS,famille partielle,FM traitement/générateur Modular ≠ chaque générateur FM RX ; entrées à qualifier,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Wavetable,Wavetable,WTABLE;OSC;PLAITS,parenté + famille partielle,RackGenerators importé différent ; ne pas assimiler tous les oscillateurs,aucune ; comparaison et écoute avant choix,non mesuré
+Module::SurgeWaveshaper,Surge Waveshaper,SHAPER;DIST;FOLD,famille fonctionnelle,Provenance Surge commune possible ; pas de preuve de tous les modes identiques,aucune ; comparaison et écoute avant choix,non mesuré
+Module::SurgeTreemonster,Surge Treemonster,TREEMONSTER,famille/provenance commune,Comparer versions Surge/SST et adaptateurs,aucune ; comparaison et écoute avant choix,non mesuré
+Module::SurgeRotary,Surge Rotary,WIDENER;TREMOLO,rapprochement partiel uniquement,Pas de type RX ROTARY relevé ; ne pas prétendre avoir trouvé un doublon,aucune ; comparaison et écoute avant choix,non mesuré
+Module::SurgeCombulator,Surge Combulator,COMBULATOR,parenté historique,Comparer version RackDsp et wrappers ; pas identité déclarée,aucune ; comparaison et écoute avant choix,non mesuré
+Module::LowPassGate,LPG / Low-pass gate,LPG,famille fonctionnelle,Dynamique et couplage filtre/amplitude à confronter,aucune ; comparaison et écoute avant choix,non mesuré
+Module::SlewTexture,Texture slew,SLEWER,famille fonctionnelle,Limitation de pente ; ne pas confondre domaine audio et contrôle,aucune ; comparaison et écoute avant choix,non mesuré
+Module::PowerMemory,Saturation à mémoire,DIST;SHAPER,aucun équivalent exact établi,Saturation avec mémoire ≠ courbe statique,aucune ; comparaison et écoute avant choix,non mesuré
+Module::EnvelopeFollower,Suiveur assignable,FOLLOW;AUTOWAH,contrôle apparenté,Follower assignable ≠ effet autonome ; cibles et cadence à adapter,aucune ; comparaison et écoute avant choix,non mesuré
+Module::FxRack,FX Rack,FXR,faux ami,"FXR RX = effet historique MS1 ; FX Rack Modular = conteneur de deux effets, non hébergeur générique RX",aucune ; comparaison et écoute avant choix,non mesuré
+Module::Drift,Dérive,DRIFT;LFO;RANDOM,faux ami pour DRIFT,DRIFT RX est une source ; Dérive Modular module les réglages,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Tape,Bande magnétique,DUBDELAY;SLEWER;DIST,aucun équivalent exact établi,Une parenté de coloration ne fait pas un même modèle bande,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Kick,Kick,KICK;FMPERC;KIT,famille fonctionnelle,Générateurs différents ; KIT banque historique ne remplace pas un seul kick,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Control1,Contrôle 1,MACRO;STEPLFO;LFO,fonction contrôle à redéfinir,Ancien couplage aux pages UI à supprimer du contrat ; pas import DSP aveugle,aucune ; comparaison et écoute avant choix,non mesuré
+Module::Control2,Contrôle 2,MACRO;STEPLFO;LFO,fonction contrôle à redéfinir,Affectations et détails à reprendre dans le nouveau routeur,aucune ; comparaison et écoute avant choix,non mesuré

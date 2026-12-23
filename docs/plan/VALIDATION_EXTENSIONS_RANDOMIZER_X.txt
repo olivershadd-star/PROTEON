@@ -1,0 +1,7 @@
+ACID           variantes : base=32 303 qui hurle=15 Acid ronde=32 Double acid=17 | ouverture max 0.30
+DUB_TECHNO     variantes : base=28 Accords secs=23 Brume=17 Profonde=28 | ouverture max 0.30
+MINIMAL        variantes : base=28 Clics=17 Dub minimal=23 Groove decale=28 | ouverture max 0.30
+TECHNO_CARREE  variantes : base=32 Bunker=32 Roulante=15 Stabs Detroit=17 | ouverture max 0.30
+TECHNO_PERC    variantes : base=32 Impaire=32 Ride qui roule=17 Tribale=15 | ouverture max 0.30
+TECHNO_SUEDE   variantes : base=30 Metal et percussions=29 Seche et rapide=21 Toms qui tournent=16 | ouverture max 0.30
+EXTENSIONS X VALIDEES

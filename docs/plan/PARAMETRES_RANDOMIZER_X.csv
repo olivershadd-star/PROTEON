@@ -1,0 +1,388 @@
+﻿module,parametre,min,max,defaut,pas_choix,unite,varie,rebuild,statut,source
+TRIGSEQ,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+TRIGSEQ,SWING,0,0.4,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TRIGSEQ,CHANCE,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TRIGSEQ,SHIFT,0,15,0,16,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TRIGSEQ,GATELEN,0.05,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TRIGSEQ,ALIVE,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,SWING,0,0.4,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,GATELEN,0.05,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,OCT,-3,2,0,6,,False,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,CHANCE,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPSEQ,ALIVE,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+EUCLID,STEPS,2,32,16,31,,True,False,métadonnées exécutées,Source/Core/Modules.h
+EUCLID,HITS,0,32,5,33,,True,False,métadonnées exécutées,Source/Core/Modules.h
+EUCLID,ROT,0,31,0,32,,True,False,métadonnées exécutées,Source/Core/Modules.h
+EUCLID,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+EUCLID,ALIVE,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+HARMONY,TYPE,0,5,0,6,,True,False,métadonnées exécutées,Source/Core/Modules.h
+HARMONY,OCT,-2,2,0,5,,False,False,métadonnées exécutées,Source/Core/Modules.h
+HARMONY,SPREAD,0,1,0,2,,True,False,métadonnées exécutées,Source/Core/Modules.h
+RANDOM,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+RANDOM,CHANGE,0,1,0.1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+RANDOM,DENS,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+RANDOM,RANGE,0.3,2,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+RANDOM,OCT,-3,2,0,6,,False,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,FINE,-0.5,0.5,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,WAVE,0,3,2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,PW,0.05,0.95,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,FMAMT,0,2,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,LEVEL,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,WARP,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,WMODE,0,9,0,10,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCO,DRIFT,0,1,0.25,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,DETUNE,0,1,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,MIX,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,LEVEL,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,UMODE,0,7,2,8,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SUPER,DRIFT,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,WAVE,0,1,0,2,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,CUTOFF,60,3000,300,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,RES,0,1,0.7,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,ENVMOD,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,DECAY,0.05,1.2,0.25,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,ACCENT,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,DRIVE,0,1,0.2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ACID,FTYPE,0,1,0,2,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,RATIO,0.25,8,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,INDEX,0,3,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,DECAY,0.02,3,0.3,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,IDECAY,0.01,2,0.15,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,FEEDBACK,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,SUSTAIN,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMVOICE,SWEEP,0,2,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+NOISE,LEVEL,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DRIFT,DETUNE,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DRIFT,BRIGHT,0,1,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DRIFT,DRIFT,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DRIFT,LEVEL,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DRIFT,FTYPE,0,3,0,4,,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,PITCH,30,90,50,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,SWEEP,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,PTIME,5,120,35,0,ms,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,DECAY,0.08,1.5,0.45,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,CLICK,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,DRIVE,0,1,0.15,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,TONE,200,12000,6000,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+KICK,LEVEL,0,1,0.9,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+SNARE,TUNE,120,400,190,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+SNARE,TONE,1000,9000,3500,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+SNARE,DECAY,0.04,0.6,0.18,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+SNARE,SNAPPY,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SNARE,LEVEL,0,1,0.8,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+CLAP,DECAY,0.05,0.8,0.2,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+CLAP,TONE,600,3000,1200,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+CLAP,SPREAD,0,1,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CLAP,LEVEL,0,1,0.8,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+HATS,DECAY,0.01,1.5,0.05,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+HATS,TONE,3000,14000,8000,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+HATS,METAL,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+HATS,LEVEL,0,1,0.6,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,PITCH,40,1200,180,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,RATIO,0.5,7,1.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,INDEX,0,2,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,DECAY,0.02,1,0.15,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,SWEEP,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,NOISE,0,1,0.1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FMPERC,LEVEL,0,1,0.7,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,CUTOFF,40,16000,1200,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,RES,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,MODE,0,2,0,3,,False,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,CVAMT,0,6,2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,DRIVE,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCF,TYPE,0,4,1,5,,True,False,métadonnées exécutées,Source/Core/Modules.h
+LPG,DECAY,0.03,2,0.25,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+LPG,COLOR,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLD,AMOUNT,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLD,SYM,-1,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLD,MIX,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ADSR,ATTACK,0.001,4,0.005,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+ADSR,DECAY,0.01,4,0.3,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+ADSR,SUSTAIN,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ADSR,RELEASE,0.01,6,0.3,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+ADSR,MODE,0,1,0,2,,False,False,métadonnées exécutées,Source/Core/Modules.h
+STEPLFO,RATE,0,5,2,6,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPLFO,STEPS,2,16,8,15,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPLFO,SMOOTH,0,1,0.2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+STEPLFO,DEPTH,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+MACRO,BARS,0,3,2,4,,True,False,métadonnées exécutées,Source/Core/Modules.h
+MACRO,SHAPE,0,4,0,5,,True,False,métadonnées exécutées,Source/Core/Modules.h
+MACRO,DEPTH,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLLOW,ATTACK,0.001,0.2,0.005,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLLOW,RELEASE,0.02,1,0.15,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FOLLOW,GAIN,0.5,8,2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+LFO,RATE,0,8,4,9,,True,False,métadonnées exécutées,Source/Core/Modules.h
+LFO,SHAPE,0,5,0,6,,True,False,métadonnées exécutées,Source/Core/Modules.h
+LFO,DEPTH,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCA,GAIN,0,2,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+VCA,BIAS,0,1,0,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DIST,DRIVE,0,36,12,0,dB,True,False,métadonnées exécutées,Source/Core/Modules.h
+DIST,CURVE,0,3,0,4,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DIST,TONE,500,16000,7000,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+DIST,MIX,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CRUSH,BITS,2,16,8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CRUSH,RATE,1,32,4,32,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CRUSH,MIX,0,1,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DELAY,TIME,0,7,3,8,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DELAY,FDBK,0,0.92,0.45,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DELAY,TONE,500,12000,4000,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+DELAY,PINGPONG,0,1,1,2,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DELAY,WOW,0,1,0.1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REVERB,SIZE,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REVERB,DAMP,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REVERB,WIDTH,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,LENGTH,2,16,8,15,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,LOCK,0,1,0.85,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,RANGE,1,14,7,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,DENS,0,1,0.7,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,GATELEN,0.05,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+TURING,OCT,-3,2,0,6,,False,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,DIV,0,6,0,7,,False,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,MODE,0,5,0,6,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,OCTS,1,3,2,3,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,GATELEN,0.05,1,0.45,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,DENS,0,1,0.85,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+ARP,OCT,-2,1,0,4,,False,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,VOWEL,0,4,1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,DARK,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,BREATH,0,1,0.25,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,BUZZ,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,CHOIR,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,ATTACK,0.005,3,0.4,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,RELEASE,0.05,6,1.5,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,DRIVE,0,1,0.2,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+FORMANT,LEVEL,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,TUNE,-24,24,0,49,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,DETUNE,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,MOVE,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,SUB,0,1,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,CUT,60,6000,900,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,RES,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,DRIVE,0,1,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,RELEASE,0.02,2,0.2,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+REESE,LEVEL,0,1,0.8,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,TIME,0,7,4,8,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,FDBK,0,1.15,0.65,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,TONE,400,8000,2200,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,LOWCUT,40,900,250,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,WOW,0,1,0.35,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,DRIVE,0,1,0.35,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,SPREAD,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+DUBDELAY,MIX,0,1,0.35,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SPRING,DECAY,0.3,6,2.2,0,s,True,False,métadonnées exécutées,Source/Core/Modules.h
+SPRING,TONE,1200,9000,4000,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+SPRING,DRIP,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+SPRING,MIX,0,1,0.3,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CHORUS,RATE,0.05,3,0.4,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+CHORUS,DEPTH,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CHORUS,DELAY,4,25,12,0,ms,True,False,métadonnées exécutées,Source/Core/Modules.h
+CHORUS,FDBK,0,0.7,0.1,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+CHORUS,MIX,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+PHASER,RATE,0.02,2,0.2,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+PHASER,DEPTH,0,1,0.6,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+PHASER,CENTRE,200,4000,900,0,Hz,True,False,métadonnées exécutées,Source/Core/Modules.h
+PHASER,FDBK,0,0.85,0.4,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+PHASER,MIX,0,1,0.5,0,,True,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,LEVEL,-60,6,0,0,dB,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,PAN,-1,1,0,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,DUCK,0,1,0,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,LOWCUT,20,500,20,0,Hz,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,EQLOW,-12,12,0,0,dB,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,EQMID,-12,12,0,0,dB,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,EQHIGH,-12,12,0,0,dB,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,SENDA,0,1,0,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,SENDB,0,1,0,0,,False,False,métadonnées exécutées,Source/Core/Modules.h
+OUT,TRIM,-30,30,0,0,dB,False,False,métadonnées exécutées,Source/Core/Modules.h
+MS1,PRESET,0,last,0,(int) bank.size(),,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,MUTATE,0,1,0,0,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,SEED,0,9999,1,10000,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,MACRO1,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,MACRO2,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,MACRO3,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,MACRO4,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,OCT,-3,2,0,6,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,UNIMAX,1,7,4,7,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,FILTRE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,RESO,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,ENVF,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,TABLE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,DISTO,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,ATTAQUE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,DECLIN,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MS1,RELACHE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,PRESET,0,"(float) std::max (1, (int) bank.size() - 1)",0,(int) bank.size(),,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,CUT,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,RES,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,DEC,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,ENV,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,OCT,-3,2,0,6,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,ATK,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,REL,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,LFORATE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,LFOPITCH,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,LFOFILT,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,LFOAMP,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,UNI,0,8,0,9,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,UNIDET,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,ANALOG,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+TONE,PORTA,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,KIT,0,"(float) std::max (1, (int) bank.size() - 1)",0,(int) bank.size(),,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,PAD,0,15,0,16,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,TUNE,-12,12,0,25,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,DECAY,0.2f,1.5f,1,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,CUT,0.2f,1,1,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,FX,0,1,1,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+KIT,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MFX,TYPE,0,(float) (mcr7::Mfx::NumTypes - 1),5,mcr7::Mfx::NumTypes,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MFX,P1,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MFX,P2,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+MFX,MIX,0,1,1,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SCATTER,TYPE,0,9,0,10,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SCATTER,DEPTH,1,10,4,10,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SCATTER,ON,0,1,0,2,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,TYPE,1,(float) (FxRack::NumTypes - 1),1,FxRack::NumTypes - 1,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,A,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,B,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,C,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,D,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+FXR,MIX,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SHAPER,SHAPE,0,(float) (kNumShapes - 1),0,kNumShapes,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SHAPER,DRIVE,0,36,12,0,dB,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SHAPER,BIAS,-0.5f,0.5f,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SHAPER,TONE,800,18000,9000,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+SHAPER,MIX,0,1,1,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,KIND,0,5,0,6,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,EXC,0,"(float) std::max (1, (int) bank.size() - 1)",0,(int) bank.size(),,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,DECAY,0.05f,6,1,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,BRIGHT,0.05f,1,0.7f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,TONE,100,18000,6000,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,DRIVE,0,1,0.2f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,TUNE,-24,24,0,49,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,SIZE,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+RESO,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/Engines.cpp
+EXCITER,EXC,0,"(float) std::max (1, (int) bank.size() - 1)",0,(int) bank.size(),,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+EXCITER,TUNE,-24,24,0,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+EXCITER,START,0,0.9f,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+EXCITER,DECAY,0.01f,3,0.4f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+EXCITER,TONE,200,18000,9000,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+EXCITER,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,DECAY,0.05f,8,1.2f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,BRIGHT,0.05f,1,0.7f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,POS,0.02f,0.48f,0.2f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,DECAY2,0.05f,8,1.8f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,DETUNE2,-1200,1200,7,0,cents,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,BODY2,0,1,1,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,ODD,0,1,0,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,BALANCE,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,TUNE,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+RESONATOR,MIX,0,1,0.85f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,SIZE,0.01f,0.5f,0.08f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,DENSITY,2,80,20,0,/s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,POSITION,0,1,0.3f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,SCATTER,0,1,0.3f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,PITCH,-24,24,0,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,WIDTH,0,1,0.7f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,REVERSE,0,1,0,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+GRANULAR,MIX,0,1,0.7f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,HOLD,0,1,0,2,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,ATTACK,0,2,0.2f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,RELEASE,0,4,0.8f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,HIGHPASS,20,2000,80,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,COLOR,500,18000,12000,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FREEZE,MIX,0,1,0.8f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,CUTOFF,40,16000,1800,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,RES,0,1,0.3f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,DRIVE,0,1,0.2f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,ATTACK,0.001f,2,0.01f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,DECAY,0.01f,4,0.3f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,SUSTAIN,0,1,0.6f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,RELEASE,0.01f,6,0.4f,0,s,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,LFO,0.05f,12,0.5f,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,LFOAMT,-1,1,0.1f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,ENVAMT,-1,1,0.4f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,HIGHPASS,0,1,0,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+SEMI,DRONE,0,1,0,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,TUNE,-24,24,0,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,POSITION,0,1,0.3f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,RATE,0.01f,8,0.3f,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,DEPTH,0,1,0.2f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,COLOR,200,18000,9000,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+WTABLE,LEVEL,-24,6,-6,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,FREQ,30,1000,110,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,OFFSET2,-24,24,7,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,OFFSET3,-24,24,12,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,FEEDBACK,0,0.98f,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,NOISE,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,SPREAD,0,1,0.7f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+COMBULATOR,MIX,0,1,0.6f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,STUTTER,0,6,4,7,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,REFRESH,0,6,2,7,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,REPEAT,0,1,1,2,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,PMODE,0,2,0,3,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,STEP,-12,12,0,25,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,P1,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,P2,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,P3,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,P4,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+FRAGMENT,MIX,0,1,1,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/ModularModules.cpp
+PLAITS,ENGINE,0,23,8,24,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,MODE,0,1,0,2,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,TUNE,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,HARMO,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,TIMBRE,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,MORPH,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,DECAY,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,COLOR,0,1,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,AUXMIX,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+PLAITS,LEVEL,-24,12,0,0,dB,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/PlaitsModule.cpp
+FILTER,CUTOFF,30,18000,1200,0,Hz,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+FILTER,RES,0,1,0.3f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+FILTER,MODE,0,2,0,3,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+FILTER,CVAMT,0,6,2,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+FILTER,DRIVE,0,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+FILTER,MODEL,0,(float) (kNumModels - 1),0,kNumModels,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,TUNE,-24,24,0,49,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,FINE,-1,1,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,WAVE,0,3,2,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,PW,0.05f,0.95f,0.5f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,FMAMT,0,2,0,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,LEVEL,0,1,0.8f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,SYNC,0,36,0,0,demi-t.,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,UNISON,1,7,1,7,,false,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,DETUNE,0,1,0.2f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+OSC,DRIFT,0,1,0.25f,0,,true,voir déclaration,déclaration ; expressions C++ conservées,Source/Engines/SurgeModules.cpp
+BITCRUSH,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SLEWER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+TREEMONSTER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+AUTOWAH,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+COMP,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+MORPHEQ,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+TILTEQ,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+STRINGRES,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+RES4,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SHORTDELAY,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+MICROGATE,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+WIDENER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+REVERB1,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+REVERB2,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SDELAY,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SCHORUS,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+FLANGER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+FMFILTER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+FREQSHIFT,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+NOISEAM,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+PHASEMOD,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SPHASER,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+RINGMOD,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+SHEPARD,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+TREMOLO,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp
+FM3,métadonnées FX::paramAt / intParamAt + MIX,,,,,,,,non évalué : nécessite moteur importé complet,Source/Engines/SurgeModules.cpp

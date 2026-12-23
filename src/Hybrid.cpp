@@ -116,6 +116,42 @@ void initSource (Construction& c, SourceKind k)
     }
 }
 
+void linkMacros (Construction& c)
+{
+    static const juce::StringArray words[4] = {
+        { "grains", "drive", "pousser", "intens", U8 ("quantité"), "feedback", "retour", "niveau" },
+        { "coupure", U8 ("fréquence"), "frequence", "filtre", "position", "timbre", "forme", "couleur", "morph" },
+        { "taille", "temps", U8 ("déclin"), "declin", "relach", U8 ("relâch"), "largeur", "size", "decay" },
+        { U8 ("mélange"), "mix" } };
+    const auto blocks = blocksOf (c, false);
+    std::vector<Target> used;
+    for (int m = 0; m < 4; ++m)
+    {
+        if (! c.macros[(size_t) m].targets.empty()) continue;
+        Target found;
+        // les ajouts de la chaine d'abord, puis la voix
+        for (int pass = 0; pass < 2 && found.block < 0; ++pass)
+            for (auto& w : words[m])
+            {
+                for (auto& b : blocks)
+                {
+                    if (b.id == kOutBlock || b.title == "SORTIE RX" || (b.id >= kFirstInst) != (pass == 0)) continue;
+                    for (int k : b.face)
+                    {
+                        const auto& p = b.params[(size_t) k];
+                        const Target t { b.id, k };
+                        if (found.block < 0 && p.choices.isEmpty() && ! p.rebuild && p.name.toLowerCase().contains (w) && std::find (used.begin(), used.end(), t) == used.end()) found = t;
+                    }
+                }
+                if (found.block >= 0) break;
+            }
+        if (found.block < 0) continue;
+        used.push_back (found);
+        const float n = paramInfo (blocks, found)->toNorm (getParam (c, found, 0));
+        c.macros[(size_t) m].targets.push_back ({ found, n, n < 0.55f ? std::min (1.0f, n + 0.45f) : std::max (0.0f, n - 0.45f) });
+    }
+}
+
 juce::StringArray rackNames() { juce::StringArray a; for (auto& r : racks()) a.add (U8 (r.name)); return a; }
 ModuleInst makeNamedRack (Project& p, int i)
 {

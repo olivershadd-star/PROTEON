@@ -11,6 +11,7 @@ namespace proteon
 {
 using juce::String;
 inline String U8 (const char* s) { return String::fromUTF8 (s); }
+String upper (String);          // majuscules avec accents, identiques sur tous les systemes
 
 constexpr int kBlock = 32;       // sous-bloc de calcul
 constexpr int kVariants = 8;     // A a H

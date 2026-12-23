@@ -7,6 +7,7 @@ namespace proteon
 {
 struct HybridOptions { float modules = 0.5f, racks = 0.25f, sources = 0.25f; };
 void hybridize (Project&, int track, const HybridOptions&, juce::uint32 seed);
+void linkMacros (Construction&);                  // relie les 4 macros a des reglages presents ; a zero, elles ne changent rien
 juce::StringArray rackNames();
 ModuleInst makeNamedRack (Project&, int index);
 void initSource (Construction&, SourceKind);      // charge des reglages de depart si la source n'a jamais servi

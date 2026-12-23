@@ -45,7 +45,7 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
         const auto* info = findInfo (m.type);
         if (! info) return;
         BlockView b;
-        b.id = m.id; b.type = m.type; b.title = info->name.toUpperCase(); b.origin = info->origin; b.params = info->params; b.on = m.on; b.parent = parent;
+        b.id = m.id; b.type = m.type; b.title = upper (info->name); b.origin = info->origin; b.params = info->params; b.on = m.on; b.parent = parent;
         b.face = firstEight (b.params);
         if (info->origin == Origin::Modular) { b.face.clear(); for (int i = 0; i < std::min (8, (int) b.params.size()); ++i) b.face.push_back (i); }
         v.push_back (std::move (b));
@@ -54,13 +54,13 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
     {
         if (m.type != "rack") { module (m, 0); continue; }
         BlockView b;
-        b.id = m.id; b.type = m.type; b.title = m.name.toUpperCase(); b.origin = Origin::RandomizerX; b.on = m.on; b.isRack = true;
+        b.id = m.id; b.type = m.type; b.title = upper (m.name); b.origin = Origin::RandomizerX; b.on = m.on; b.isRack = true;
         for (auto& f : m.face)
             if (f.first < (int) m.kids.size())
                 if (const auto* info = findInfo (m.kids[(size_t) f.first].type))
                 {
                     auto p = info->params[(size_t) f.second];
-                    p.name = info->name.substring (0, 5) + " " + p.name;
+                    p.name = String (f.first + 1) + U8 ("·") + p.name;
                     b.face.push_back ((int) b.params.size());
                     b.params.push_back (p);
                 }

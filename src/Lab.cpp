@@ -243,10 +243,12 @@ void Lab::random()
     {
         if (project.tracks[(size_t) t].locked) continue;
         hybridize (project, t, hybrid, draw.seed);
+        if (auto& c = project.tracks[(size_t) t].c) linkMacros (*c);
         core.wanted[(size_t) t] = project.tracks[(size_t) t].c ? 0 : -1;
     }
     core.bpm = project.bpm;
     replaced();
+    if (! core.playing) play (true);        // chaque son entre des qu'il est pret
 }
 void Lab::redrawSelected()
 {
@@ -257,6 +259,7 @@ void Lab::redrawSelected()
     o.seed = (juce::uint32) juce::Random::getSystemRandom().nextInt (0x7ffffffe) + 1;
     if (! redrawTrack (project, selected, o)) { say (U8 ("Cette piste a été construite à la main : pas de recette à retirer.")); return; }
     hybridize (project, selected, hybrid, o.seed);
+    linkMacros (*track().c);
     if (core.wanted[(size_t) selected] < 0) core.wanted[(size_t) selected] = variant();
     replaced();
 }
@@ -269,6 +272,7 @@ void Lab::addTrack (const String& role)
     const int t = addRole (project, role, o);
     if (t < 0) { say (U8 ("Les 16 pistes sont prises.")); return; }
     hybridize (project, t, hybrid, o.seed);
+    linkMacros (*project.tracks[(size_t) t].c);
     selected = t;
     core.wanted[(size_t) t] = 0;
     core.bpm = project.bpm;

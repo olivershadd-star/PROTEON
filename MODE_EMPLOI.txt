@@ -1,0 +1,48 @@
+PROTEON 0.1.0 - premier prototype - ANKS Labs
+=============================================
+
+DEMARRER
+1. Lance PROTEON.exe (rien a installer).
+2. Options (en haut de la fenetre) : carte son et claviers MIDI.
+3. Onglet RECHERCHE : choisis un style, puis TIRER UN MORCEAU.
+   Chaque piste entre des que son son est calcule.
+
+CE QUE TU VOIS
+- Case avec des notes : son pas encore calcule. Avec une onde : pret.
+- Trait ambre sous une case : calcul en cours. Point ambre : son a refaire
+  apres une modification (il se refait tout seul).
+- Case rouge : elle joue.
+
+TIRAGE
+- OUVERTURE et SURPRISES : celles de RANDOMIZER X. Auto = la recette decide.
+- + MODULAR : combien de modules de MODULAR sont ajoutes a la fin du son.
+- + SOUS-RACKS : petits racks de 2 ou 3 briques RANDOMIZER X.
+- SOURCES MOD. : chance de remplacer la voix RX par ZCR ou par les
+  oscillateurs de MODULAR. Tout a zero = du RANDOMIZER X pur.
+- A droite, la FICHE dit d'ou vient le son et ce qui a ete ajoute.
+
+CONSTRUCTION
+- Clique une piste : sa chaine s'ouvre en bas. Molette : la parcourir.
+- + : ajouter un module. Bouton a trois points : tous les reglages, ouvrir un
+  sous-rack, deplacer, retirer.
+- SOURCE : voix RX, oscillateurs, ZCR (200 presets) ou un WAV a toi.
+- Potard : glisser ou molette. Maj = fin. Double-clic = valeur de depart.
+  Clic droit = macro, automation, taper une valeur.
+- Des que tu touches un reglage pendant la lecture, la piste passe en DIRECT.
+  Quelques secondes apres ta derniere retouche, elle redevient un son calcule.
+- ECOUTE DIRECTE (en bas) : reste en direct, clavier MIDI compris.
+
+SEQUENCE, ARRANGEMENT
+- SEQUENCE : clic = poser ou retirer, glisser = hauteur et duree.
+- ARRANGEMENT : pinceau A a H, clic droit = transition.
+- C9 : clique une section pour la jouer en boucle, reclique pour la retirer.
+
+FICHIERS
+- Bouton dossier : enregistrer, exporter les boucles, exporter le morceau.
+  Tout va dans Documents / ANKS Labs / PROTEON.
+
+PAS ENCORE DANS CE PROTOTYPE
+- L'affectation des controleurs (MIDI Mix, pads, BeatStep, EasyControl).
+  Seules les notes d'un clavier MIDI sont recues.
+- La courbe MOUVEMENT et le bouton LIBERTE de RANDOMIZER X.
+- Le VST3 : programme autonome seulement.

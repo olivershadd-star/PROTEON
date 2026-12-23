@@ -1,0 +1,79 @@
+name: PROTEON Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: proteon-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lire le numero de version
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path CMakeLists.txt -Pattern 'project\([A-Za-z0-9_]+ VERSION ([0-9.]+)'
+          $version = $match.Matches[0].Groups[1].Value
+          $exists = git tag --list "v$version"
+          $publish = (-not $exists) -and ('${{ github.ref }}' -eq 'refs/heads/main')
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+      - name: Configurer
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Compiler
+        run: cmake --build build --config Release --parallel 4 --target PROTEON_Standalone proteon_tests
+      - name: Tests
+        run: |
+          build\Release\proteon_tests.exe 0
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          build\Release\proteon_tests.exe fuzz 150
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force images | Out-Null
+          build\Release\proteon_tests.exe images "$pwd\images"
+      - name: Preparer le zip
+        shell: pwsh
+        run: |
+          $name = "PROTEON-Windows-x64-${{ steps.version.outputs.version }}"
+          $dir = "livraison/$name"
+          New-Item -ItemType Directory -Force "$dir/Licences" | Out-Null
+          Copy-Item "build/PROTEON_artefacts/Release/Standalone/PROTEON.exe" "$dir/"
+          Copy-Item MODE_EMPLOI.txt "$dir/"
+          Copy-Item LICENSE "$dir/Licences/PROTEON-LICENSE.txt"
+          Copy-Item SOURCES.md "$dir/Licences/"
+          Copy-Item third_party/modular/THIRD_PARTY_NOTICES.md "$dir/Licences/MODULAR-NOTICES.md"
+          Copy-Item third_party/randomizer-x/External/SOURCES.md "$dir/Licences/RANDOMIZER-X-SOURCES.md"
+          Copy-Item third_party/randomizer-x/External/plaits/LICENSE-plaits "$dir/Licences/PLAITS-LICENSE.txt"
+          Copy-Item third_party/modular/third_party/surge/licenses "$dir/Licences/surge" -Recurse
+          Compress-Archive -Path $dir -DestinationPath "livraison/$name.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PROTEON-Windows-${{ steps.version.outputs.version }}
+          path: |
+            livraison/*.zip
+            images/*.png
+      - name: Publier (onglet Releases)
+        if: steps.version.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: PROTEON ${{ steps.version.outputs.version }} (prototype)
+          prerelease: true
+          files: livraison/*.zip
+          body: |
+            **PROTEON : premier prototype du laboratoire generatif modulaire (ANKS Labs, prive).**
+
+            1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
+            2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.
+            3. Bouton **Options** en haut de la fenetre : choisis ta carte son et tes claviers MIDI.
+            4. Choisis un style, puis **TIRER UN MORCEAU**.
+
+            Windows peut afficher « Windows a protege votre ordinateur » : Informations complementaires, puis Executer quand meme.

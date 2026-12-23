@@ -1,6 +1,7 @@
 // Tests de PROTEON : tirage, sequence, rendu, comparaison au moteur RANDOMIZER X d'origine.
-#include "../src/Lab.h"
+#include "../src/Editor.h"
 #include <iostream>
+#include <thread>
 using namespace proteon;
 static int failures = 0;
 #define CHECK(x, msg) do { if (! (x)) { ++failures; std::cout << "ECHEC : " << msg << std::endl; } } while (0)
@@ -229,9 +230,94 @@ static void testLab()
     CHECK (settle (lab), "sources");
 }
 
+// Actions au hasard pendant que le son tourne sur son propre fil, interface ouverte
+static void fuzz (int steps)
+{
+    ProteonProcessor proc;
+    auto& lab = proc.lab;
+    lab.prepare (48000);
+    std::unique_ptr<ProteonEditor> ed (dynamic_cast<ProteonEditor*> (proc.createEditor()));
+    auto& st = ed->root.st;
+    std::atomic<bool> quit { false }, bad { false }; std::atomic<float> worst { 0 }; std::atomic<int> blocks { 0 };
+    std::thread audio ([&]
+    {
+        juce::AudioBuffer<float> b (2, 256); juce::MidiBuffer m;
+        while (! quit) { proc.processBlock (b, m); for (int c = 0; c < 2; ++c) for (int i = 0; i < 256; ++i) if (! std::isfinite (b.getSample (c, i))) bad = true; worst = std::max (worst.load(), b.getMagnitude (0, 256)); ++blocks; juce::Thread::sleep (2); }
+    });
+    juce::Random r (77);
+    auto pump = [&] (int ms) { const auto t0 = juce::Time::getMillisecondCounter(); while (juce::Time::getMillisecondCounter() - t0 < (juce::uint32) ms) { lab.forceTick(); ed->root.tickAll(); juce::Thread::sleep (3); } };
+    for (int i = 0; i < steps; ++i)
+    {
+        const int a = i == 0 ? 0 : r.nextInt (26);
+        std::vector<BlockView> bl; if (lab.current()) bl = blocksOf (*lab.current());
+        if (a == 0 && (i == 0 || r.nextInt (4) == 0)) { lab.draw.styleId = styles()[(size_t) r.nextInt ((int) styles().size())].id; lab.hybrid = { r.nextFloat(), r.nextFloat(), r.nextFloat() }; lab.random(); }
+        if (a == 1) lab.redrawSelected();
+        if (a == 2) lab.addTrack (roles()[r.nextInt (roles().size())]);
+        if (a == 3) lab.select (r.nextInt (16));
+        if (a >= 4 && a <= 9 && ! bl.empty()) { auto& b = bl[(size_t) r.nextInt ((int) bl.size())]; if (! b.params.empty()) { const int p = r.nextInt ((int) b.params.size()); lab.set ({ b.id, p }, b.params[(size_t) p].fromNorm (r.nextFloat()), b.params[(size_t) p].rebuild); } }
+        if (a == 10) { std::vector<String> t; for (auto& c : catalog()) if (c.insertable) t.push_back (c.type); lab.addModule (t[(size_t) r.nextInt ((int) t.size())]); }
+        if (a == 11) lab.addRack (r.nextInt (rackNames().size()));
+        if (a == 12 && ! bl.empty()) lab.removeModule (bl[(size_t) r.nextInt ((int) bl.size())].id);
+        if (a == 13 && ! bl.empty()) lab.moveModule (bl[(size_t) r.nextInt ((int) bl.size())].id, r.nextBool() ? 1 : -1);
+        if (a == 14) lab.launch (r.nextInt (16), r.nextInt (8));
+        if (a == 15) lab.launchRow (r.nextInt (8));
+        if (a == 16) lab.undo();
+        if (a == 17) lab.redo();
+        if (a == 18) lab.setArrangement (r.nextBool());
+        if (a == 19) lab.structure();
+        if (a == 20) lab.setBpm (90 + r.nextInt (80));
+        if (a == 21 && lab.current()) { auto p = lab.current()->patterns[(size_t) lab.variant()]; p.length = 1 + r.nextInt (64); p.speed = r.nextInt (5); p.steps[(size_t) r.nextInt (64)].on = true; lab.setPattern (p); }
+        if (a == 22 && ! bl.empty()) { auto& b = bl[(size_t) r.nextInt ((int) bl.size())]; if (! b.params.empty()) lab.setLane ({ b.id, r.nextInt ((int) b.params.size()) }, { { 0.1f, r.nextFloat() }, { 0.8f, r.nextFloat() } }); }
+        if (a == 23) lab.setSource ((SourceKind) r.nextInt (4));
+        if (a == 24) { lab.key (30 + r.nextInt (40), 0.8f, true); lab.setDirect (r.nextBool()); }
+        if (a == 25) { if (r.nextInt (5) == 0) lab.removeTrack (r.nextInt (16)); else lab.play (r.nextBool()); }
+        st.tab = r.nextInt (5); st.gridArrange = r.nextBool(); st.bank = r.nextBool() ? 8 : 0;
+        ed->root.refresh();
+        if (i % 9 == 0) ed->createComponentSnapshot (ed->getLocalBounds(), true, 0.6f);
+        pump (15 + r.nextInt (120));
+    }
+    lab.setDirect (false); lab.play (false);
+    pump (200);
+    CHECK (settle (lab, 400000), "les calculs ne finissent pas apres l'essai");
+    quit = true; audio.join();
+    CHECK (! bad, "son invalide pendant l'essai");
+    CHECK (worst < 1.01f, "le limiteur laisse passer " << worst);
+    std::cout << "Essai de resistance : " << steps << " actions, " << blocks << " blocs, crete " << worst << std::endl;
+}
+
+// Images de l'interface, pour controler la mise en page
+static void screenshots (const juce::File& dir)
+{
+    ProteonProcessor proc;
+    proc.lab.prepare (48000);
+    std::unique_ptr<ProteonEditor> ed (dynamic_cast<ProteonEditor*> (proc.createEditor()));
+    ed->setSize (1600, 900);
+    auto& lab = proc.lab;
+    auto& st = ed->root.st;
+    auto shot = [&] (const String& n)
+    {
+        ed->root.refresh(); ed->root.tickAll();
+        const auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        juce::FileOutputStream os (dir.getChildFile (n + ".png")); os.setPosition (0); os.truncate();
+        juce::PNGImageFormat().writeImageToStream (img, os);
+    };
+    shot ("0_depart");
+    lab.draw.styleId = "INDUS_TECHNO"; lab.hybrid = { 0.8f, 0.6f, 0.4f };
+    lab.random(); settle (lab); listen (lab, 3.3f);
+    st.tab = 0; shot ("1_recherche");
+    lab.select (2); for (auto& m : lab.current()->chain) if (m.type == "rack") st.open.insert (m.id);
+    lab.setLane ({ kMacroBlock, 0 }, { { 0, 0.1f }, { 0.3f, 0.7f }, { 0.6f, 0.4f }, { 1, 0.9f } }); settle (lab); listen (lab, 2);
+    st.tab = 1; shot ("2_construction");
+    st.tab = 2; for (int t = 0; t < kTracks; ++t) if (lab.project.tracks[(size_t) t].c && lab.project.tracks[(size_t) t].c->role == "BASS") lab.select (t); shot ("3_sequence");
+    st.tab = 3; shot ("4_macros");
+    lab.setArrangement (true); st.gridArrange = true; settle (lab); listen (lab, 6); st.tab = 4; shot ("5_arrangement");
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
+    if (argc > 2 && String (argv[1]) == "images") { screenshots (juce::File (String (argv[2]))); return 0; }
+    if (argc > 1 && String (argv[1]) == "fuzz") { fuzz (argc > 2 ? atoi (argv[2]) : 200); std::cout << (failures ? "ECHECS" : "TOUT EST BON") << std::endl; return failures ? 1 : 0; }
     const int seeds = argc > 1 ? atoi (argv[1]) : 1;
     testCatalog();
     testSequence();

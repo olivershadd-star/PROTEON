@@ -2,6 +2,14 @@
 
 namespace proteon
 {
+String upper (String s)
+{
+    s = s.toUpperCase();
+    const auto from = U8 ("éèêëàâçùûôîï"), to = U8 ("ÉÈÊËÀÂÇÙÛÔÎÏ");
+    for (int i = 0; i < from.length(); ++i) s = s.replaceCharacter (from[i], to[i]);
+    return s;
+}
+
 String ParamInfo::text (float v) const
 {
     if (! choices.isEmpty())

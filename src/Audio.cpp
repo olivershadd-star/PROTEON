@@ -40,7 +40,27 @@ void AudioCore::livePattern (int v, const Pattern& p)
 void AudioCore::collect() { plan.collect(); buses.collect(); live.collect(); }
 
 // ---------------------------------------------------------------------- fil audio
-void AudioCore::keyboard (int note, float vel, bool on) { if (auto* e = live.current()) e->keyboard (note, vel, on); }
+void AudioCore::keyboard (int note, float vel, bool on) { played (note, vel, on); if (auto* e = live.current()) e->keyboard (note, vel, on); }
+void AudioCore::played (int note, float vel, bool on)
+{
+    if (! recording || ! wasPlaying) return;
+    const auto s = recFifo.write (1);
+    if (s.blockSize1 > 0) recs[(size_t) s.startIndex1] = { note, vel, on, position };
+}
+bool AudioCore::popPlayed (Played& p)
+{
+    const auto s = recFifo.read (1);
+    if (s.blockSize1 == 0) return false;
+    p = recs[(size_t) s.startIndex1];
+    return true;
+}
+const AudioAsset* AudioCore::clipOf (int t, int v) const
+{
+    const auto* p = plan.current();
+    if (! p || v < 0) return nullptr;
+    const auto* f = fillNow ? p->fills[(size_t) t][(size_t) v].get() : nullptr;
+    return f ? f : p->clips[(size_t) t][(size_t) v].get();
+}
 
 void AudioCore::start (int t, const AudioAsset* a, int variant, double origin)
 {
@@ -64,7 +84,7 @@ void AudioCore::barChange (juce::int64 bar)
             if (p && bar >= 0 && bar < (juce::int64) p->bars[(size_t) t].size())
             {
                 want = p->bars[(size_t) t][(size_t) bar];
-                if (want >= 0) a = p->clips[(size_t) t][(size_t) want].get();
+                if (want >= 0) a = clipOf (t, want);
                 for (auto& x : p->transitions[(size_t) t]) if (x.asset && bar >= x.bar && bar < x.bar + x.len) { a = x.asset.get(); origin = x.bar * 16.0; }
             }
             armed[(size_t) t] = want;
@@ -76,7 +96,7 @@ void AudioCore::barChange (juce::int64 bar)
         {
             armed[(size_t) t] = wanted[(size_t) t].load();
             const int v = armed[(size_t) t];
-            start (t, p && v >= 0 ? p->clips[(size_t) t][(size_t) v].get() : nullptr, v, 0);
+            start (t, clipOf (t, v), v, 0);
         }
 }
 
@@ -130,10 +150,16 @@ void AudioCore::process (float* l, float* r, int n)
             auto& v = voices[(size_t) t][0];
             if (v.origin != 0) continue;
             const int want = armed[(size_t) t];
-            const auto* a = want >= 0 ? p->clips[(size_t) t][(size_t) want].get() : nullptr;
+            const auto* a = clipOf (t, want);
             if (a != v.a && wasPlaying) start (t, a, want, 0);
         }
         seenPlan = p->serial;
+    }
+    if (const bool f = fill.load(); f != fillNow)
+    {
+        // FILL : chaque piste passe aussitot sur sa boucle de fill, a la meme place dans la mesure
+        fillNow = f;
+        for (int t = 0; t < kTracks; ++t) if (wasPlaying && voices[(size_t) t][0].a && voices[(size_t) t][0].origin == 0 && armed[(size_t) t] >= 0) start (t, clipOf (t, armed[(size_t) t]), armed[(size_t) t], 0);
     }
     buses.poll();
     if (live.poll())
@@ -151,7 +177,7 @@ void AudioCore::process (float* l, float* r, int n)
             auto* e = live.current();
             if (! e) return;
             if (c.kind == 0) e->setParam ({ c.a, c.b }, c.v);
-            else e->keyboard (c.a, c.v, c.kind == 1);
+            else { played (c.a, c.v, c.kind == 1); e->keyboard (c.a, c.v, c.kind == 1); }
         };
         for (int i = 0; i < s.blockSize1; ++i) run (cmds[(size_t) (s.startIndex1 + i)]);
         for (int i = 0; i < s.blockSize2; ++i) run (cmds[(size_t) (s.startIndex2 + i)]);
@@ -219,6 +245,7 @@ void AudioCore::chunk (float* l, float* r, int n)
         if (isLive)
         {
             for (auto& x : v) x.goal = 0;                     // le clip laisse sa place a la construction en direct
+            live.current()->setFill (fillNow);
             live.current()->process (tl, tr, n, position, tempo, play);
             liveLastL = tl[n - 1]; liveLastR = tr[n - 1];
         }

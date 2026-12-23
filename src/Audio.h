@@ -38,7 +38,7 @@ private:
 
 struct PlayPlan           // tout ce que le fil audio lit du projet
 {
-    std::array<std::array<AssetPtr, kVariants>, kTracks> clips;
+    std::array<std::array<AssetPtr, kVariants>, kTracks> clips, fills;
     struct Transition { int bar = 0, len = 0; AssetPtr asset; };
     std::array<std::vector<Transition>, kTracks> transitions;
     std::array<std::vector<juce::int8>, kTracks> bars;        // variante par mesure, -1 = silence
@@ -57,6 +57,7 @@ public:
 
     // ---- commandes de l'interface
     std::atomic<bool> playing { false }, arrangement { false }, metronome { false }, limiter { true };
+    std::atomic<bool> fill { false }, recording { false };    // FILL enfonce ; LIVE REC arme
     std::atomic<double> bpm { 128 }, masterGain { 1 };
     std::atomic<int> loopStart { 0 }, loopEnd { 0 };          // boucle d'arrangement, en mesures (fin <= debut : tout)
     struct Mix { std::atomic<float> gain { 1 }, pan { 0 }, sendA { 0 }, sendB { 0 }; std::atomic<bool> audible { true }; };
@@ -70,6 +71,8 @@ public:
     void liveParam (Target, float value);
     void uiKey (int note, float vel, bool on);
     void collect();
+    struct Played { int note = 0; float vel = 0; bool on = false; double pos16 = 0; };
+    bool popPlayed (Played&);                                 // notes jouees pendant LIVE REC
 
     // ---- etat lu par l'interface
     std::atomic<double> pos16 { 0 };
@@ -85,11 +88,13 @@ private:
     struct Cmd { int kind = 0, a = 0, b = 0; float v = 0; };
     void chunk (float* l, float* r, int n);
     void barChange (juce::int64 bar);
+    const AudioAsset* clipOf (int track, int variant) const;
+    void played (int note, float vel, bool on);
     void start (int track, const AudioAsset*, int variant, double origin16);
     void playVoice (Voice&, float* l, float* r, int n, double pos, double tempo);
     double sr = 48000, position = 0;
     juce::int64 lastBar = -1;
-    bool wasPlaying = false;
+    bool wasPlaying = false, fillNow = false;
     std::atomic<double> seekTo { -1 };
     Handoff<PlayPlan> plan;
     Handoff<BusSet> buses;
@@ -104,6 +109,8 @@ private:
     MasterFx master;
     juce::AbstractFifo fifo { 1024 };
     std::array<Cmd, 1024> cmds;
+    juce::AbstractFifo recFifo { 256 };
+    std::array<Played, 256> recs;
     juce::SpinLock patternLock;
     Pattern patternIn; int patternVariant = -1;
     static constexpr int kChunk = 128;

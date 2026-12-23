@@ -531,6 +531,7 @@ void readPatterns (Construction& c)
     for (int v = 0; v < kVariants; ++v)
     {
         c.patterns[(size_t) v] = toPattern (listen (m, v, 192), 192, c.sheet.notes);
+        c.patterns[(size_t) v].seed = (int) ((c.sheet.trackSeed * 31u + (juce::uint32) v * 977u) % 1000000u) + 1;
         for (size_t k = 0; k < pt.modules.size(); ++k)
             if (pt.modules[k] == pt.noteModule && chance >= 0 && k < pt.slots[(size_t) v].p.size())
                 c.patterns[(size_t) v].prob = juce::jlimit (0, 100, (int) std::lround (pt.slots[(size_t) v].p[k][(size_t) chance] * 100));
@@ -764,6 +765,15 @@ void rxSet (Construction& c, int block, int param, float value, int variant)
     for (int s = 0; s < kVariants; ++s)
         if (! varies || s == variant)
             if (auto& sp = m.parts[0].slots[(size_t) s].p; k >= 0 && (size_t) k < sp.size()) sp[(size_t) k][(size_t) param] = value;
+}
+bool rxVaries (const Construction& c, int block, int param)
+{
+    if (! c.rx) return false;
+    const auto& m = c.rx.p->model;
+    const int mi = block - kRxBlock;
+    if (mi < 0 || mi >= (int) m.modules.size() || param < 0 || param >= (int) m.modules[(size_t) mi].p.size()) return false;
+    const auto* d = rr::findModule (m.modules[(size_t) mi].type);
+    return d && d->params[(size_t) param].varies && slotModule (m, mi) >= 0;
 }
 std::vector<int> rxHelpers (const Construction& c) { return c.rx ? c.rx.p->helperTracks : std::vector<int> {}; }
 

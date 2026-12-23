@@ -15,20 +15,29 @@ A lire avant toute modification (Claude, Codex...). Le proprietaire n'est pas de
 | Fichier | Role |
 |---|---|
 | `Catalog` | contrat commun des modules : reglages, unites, provenance (`modular.*`, `rx.*`) |
-| `ModularBridge` | seul fichier qui voit MODULAR : modules, oscillateurs, ZCR, wave, lecteur Kinetakt, master |
+| `ModularBridge` | seul fichier qui voit MODULAR : modules, oscillateurs, ZCR, wave, noms et valeurs de KINETAKT, master |
+| `Sequence` | le sequenceur KINETAKT de PROTEON : trigs, conditions, hasard, roulements, arpege |
+| `Variation` | VARIER (B a H depuis un motif) et GENERER |
 | `RxBridge` | seul fichier qui voit RANDOMIZER X : tirage, isolement d'une partie, lecture des motifs, voix, structure |
 | `Hybrid` | hybridation du tirage, sous-racks, macros reliees |
 | `Project` | donnees et sauvegarde (`.proteon`, JSON) |
 | `Voice` | la construction en marche et le rendu d'une boucle ou d'une transition |
 | `Audio` | horloge, lecture des clips, console, bus, passage sans verrou |
 | `Lab` | editions, arbitre, file de rendus, annulation, fichiers |
-| `Ui`, `Editor`, `Bottom` | interface (plan 1600 x 900) |
+| `Ui`, `Editor`, `Bottom`, `SeqPage` | interface (plan 1600 x 900) |
 
 ## Points etablis
 - Une partie RX est isolee avec le seul sequenceur des pistes qui agissent sur elle (kick pour la pompe, liens).
-- Les notes viennent toujours du lecteur Kinetakt ; le sequenceur RX est remplace par ses entrees MIDI.
+- Les notes viennent toujours de `SequencePlayer` ; le sequenceur RX est remplace par ses entrees MIDI.
+- `SequencePlayer` ne depend que de la position : meme jeu en direct et en boucle calculee. Il est compare aux departs
+  du lecteur KINETAKT d'origine par `testKinetakt` (`kinetaktReference`).
+- Un lock vise un `Target` quelconque de la construction, valeur 0..1. Le moteur pose locks et LFO par-dessus la valeur de
+  fond (`ConstructionEngine::overlay`). Une note sans lock rend sa valeur au reglage.
+- `clipLength` allonge la boucle calculee (256 doubles-croches au plus) ; les automations gardent `loopLen16`.
+- FILL = une deuxieme boucle calculee (`Track::fills`), la lecture passe de l'une a l'autre.
+- `Step` a un constructeur ecrit a la main : GCC 13 initialisait mal les grands tableaux de pas.
 - La progression harmonique est suivie par `Construction::transpose` et allonge la boucle.
-- Un rendu est perime quand sa cle (`Project::assetKey`) change : construction, motif, tempo, frequence, motif du kick lie.
+- Un rendu est perime quand sa cle (`Project::assetKey`) change : construction, motif, tempo, frequence, motif du kick lie, motif de la voisine ecoutee par NEI.
 
 ## Tests
 `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX d'origine), `proteon_tests fuzz 300`,

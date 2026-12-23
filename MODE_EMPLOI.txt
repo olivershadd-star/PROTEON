@@ -1,5 +1,5 @@
-PROTEON 0.1.0 - premier prototype - ANKS Labs
-=============================================
+PROTEON 0.2.0 - prototype - ANKS Labs
+=====================================
 
 DEMARRER
 1. Lance PROTEON.exe (rien a installer).
@@ -32,9 +32,44 @@ CONSTRUCTION
   Quelques secondes apres ta derniere retouche, elle redevient un son calcule.
 - ECOUTE DIRECTE (en bas) : reste en direct, clavier MIDI compris.
 
-SEQUENCE, ARRANGEMENT
-- SEQUENCE : clic = poser ou retirer, glisser = hauteur et duree.
-- ARRANGEMENT : pinceau A a H, clic droit = transition.
+SEQUENCE : LE SEQUENCEUR DE KINETAKT
+- 16 touches de pas en bas : clic = poser et choisir le pas ; reclic = retirer.
+- TRIG : note, velocite, duree, probabilite, condition, decalage, roulement,
+  glisse du pas choisi. Fleches du clavier : decalage et roulement.
+- Dans la grille : clic = poser ou retirer, glisser = hauteur et duree.
+- Conditions : 1:4 = au 1er tour sur 4. FILL = seulement avec FILL enfonce.
+  PRE = si le dernier pas a condition a joue. NEI = pareil, mais sur la piste
+  juste avant. 1ST = au premier tour de la boucle.
+- FILL : maintenir le bouton ou la touche F. Clic droit : rester enfonce.
+- La boucle s'allonge toute seule (16 mesures au plus) pour que les conditions
+  et le hasard aient le temps de changer.
+
+LOCKS : UN REGLAGE POUR UN SEUL PAS
+- Clic droit sur un ou plusieurs pas : ils sont tenus (contour blanc).
+- Tourne n'importe quel potard : il ne change que sur ces pas. Echap = relacher.
+- La ligne LOCK montre un reglage sur tous les pas : dessine a la souris, clic
+  droit pour effacer. Clic sur son nom pour choisir un autre reglage.
+- Un lock sur un pas vide change le son sans jouer de note (lock seul).
+- GLISSER VERS LE SUIVANT : la valeur glisse jusqu'au prochain lock.
+
+LFO, ARP
+- LFO : choisis une destination, ce potard bouge tout seul en mesure.
+- ARP : l'accord est joue note par note (une voix par piste).
+  TENIR : l'arpege court jusqu'a la note suivante.
+
+VARIER
+- Choisis la variante que tu aimes (A par exemple), regle de leger a mechant,
+  puis VARIER : les sept autres sont fabriquees a partir d'elle.
+  B frappe et timbre, C notes qui bougent, D relance de fin, E allege,
+  F plus dense, G deplace, H break.
+- PISTE ou MORCEAU. Le kick techno et les pistes verrouillees ne bougent pas.
+- Clic droit sur une lettre : la verrouiller ou la copier.
+- GENERER : euclidien, hasard, muter, velocites, accidents, locks, hauteurs,
+  fill, decaler, inverser, sur la variante affichee.
+- LIVE REC : joue sur ton clavier MIDI, les notes se posent sur les pas.
+
+ARRANGEMENT
+- Pinceau A a H, clic droit = transition.
 - C9 : clique une section pour la jouer en boucle, reclique pour la retirer.
 
 FICHIERS

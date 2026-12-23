@@ -4,8 +4,6 @@
 
 namespace proteon::ui
 {
-struct Page : juce::Component { explicit Page (State& s) : st (s), lab (s.lab) {} State& st; Lab& lab; virtual void rebuild() {} virtual void tick() {} };
-
 // ====================================================================== Recherche
 struct Search final : Page
 {
@@ -222,7 +220,7 @@ struct BlockBox final : juce::Component
         const int rows = all ? 3 : 2, h = std::min (kH + 12, (getHeight() - 32) / rows);
         for (size_t i = 0; i < knobs.size(); ++i) knobs[i]->setBounds (6 + (int) i % columns() * kW, 30 + (int) i / columns() * h, kW, h - 6);
     }
-    void tick() { for (size_t i = 0; i < knobs.size(); ++i) knobs[i]->update (lab.get ({ b.id, params[i] })); }
+    void tick() { for (size_t i = 0; i < knobs.size(); ++i) st.sync (*knobs[i], { b.id, params[i] }); }
     void menu()
     {
         juce::PopupMenu m;
@@ -368,157 +366,6 @@ struct Construct final : Page
         if (! lab.current()) { g.setColour (col::dim); g.setFont (font (14)); g.drawText (U8 ("Cette piste est vide. Va dans RECHERCHE, ou clic droit sur son nom pour ajouter une piste."), 10, 60, 990, 60, juce::Justification::centred); return; }
         g.setColour (col::dim); g.setFont (font (11));
         g.drawText (U8 ("Molette ou barre du bas pour parcourir la chaîne. Ambre = RANDOMIZER X, rouge = MODULAR."), 212, 4, 640, 24, juce::Justification::centredLeft);
-    }
-};
-
-// ====================================================================== Sequence
-struct Seq final : Page
-{
-    std::array<Knob, 7> k; std::array<Knob, 2> g2;
-    Btn slide { U8 ("GLISSÉ"), [this] { edit ([] (Step& s) { s.slide = ! s.slide; }); }, U8 ("La note glisse vers la suivante sans se relancer") }, up { "OCT +", [this] { shift (12); } }, down { "OCT -", [this] { shift (-12); } }, wipe { "VIDER", [this] { if (auto* p = pat()) { lab.remember ("motif"); auto q = *p; for (auto& s : q.steps) s = {}; lab.setPattern (q); st.refresh(); } } };
-    std::array<std::unique_ptr<Btn>, 8> vars;
-    int low = 36, head = -1; int mode = 0, dragStep = -1;
-    static constexpr int rows = 15, left = 214, right = 1290;
-    explicit Seq (State& s) : Page (s)
-    {
-        auto make = [] (const char* n, float lo, float hi, float d, juce::StringArray c = {}, const char* u = "") { ParamInfo p; p.name = U8 (n); p.min = lo; p.max = hi; p.def = d; p.step = 1; p.choices = std::move (c); p.unit = u; return p; };
-        const ParamInfo infos[7] = { make ("Vélocité", 1, 127, 100), make ("Durée", 1, 64, 1, {}, "pas"), make ("Porte", 5, 100, 100, {}, "%"), make ("Probabilité", 0, 100, 100, {}, "%"), make ("Condition", 0, (float) conditionNames().size() - 1, 0, conditionNames()), make ("Décalage", -23, 23, 0), make ("Roulement", 1, 8, 1) };
-        for (size_t i = 0; i < 7; ++i)
-        {
-            k[i].set (infos[i], infos[i].def); addAndMakeVisible (k[i]);
-            k[i].onStart = [this] { lab.remember ("motif"); };
-            k[i].onChange = [this, i] (float v) { edit ([i, v] (Step& s) { int* f[] = { &s.vel, &s.len, &s.gate, &s.prob, &s.cond, &s.micro, &s.retrig }; *f[i] = (int) v; }, false); };
-        }
-        g2[0].set (make ("Longueur", 1, 64, 16, {}, "pas"), 16); g2[1].set (make ("Swing", 50, 80, 50, {}, "%"), 50);
-        for (size_t i = 0; i < 2; ++i) { addAndMakeVisible (g2[i]); g2[i].onStart = [this] { lab.remember ("motif"); }; g2[i].onChange = [this, i] (float v) { if (auto* p = pat()) { auto q = *p; (i == 0 ? q.length : q.swing) = (int) v; lab.setPattern (q); st.refresh(); } }; }
-        for (int i = 0; i < 8; ++i) { vars[(size_t) i] = std::make_unique<Btn> (letter (i), [this, i] { lab.selectVariant (i); }, U8 ("Variante ") + letter (i)); addAndMakeVisible (*vars[(size_t) i]); }
-        for (auto* b : { &slide, &up, &down, &wipe }) { b->size = 11; addAndMakeVisible (b); }
-        slide.onColour = col::amber;
-    }
-    Pattern* pat() const { auto* c = lab.current(); return c && c->driven ? &c->patterns[(size_t) lab.variant()] : nullptr; }
-    void edit (std::function<void (Step&)> f, bool remember = true) { if (auto* p = pat()) { if (remember) lab.remember ("motif"); auto q = *p; f (q.steps[(size_t) std::min (st.step, q.length - 1)]); lab.setPattern (q); st.refresh(); } }
-    void shift (int d) { if (auto* p = pat()) { lab.remember ("motif"); auto q = *p; for (auto& s : q.steps) s.note = juce::jlimit (0, 127, s.note + d); low = juce::jlimit (0, 112, low + d); lab.setPattern (q); st.refresh(); } }
-    juce::Rectangle<int> grid() const { return { left, 6, right - left, getHeight() - 62 }; }
-    juce::Rectangle<int> velo() const { return { left, getHeight() - 50, right - left, 42 }; }
-    void resized() override
-    {
-        for (int i = 0; i < 8; ++i) vars[(size_t) i]->setBounds (10 + (i % 4) * 42, 8 + (i / 4) * 34, 38, 30);
-        for (int i = 0; i < 2; ++i) g2[(size_t) i].setBounds (18 + i * 84, 84, 66, 72);
-        up.setBounds (10, 166, 50, 26); down.setBounds (64, 166, 50, 26); wipe.setBounds (118, 166, 58, 26);
-        for (int i = 0; i < 7; ++i) k[(size_t) i].setBounds (1304 + (i % 4) * 68, 24 + (i / 4) * 96, 64, 80);
-        slide.setBounds (1510, 134, 62, 40);
-    }
-    void rebuild() override
-    {
-        auto* p = pat();
-        for (auto& x : k) x.setVisible (p != nullptr);
-        for (auto& x : g2) x.setVisible (p != nullptr);
-        for (auto* b : { &slide, &up, &down, &wipe }) b->setVisible (p != nullptr);
-        for (int i = 0; i < 8; ++i) { vars[(size_t) i]->setVisible (lab.current() != nullptr); vars[(size_t) i]->setOn (lab.variant() == i); }
-        if (p)
-        {
-            st.step = std::min (st.step, p->length - 1);
-            const auto& s = p->steps[(size_t) st.step];
-            const int v[7] = { s.vel, s.len, s.gate, s.prob, s.cond, s.micro, s.retrig };
-            for (size_t i = 0; i < 7; ++i) k[i].update ((float) v[i]);
-            g2[0].update ((float) p->length); g2[1].update ((float) p->swing); slide.setOn (s.slide);
-            // garde les notes a l'ecran
-            int lo = 127, hi = 0;
-            for (int i = 0; i < p->length; ++i) if (p->steps[(size_t) i].on) { lo = std::min (lo, p->steps[(size_t) i].note); hi = std::max (hi, p->steps[(size_t) i].note); }
-            const auto key = std::make_pair (lab.selected, lab.variant());
-            if (hi >= lo && key != seen) { low = juce::jlimit (0, 127 - rows, (lo + hi) / 2 - rows / 2); seen = key; }
-        }
-        repaint();
-    }
-    std::pair<int, int> seen { -1, -1 };
-    void tick() override
-    {
-        int h = -1;
-        if (auto* p = pat(); p && lab.core.playing && lab.core.sounding[(size_t) lab.selected] == lab.variant()) h = (int) std::floor (lab.core.pos16 * speedFactor (p->speed)) % p->length;
-        if (h != head) { head = h; repaint (left, 0, right - left, getHeight()); }
-    }
-    int stepAt (int x) const { auto* p = pat(); return p ? juce::jlimit (0, p->length - 1, (x - left) * p->length / (right - left)) : 0; }
-    int noteAt (int y) const { const auto g = grid(); return low + rows - 1 - juce::jlimit (0, rows - 1, (y - g.getY()) * rows / g.getHeight()); }
-    void mouseDown (const juce::MouseEvent& e) override
-    {
-        auto* p = pat();
-        mode = 0;
-        if (! p || e.x < left || e.x > right) return;
-        const int s = stepAt (e.x);
-        lab.remember ("motif" + String (juce::Time::getMillisecondCounter()));
-        auto q = *p;
-        auto& x = q.steps[(size_t) s];
-        st.step = dragStep = s;
-        if (velo().expanded (0, 5).contains (e.getPosition())) { mode = 2; mouseDrag (e); return; }
-        if (! grid().contains (e.getPosition())) return;
-        const int n = noteAt (e.y);
-        if (x.on && (e.mods.isPopupMenu() || x.note == n)) { if (e.mods.isPopupMenu()) x.on = false; else pendingOff = true; }
-        else { if (! x.on) { const int old = x.vel; x = {}; x.vel = old; } x.on = true; x.note = n; }
-        mode = 1;
-        lab.setPattern (q);
-        st.refresh();
-    }
-    bool pendingOff = false;
-    void mouseDrag (const juce::MouseEvent& e) override
-    {
-        auto* p = pat();
-        if (! p || mode == 0) return;
-        auto q = *p;
-        if (mode == 2) { const auto v = velo(); st.step = stepAt (e.x); q.steps[(size_t) st.step].vel = juce::jlimit (1, 127, (int) (127.0f * (float) (v.getBottom() - e.y) / (float) v.getHeight())); }
-        else
-        {
-            const int s = stepAt (e.x), n = noteAt (e.y);
-            auto& x = q.steps[(size_t) dragStep];
-            if (! x.on) return;
-            const int len = juce::jlimit (1, q.length - dragStep, s - dragStep + 1);
-            if (x.note == n && x.len == len) return;
-            if (! e.mouseWasDraggedSinceMouseDown()) return;
-            pendingOff = false;
-            x.note = n;
-            if (s >= dragStep) x.len = len;
-        }
-        lab.setPattern (q);
-        st.refresh();
-    }
-    void mouseUp (const juce::MouseEvent&) override
-    {
-        if (pendingOff) if (auto* p = pat()) { auto q = *p; q.steps[(size_t) dragStep].on = false; lab.setPattern (q); st.refresh(); }
-        pendingOff = false; mode = 0;
-    }
-    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override { low = juce::jlimit (0, 127 - rows, low + (w.deltaY > 0 ? 2 : -2)); repaint(); }
-    void paint (juce::Graphics& g) override
-    {
-        auto* p = pat();
-        if (! p) { g.setColour (col::dim); g.setFont (font (14)); g.drawFittedText (lab.current() ? U8 ("Ce son est tenu par son module d'origine : il n'a pas de notes à éditer. Une source MODULAR lui en donnera.") : U8 ("Cette piste est vide."), getLocalBounds().withTrimmedLeft (220).reduced (40), juce::Justification::centred, 2); return; }
-        const auto r = grid().toFloat(), v = velo().toFloat();
-        const float w = r.getWidth() / (float) p->length, h = r.getHeight() / rows;
-        for (int i = 0; i < rows; ++i)
-        {
-            const int n = low + rows - 1 - i, k12 = n % 12;
-            const bool black = k12 == 1 || k12 == 3 || k12 == 6 || k12 == 8 || k12 == 10;
-            g.setColour (black ? col::well : juce::Colour (0xff19191d)); g.fillRect (r.getX(), r.getY() + (float) i * h, r.getWidth(), h - 0.6f);
-            if (k12 == 0) { g.setColour (col::dim); g.setFont (font (10)); g.drawText ("Do " + String (n / 12 - 2), (int) r.getX() - 34, (int) (r.getY() + (float) i * h) - 1, 30, (int) h + 2, juce::Justification::right); }
-        }
-        for (int i = 0; i <= p->length; ++i) { g.setColour (i % 16 == 0 ? col::lineHi : (i % 4 == 0 ? col::line.brighter (0.1f) : col::line.withAlpha (0.6f))); g.drawVerticalLine ((int) (r.getX() + (float) i * w), r.getY(), v.getBottom()); }
-        for (int i = 0; i < p->length; ++i)
-        {
-            const auto& s = p->steps[(size_t) i];
-            const float x = r.getX() + (float) i * w;
-            if (i == head) { g.setColour (col::text.withAlpha (0.10f)); g.fillRect (x, r.getY(), w, v.getBottom() - r.getY()); }
-            if (i == st.step) { g.setColour (col::amber.withAlpha (0.12f)); g.fillRect (x, r.getY(), w, v.getBottom() - r.getY()); }
-            if (! s.on) continue;
-            const float vh = v.getHeight() * (float) s.vel / 127;
-            g.setColour (col::amber.withAlpha (0.85f)); g.fillRect (x + 1.5f, v.getBottom() - vh, std::max (2.0f, w - 4), vh);
-            const int row = low + rows - 1 - s.note;
-            if (row < 0 || row >= rows) { g.setColour (col::redHi); g.fillRect (x + 2, row < 0 ? r.getY() : r.getBottom() - 3, w - 4, 3.0f); continue; }
-            const juce::Rectangle<float> b (x + 1, r.getY() + (float) row * h + 0.5f, w * (float) std::min (s.len, p->length - i) - 2, h - 1.6f);
-            g.setColour (col::redHi.withMultipliedBrightness (0.5f + (float) s.vel / 254)); g.fillRoundedRectangle (b, 2);
-            if (s.slide) { g.setColour (col::amber); g.fillRect (b.withX (b.getRight() - 4).withWidth (4)); }
-            if (s.cond || s.prob < 100 || s.retrig > 1) { g.setColour (col::text); g.fillEllipse (b.getX() + 3, b.getCentreY() - 1.5f, 3, 3); }
-        }
-        g.setColour (col::dim); g.setFont (font (11)); g.drawText (U8 ("VÉL."), (int) v.getX() - 34, (int) v.getY(), 30, 14, juce::Justification::right);
-        g.setColour (col::text); g.setFont (font (11.5f, true)); g.drawText ("PAS " + String (st.step + 1), 1306, 4, 120, 18, juce::Justification::left);
-        g.setColour (col::dim); g.setFont (font (11)); g.drawFittedText (U8 ("Clic : poser / retirer. Glisser : hauteur et durée."), 1306, 212, 270, 18, juce::Justification::left, 1);
     }
 };
 
@@ -691,18 +538,37 @@ struct Arrange final : Page
     }
 };
 
+struct FillBtn final : Btn         // enfonce = FILL ; clic droit = le garder enfonce
+{
+    explicit FillBtn (Lab& l) : lab (l) { text = "FILL"; onColour = col::amber; setTooltip (U8 ("Maintenir : joue les pas marqués FILL, tait les !FILL. Clic droit : rester enfoncé. Clavier : touche F.")); }
+    Lab& lab; bool latched = false;
+    void mouseDown (const juce::MouseEvent& e) override { if (e.mods.isPopupMenu()) latched = ! latched; press (e.mods.isPopupMenu() ? latched : true); }
+    void mouseUp (const juce::MouseEvent&) override { press (latched); }
+    void press (bool b)
+    {
+        lab.core.fill = b; setOn (b);
+        if (! b) return;
+        for (int t = 0; t < kTracks; ++t) if (lab.project.usesFill (t, lab.project.tracks[(size_t) t].variant)) return;
+        lab.say (U8 ("Aucun pas FILL dans ce qui joue : GÉNÉRER > Ajouter un FILL, ou choisis FILL dans CONDITION."));
+    }
+};
+
 struct Bottom final : Part
 {
+    FillBtn fill { lab };
+    Btn gen { U8 ("GÉNÉRER"), [this] { generateMenu(); }, U8 ("Le menu de KINETAKT, sur le motif affiché") }, rec { "LIVE REC", [this] { lab.setRecording (! lab.core.recording); }, U8 ("Enregistre dans le motif ce que tu joues sur ton clavier MIDI") };
     std::array<std::unique_ptr<Page>, 5> pages;
     std::array<std::unique_ptr<Btn>, 5> tabs;
     explicit Bottom (State& s) : Part (s)
     {
         header = 38;
-        pages[0] = std::make_unique<Search> (s); pages[1] = std::make_unique<Construct> (s); pages[2] = std::make_unique<Seq> (s); pages[3] = std::make_unique<Macros> (s); pages[4] = std::make_unique<Arrange> (s);
+        for (auto* b : { &gen, &rec }) { b->size = 12; addAndMakeVisible (b); }
+        gen.menu = true; fill.size = 12; addAndMakeVisible (fill);
+        pages[0] = std::make_unique<Search> (s); pages[1] = std::make_unique<Construct> (s); pages[2] = makeSequence (s); pages[3] = std::make_unique<Macros> (s); pages[4] = std::make_unique<Arrange> (s);
         const char* const n[] = { "RECHERCHE", "CONSTRUCTION", "SÉQUENCE", "MACROS", "ARRANGEMENT" };
         for (int i = 0; i < 5; ++i) { tabs[(size_t) i] = std::make_unique<Btn> (U8 (n[i]), [this, i] { st.tab = i; st.refresh(); }); tabs[(size_t) i]->size = 12.5f; addAndMakeVisible (*tabs[(size_t) i]); addChildComponent (*pages[(size_t) i]); }
     }
-    void resized() override { for (int i = 0; i < 5; ++i) { tabs[(size_t) i]->setBounds (330 + i * 146, 6, 142, 27); pages[(size_t) i]->setBounds (0, 40, getWidth(), getHeight() - 42); } }
+    void resized() override { gen.setBounds (1116, 6, 150, 27); fill.setBounds (1276, 6, 120, 27); rec.setBounds (1406, 6, 170, 27); for (int i = 0; i < 5; ++i) { tabs[(size_t) i]->setBounds (330 + i * 146, 6, 142, 27); pages[(size_t) i]->setBounds (0, 40, getWidth(), getHeight() - 42); } }
     void rebuild() override
     {
         title = U8 ("ÉDITEUR PISTE : ") + String (lab.selected + 1).paddedLeft ('0', 2);
@@ -711,7 +577,16 @@ struct Bottom final : Part
         pages[(size_t) st.tab]->rebuild();
         repaint (0, 0, getWidth(), 40);
     }
-    void tick() override { pages[(size_t) st.tab]->tick(); }
+    void tick() override { rec.setOn (lab.core.recording); fill.setOn (lab.core.fill); pages[(size_t) st.tab]->tick(); }
+    void generateMenu()
+    {
+        juce::PopupMenu m;
+        String knob;
+        const auto* info = paramInfo (st.blocks, st.touched);
+        if (info && lockable (*info, st.touched)) knob = " : " + info->name;
+        for (auto& g : generators()) if (g.id == 0) m.addSeparator(); else m.addItem (g.id, U8 (g.name) + (g.id == 13 ? (knob.isEmpty() ? U8 (" (touche d'abord un potard)") : knob) : String()), lab.current() != nullptr);
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&gen), [this] (int r) { if (r > 0) { lab.generateSteps (r, st.touched); st.tab = 2; if (r == 13) st.lockParam = st.touched; st.refresh(); } });
+    }
     void paint (juce::Graphics& g) override
     {
         Panel::paint (g);

@@ -54,13 +54,13 @@ bool Lab::nextRequest (RenderRequest& q, bool countOnly)
     int count = 0;
     bool found = false;
     std::array<juce::uint8, kTracks> seen {};
-    auto fill = [&] (int t, int v)
+    auto prepare = [&] (int t, int v)
     {
         found = true;
         if (countOnly) return;
         q.c = std::make_unique<Construction> (*project.tracks[(size_t) t].c);
-        q.helpers = helperPatterns (project, *q.c);
-        q.track = t; q.variant = v; q.bpm = project.bpm; q.sr = sr;
+        q.context = contextOf (project, t);
+        q.track = t; q.variant = v; q.fill = false; q.bpm = project.bpm; q.sr = sr;
     };
     auto want = [&] (int t, int v)
     {
@@ -68,9 +68,14 @@ bool Lab::nextRequest (RenderRequest& q, bool countOnly)
         if (! tr.c || v < 0 || (live && t == selected) || (seen[(size_t) t] >> v & 1)) return;
         seen[(size_t) t] |= (juce::uint8) (1 << v);
         const auto key = project.assetKey (t, v, sr);
-        if (tr.assets[(size_t) v] && tr.assets[(size_t) v]->key == key) { requested[(size_t) t] &= (juce::uint8) ~(1 << v); return; }
-        ++count;
-        if (! found) { fill (t, v); q.key = key; }
+        const bool ready = tr.assets[(size_t) v] && tr.assets[(size_t) v]->key == key;
+        if (! ready) { ++count; if (! found) { prepare (t, v); q.key = key; } }
+        if (project.usesFill (t, v))
+        {
+            const auto second = project.assetKey (t, v, sr, true);
+            if (! tr.fills[(size_t) v] || tr.fills[(size_t) v]->key != second) { ++count; if (! found) { prepare (t, v); q.key = second; q.fill = true; } return; }
+        }
+        if (ready) requested[(size_t) t] &= (juce::uint8) ~(1 << v);
     };
     want (selected, variant());
     for (int t = 0; t < kTracks; ++t) want (t, core.wanted[(size_t) t]);
@@ -92,7 +97,7 @@ bool Lab::nextRequest (RenderRequest& q, bool countOnly)
                 for (auto& [i, a] : tr.transitions) ok |= i == id && a && a->key == key;
                 if (ok) continue;
                 ++count;
-                if (! found) { fill (t, b.slot); q.from = from; q.glideBars = b.len; q.atBar = b.from; q.key = key; }
+                if (! found) { prepare (t, b.slot); q.from = from; q.glideBars = b.len; q.atBar = b.from; q.key = key; }
             }
         }
     waitingCount = count;
@@ -113,7 +118,9 @@ void Lab::store (RenderRequest& q, AssetPtr a)
         t.transitions.emplace_back (id, a);
         return;
     }
+    if (q.fill) { t.fills[(size_t) q.variant] = a; return; }
     t.assets[(size_t) q.variant] = a;
+    if (! project.usesFill (q.track, q.variant)) t.fills[(size_t) q.variant] = nullptr;
     if (t.autoTrim && a->key == project.assetKey (q.track, q.variant, sr))
     {
         // mise a niveau du tirage : visible dans le bloc SORTIE, faite une seule fois
@@ -130,6 +137,7 @@ void Lab::timerCallback()
     for (size_t i = 0; i < graveyard.size();)
         if (core.seenPlan >= std::get<0> (graveyard[i]) && now() - std::get<1> (graveyard[i]) > 2000) graveyard.erase (graveyard.begin() + (long) i);
         else ++i;
+    drainPlayed();
     if (midiSeen.exchange (false) && current()) { liveUntil = now() + 6000; if (! live) startLive(); }
 
     if (busy && done)
@@ -167,7 +175,7 @@ void Lab::startLive()
     if (busy) { cancel = true; liveDirty = true; live = true; return; }    // le rendu en cours s'arrete, puis le direct prend la place
     liveDirty = false;
     live = true;
-    core.setLive (std::make_unique<ConstructionEngine> (*current(), helperPatterns (project, *current()), sr, variant()), selected, variant());
+    core.setLive (std::make_unique<ConstructionEngine> (*current(), contextOf (project, selected), sr, variant(), core.fill), selected, variant());
 }
 void Lab::stopLive()
 {
@@ -213,18 +221,167 @@ void Lab::set (Target t, float v, bool rebuild)
 void Lab::setPattern (const Pattern& p)
 {
     if (! current()) return;
-    const double before = current()->loopLen16 (variant());
+    const auto& old = current()->patterns[(size_t) variant()];
+    const auto listened = project.above (selected, variant());
+    auto length = [&] { return std::make_pair (current()->loopLen16 (variant()), current()->clipLen16 (variant(), &listened)); };
+    const auto before = length();
+    // un reglage verrouille pour la premiere fois demande une construction neuve en direct
+    std::set<std::pair<int, int>> known;
+    for (auto& s : old.steps) for (int k = 0; k < s.locks; ++k) known.insert ({ s.lock[(size_t) k].t.block, s.lock[(size_t) k].t.param });
+    if (old.lfo.active()) known.insert ({ old.lfo.dest.block, old.lfo.dest.param });
+    bool fresh = p.lfo.active() && ! known.count ({ p.lfo.dest.block, p.lfo.dest.param });
+    for (auto& s : p.steps) for (int k = 0; k < s.locks; ++k) fresh |= ! known.count ({ s.lock[(size_t) k].t.block, s.lock[(size_t) k].t.param });
+    fresh |= p.uses (condNei, condNotNei) != old.uses (condNei, condNotNei);
     current()->patterns[(size_t) variant()] = p;
     project.touchPattern (selected, variant());
     liveUntil = now() + 3500;
-    if (live) { liveDirty = liveDirty || before != current()->loopLen16 (variant()); core.livePattern (variant(), p); }
+    if (live) { liveDirty = liveDirty || fresh || before != length(); core.livePattern (variant(), p); }
     else if (core.playing || latched) startLive();
+}
+
+void Lab::lockSteps (const std::set<int>& steps, Target t, float value)
+{
+    auto* c = current();
+    if (! c || steps.empty()) return;
+    const auto blocks = blocksOf (*c);
+    const auto* info = paramInfo (blocks, t);
+    if (! info || ! lockable (*info, t)) { say (U8 ("Ce réglage ne peut pas changer pas par pas.")); return; }
+    auto p = c->patterns[(size_t) variant()];
+    bool full = false;
+    for (int i : steps)
+        if (i >= 0 && i < p.length)
+        {
+            auto& s = p.steps[(size_t) i];
+            for (int k = s.locks; --k >= 0;) if (! paramInfo (blocks, s.lock[(size_t) k].t)) s.removeLock (s.lock[(size_t) k].t);
+            full |= ! s.setLock (t, info->toNorm (value));
+        }
+    if (full) say (U8 ("8 locks par pas au maximum : enlèves-en un d'abord."));
+    setPattern (p);
+}
+void Lab::unlockSteps (const std::set<int>& steps, Target t)
+{
+    auto* c = current();
+    if (! c) return;
+    auto p = c->patterns[(size_t) variant()];
+    for (int i : steps) if (i >= 0 && i < kMaxSteps) p.steps[(size_t) i].removeLock (t);
+    setPattern (p);
+}
+void Lab::keepVariant (int v) { track().kept ^= 1 << v; sendChangeMessage(); }
+void Lab::varySteps (bool wholeSong, float amount)
+{
+    auto& rng = juce::Random::getSystemRandom();
+    const int from = variant();
+    std::vector<int> list;
+    int foundations = 0, all = 0;
+    for (int t = 0; t < kTracks; ++t)
+    {
+        const auto& tr = project.tracks[(size_t) t];
+        if (! tr.c || (! wholeSong && t != selected)) continue;
+        ++all;
+        if (isFoundation (project, *tr.c)) ++foundations;
+        else if (! (wholeSong && tr.locked)) list.push_back (t);
+    }
+    if (all == 0) { say (U8 ("Rien à varier : tire d'abord un morceau.")); return; }
+    if (list.empty()) { say (foundations ? U8 ("Le kick techno est le socle du morceau : VARIER le laisse tel quel.") : U8 ("Toutes les pistes sont verrouillées.")); return; }
+    remember ("varier" + String (juce::Time::getMillisecondCounter()));
+    int made = 0;
+    for (int t : list)
+    {
+        auto& tr = project.tracks[(size_t) t];
+        auto& c = *tr.c;
+        const auto choices = lockChoices (c, from);
+        const auto source = c.patterns[(size_t) from];
+        const auto views = blocksOf (c);
+        for (int v = 0; v < kVariants; ++v)
+        {
+            if (v == from || (tr.kept >> v & 1)) continue;
+            // meme son que la variante de depart, puis son propre motif
+            for (auto& b : views) if (b.id >= kRxBlock && b.id < kFirstInst) for (int k = 0; k < (int) b.params.size(); ++k) if (rxVaries (c, b.id, k)) proteon::setParam (c, { b.id, k }, getParam (c, { b.id, k }, from), v);
+            c.patterns[(size_t) v] = vary (source, v == 0 ? from : v, amount, choices, ! c.driven, rng);
+            project.touchPattern (t, v);
+            requested[(size_t) t] |= (juce::uint8) (1 << v);
+            ++made;
+        }
+    }
+    if (live) liveDirty = true;
+    say (made == 0 ? U8 ("Toutes les variantes sont verrouillées.") : String (made) + U8 (" variantes faites depuis ") + String::charToString ((juce::juce_wchar) kVariantNames[from]) + (foundations && wholeSong ? U8 (", kick laissé tel quel.") : String (".")));
+    publishPlan();
+    sendChangeMessage();
+}
+void Lab::generateSteps (int id, Target touched)
+{
+    auto* c = current();
+    if (! c) return;
+    if (! c->driven && id != 13 && id != 19 && id != 20) { say (U8 ("Ce son est tenu par son module d'origine : il n'a pas de notes, seulement des locks.")); return; }
+    const auto blocks = blocksOf (*c);
+    const auto* info = paramInfo (blocks, touched);
+    LockChoice lock;
+    if (info && lockable (*info, touched)) lock = { touched, info->toNorm (get (touched)) }; else info = nullptr;
+    remember ("generer" + String (juce::Time::getMillisecondCounter()));
+    auto p = c->patterns[(size_t) variant()];
+    const auto text = generate (p, id, info ? &lock : nullptr, juce::Random::getSystemRandom());
+    setPattern (p);
+    say (text);
+    sendChangeMessage();
+}
+void Lab::forget (Construction& c, int block)
+{
+    for (auto& p : c.patterns)
+    {
+        for (auto& s : p.steps) for (int k = s.locks; --k >= 0;) if (s.lock[(size_t) k].t.block == block) s.removeLock (s.lock[(size_t) k].t);
+        if (p.lfo.dest.block == block) p.lfo.dest = {};
+    }
+}
+void Lab::setRecording (bool on)
+{
+    if (on && ! (current() && current()->driven)) { say (U8 ("Choisis d'abord une piste qui joue des notes.")); return; }
+    AudioCore::Played x;
+    while (core.popPlayed (x)) {}
+    recHeld.clear();
+    core.recording = on;
+    if (on)
+    {
+        remember ("rec" + String (juce::Time::getMillisecondCounter()));
+        if (core.wanted[(size_t) selected] < 0) core.wanted[(size_t) selected] = variant();
+        setDirect (true);
+        if (! core.playing) play (true);
+        say (U8 ("LIVE REC : joue sur ton clavier MIDI, les notes se posent sur les pas."));
+    }
+    else setDirect (false);
+}
+void Lab::drainPlayed()
+{
+    AudioCore::Played x;
+    while (core.popPlayed (x))
+    {
+        auto* c = current();
+        if (! c || ! c->driven) continue;
+        auto p = c->patterns[(size_t) variant()];
+        const double speed = speedFactor (p.speed), at = x.pos16 * speed;
+        if (x.on)
+        {
+            const int k = (int) (((juce::int64) std::llround (at)) % p.length);
+            auto& s = p.steps[(size_t) k];
+            s.on = true; s.note = x.note; s.vel = juce::jlimit (1, 127, juce::roundToInt (x.vel * 127)); s.len = 1; s.gate = 100; s.micro = 0; s.retrig = 1; s.cond = 0; s.prob = 100; s.slide = false;
+            recHeld[x.note] = { k, at };
+        }
+        else if (const auto it = recHeld.find (x.note); it != recHeld.end())
+        {
+            auto& s = p.steps[(size_t) it->second.first];
+            if (s.on && s.note == x.note) s.len = juce::jlimit (1, p.length, (int) std::lround (at - it->second.second));
+            recHeld.erase (it);
+        }
+        else continue;
+        setPattern (p);
+        sendChangeMessage();
+    }
 }
 
 // ====================================================================== recherche
 void Lab::replaced()
 {
     latched = false;
+    core.recording = false;
     stopLive();
     requested.fill (0);
     if (busy) cancel = true;
@@ -325,6 +482,7 @@ void Lab::select (int t)
 {
     if (t == selected) return;
     latched = false;
+    core.recording = false;
     stopLive();
     selected = t;
     sendChangeMessage();
@@ -355,6 +513,7 @@ void Lab::removeModule (int id)
 {
     if (! current()) return;
     remember ("module-");
+    if (const auto* m = current()->find (id)) { for (auto& k : m->kids) forget (*current(), k.id); forget (*current(), id); }
     auto& ch = current()->chain;
     ch.erase (std::remove_if (ch.begin(), ch.end(), [id] (auto& m) { return m.id == id; }), ch.end());
     for (auto& m : ch) if (m.type == "rack" && m.kids.size() > 1)
@@ -467,7 +626,7 @@ void Lab::copySoundTo (int t)
     if (! current() || t == selected) return;
     remember ("copie");
     Track n = track();
-    n.part = -1; n.locked = false; n.assets = {}; n.transitions.clear(); n.revision = nextRevision();
+    n.part = -1; n.locked = false; n.assets = {}; n.fills = {}; n.transitions.clear(); n.revision = nextRevision();
     project.tracks[(size_t) t] = std::move (n);
     replaced();
 }
@@ -575,7 +734,9 @@ void Lab::publishPlan()
     {
         const auto& tr = project.tracks[(size_t) t];
         p->clips[(size_t) t] = tr.assets;
+        p->fills[(size_t) t] = tr.fills;
         for (auto& a : tr.assets) if (a) used.push_back (a);
+        for (auto& a : tr.fills) if (a) used.push_back (a);
         p->bars[(size_t) t].assign ((size_t) project.length, (juce::int8) -1);
         for (int k = 0; k < (int) tr.blocks.size(); ++k)
         {
@@ -631,7 +792,7 @@ void Lab::remember (const String& tag)
     past.push_back (project);
     future.clear();
     if (past.size() > 30) past.pop_front();
-    if (past.size() > 5) { auto& old = past[past.size() - 6]; for (auto& t : old.tracks) { t.assets = {}; t.transitions.clear(); } }
+    if (past.size() > 5) { auto& old = past[past.size() - 6]; for (auto& t : old.tracks) { t.assets = {}; t.fills = {}; t.transitions.clear(); } }
 }
 void Lab::undo()
 {
@@ -750,11 +911,15 @@ juce::Result Lab::exportLoops (const juce::File& dir, int& count)
             const auto& tr = project.tracks[(size_t) t];
             const auto& a = tr.assets[(size_t) k];
             if (! tr.c || ! a) continue;
-            auto b = a->audio;
-            b.applyGain (juce::Decibels::decibelsToGain (tr.c->trimDb));
-            const auto name = juce::File::createLegalFileName (String (t + 1).paddedLeft ('0', 2) + "_" + tr.name + "_" + String::charToString ((juce::juce_wchar) kVariantNames[k]) + "_" + String (juce::roundToInt (a->bpm)) + "bpm.wav");
-            if (const auto r = writeWav (dir.getChildFile (name), b, a->rate, 24); r.failed()) return r;
-            ++count;
+            for (auto& [x, tag] : { std::make_pair (a, ""), std::make_pair (tr.fills[(size_t) k], "_fill") })
+            {
+                if (! x) continue;
+                auto b = x->audio;
+                b.applyGain (juce::Decibels::decibelsToGain (tr.c->trimDb));
+                const auto name = juce::File::createLegalFileName (String (t + 1).paddedLeft ('0', 2) + "_" + tr.name + "_" + String::charToString ((juce::juce_wchar) kVariantNames[k]) + tag + "_" + String (juce::roundToInt (x->bpm)) + "bpm.wav");
+                if (const auto r = writeWav (dir.getChildFile (name), b, x->rate, 24); r.failed()) return r;
+                ++count;
+            }
         }
     return juce::Result::ok();
 }

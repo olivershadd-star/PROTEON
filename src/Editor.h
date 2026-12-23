@@ -3,6 +3,7 @@
 #pragma once
 #include "Ui.h"
 #include "Processor.h"
+#include <optional>
 #include <set>
 
 namespace proteon::ui
@@ -19,12 +20,24 @@ struct State                       // ce que l'ecran retient, sans rapport avec 
     int firstBlock = 0;            // premier module montre (chaine et MIDI Mix)
     bool gridArrange = false;
     Target lane;                   // automation affichee
+    Target touched, lockParam;     // dernier potard touche ; reglage montre par la ligne LOCK
+    std::set<int> held;            // pas tenus : tourner un potard les verrouille
+    std::pair<int, int> heldFor { -1, -1 };
+    bool wholeSong = false; float amount = 0.35f;   // VARIER
+    int side = 0;                  // TRIG, LOCKS, LFO, ARP
     std::set<int> open;            // sous-racks et modules deplies
     std::function<void()> refresh;
     std::vector<BlockView> blocks; // blocs de la construction choisie
     void bind (Knob&, const BlockView&, int param);
+    void sync (Knob&, Target);     // valeur du pas tenu s'il est verrouille, sinon valeur du son
+    void hold (int step);
 };
 struct Part : Panel { explicit Part (State& s) : st (s), lab (s.lab) {} State& st; Lab& lab; virtual void rebuild() {} virtual void tick() {} };
+
+struct Page : juce::Component { explicit Page (State& s) : st (s), lab (s.lab) {} State& st; Lab& lab; virtual void rebuild() {} virtual void tick() {} };
+std::unique_ptr<Page> makeSequence (State&);
+// menu de tous les reglages verrouillables de la construction
+void targetMenu (State&, juce::Component* at, Target now, bool none, std::function<void (Target)>);
 
 std::unique_ptr<Part> makeTop (State&);
 std::unique_ptr<Part> makeMidiMix (State&);
@@ -44,12 +57,13 @@ public:
     void refresh();
     void tickAll();
     bool keyPressed (const juce::KeyPress&) override;
+    bool keyStateChanged (bool) override;
     State st;
 private:
     // un potard tenu a la souris n'est jamais reconstruit sous la main
     void timerCallback() override { if (pending && ! juce::ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()) { pending = false; refresh(); } tickAll(); }
     void changeListenerCallback (juce::ChangeBroadcaster*) override { pending = true; }
-    bool pending = false;
+    bool pending = false, fillKey = false;
     std::vector<std::unique_ptr<Part>> parts;
     Lab& lab;
 };

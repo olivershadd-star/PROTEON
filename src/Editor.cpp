@@ -11,8 +11,16 @@ void State::bind (Knob& k, const BlockView& b, int param)
     k.set (info, lab.get (t));
     k.automated = false;
     if (auto* c = lab.current()) for (auto& l : c->lanes) k.automated |= l.target == t;
-    k.onStart = [this, t] { lab.remember ("reglage" + String (t.block) + ":" + String (t.param)); };
-    k.onChange = [this, t, rebuild = info.rebuild] (float v) { lab.set (t, v, rebuild); };
+    sync (k, t);
+    k.onStart = [this, t] { touched = t; lab.remember ((held.empty() ? "reglage" : "lock") + String (t.block) + ":" + String (t.param)); };
+    k.onChange = [this, t, rebuild = info.rebuild, can = lockable (info, t)] (float v)
+    {
+        touched = t;
+        if (held.empty()) { lab.set (t, v, rebuild); return; }
+        if (! can) { lab.say (U8 ("Ce réglage ne peut pas changer pas par pas.")); return; }
+        lockParam = t; side = 1;
+        lab.lockSteps (held, t, v);
+    };
     if (t.block == kOutBlock) { k.extendMenu = nullptr; return; }
     k.extendMenu = [this] (juce::PopupMenu& m)
     {
@@ -21,13 +29,71 @@ void State::bind (Knob& k, const BlockView& b, int param)
         m.addSeparator();
         m.addItem (110, "Dessiner son automation");
         m.addItem (111, "Effacer son automation");
+        m.addSeparator();
+        m.addItem (112, U8 ("Montrer dans la ligne LOCK"));
+        m.addItem (113, "Le LFO de piste bouge ce potard");
     };
     k.onMenu = [this, t] (int r)
     {
         if (r >= 101 && r <= 104) lab.assignMacro (r - 101, t);
         if (r == 110) { lane = t; tab = 1; juce::MessageManager::callAsync ([this] { refresh(); }); }
         if (r == 111) { lab.remember ("courbe"); lab.setLane (t, {}); }
+        if (r == 112) { lockParam = t; tab = 2; juce::MessageManager::callAsync ([this] { refresh(); }); }
+        if (r == 113 && lab.current())
+        {
+            lab.remember ("lfo");
+            auto p = lab.current()->patterns[(size_t) lab.variant()];
+            p.lfo.dest = t; if (p.lfo.depth == 0) p.lfo.depth = 30;
+            lab.setPattern (p);
+            tab = 2; side = 2;
+            juce::MessageManager::callAsync ([this] { refresh(); });
+        }
     };
+}
+void State::sync (Knob& k, Target t)
+{
+    float v = lab.get (t);
+    bool locked = false;
+    if (! held.empty() && lab.current())
+    {
+        const auto& s = lab.current()->patterns[(size_t) lab.variant()].steps[(size_t) *held.begin()];
+        if (const int i = s.findLock (t); i >= 0) { v = k.info.fromNorm (s.lock[(size_t) i].v); locked = true; }
+    }
+    if (locked != k.locked) { k.locked = locked; k.repaint(); }
+    k.update (v);
+}
+void State::hold (int step)
+{
+    if (held.count (step)) held.erase (step); else held.insert (step);
+    heldFor = { lab.selected, lab.variant() };
+    if (! held.empty()) { this->step = step; lab.say (U8 ("Pas tenu : tourne n'importe quel potard, il ne changera que sur ce pas. Échap pour relâcher.")); }
+}
+void targetMenu (State& st, juce::Component* at, Target now, bool none, std::function<void (Target)> done)
+{
+    auto* c = st.lab.current();
+    if (! c) return;
+    std::vector<Target> all;
+    juce::PopupMenu m;
+    if (none) m.addItem (1, "Aucun", true, now.block < 0);
+    // d'abord ce qui est deja verrouille dans ce motif
+    const auto blocks = blocksOf (*c);
+    const auto& p = c->patterns[(size_t) st.lab.variant()];
+    std::vector<Target> used;
+    for (auto& s : p.steps) for (int k = 0; k < s.locks; ++k) if (std::find (used.begin(), used.end(), s.lock[(size_t) k].t) == used.end()) used.push_back (s.lock[(size_t) k].t);
+    auto item = [&] (juce::PopupMenu& to, Target t, const String& name) { all.push_back (t); to.addItem (99 + (int) all.size(), name, true, t == now); };
+    for (auto t : used) if (const auto* i = paramInfo (blocks, t)) { String title = t.block == kMacroBlock ? String ("Macro ") + String (t.param + 1) : String(); for (auto& b : blocks) if (b.id == t.block) title = b.title + " : " + i->name; item (m, t, title); }
+    if (! used.empty()) m.addSeparator();
+    for (auto& b : blocks)
+    {
+        juce::PopupMenu sub;
+        int n = 0;
+        for (int i = 0; i < (int) b.params.size(); ++i) if (! b.params[(size_t) i].hidden && lockable (b.params[(size_t) i], { b.id, i })) { item (sub, { b.id, i }, b.params[(size_t) i].name); if (++n % 30 == 0) sub.addColumnBreak(); }
+        if (n) m.addSubMenu ((b.parent ? U8 ("   ") : String()) + b.title, sub);
+    }
+    juce::PopupMenu macros;
+    for (int i = 0; i < 4; ++i) item (macros, { kMacroBlock, i }, String (i + 1) + "  " + c->macros[(size_t) i].name);
+    m.addSubMenu ("MACROS", macros);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (at), [all, done] (int r) { if (r == 1) done ({}); else if (r >= 100) done (all[(size_t) r - 100]); });
 }
 
 // ====================================================================== bandeau
@@ -72,9 +138,10 @@ struct Top final : Part
                     "3. Clique une piste pour ouvrir sa construction en bas.\n"
                     "4. Clic droit sur un potard : macro, automation, valeur précise.\n"
                     "5. Double-clic : valeur de départ. Maj : réglage fin.\n"
-                    "6. Clic droit sur le nom d'une piste : verrouiller, refaire, copier.\n\n"
-                    "Espace : lecture. Ctrl+Z / Ctrl+Y : annuler, refaire.\n\n"
-                    "Construit avec MODULAR 1.16.8 et RANDOMIZER X 0.2.1 (GPL-3 / AGPL-3), Surge XT, Plaits, Airwindows, JUCE."));
+                    "6. Clic droit sur le nom d'une piste : verrouiller, refaire, copier.\n"
+                    "7. SÉQUENCE : VARIER fabrique les autres variantes. Clic droit sur un pas, puis un potard : lock.\n\n"
+                    "Espace : lecture. F tenu : FILL. Échap : relâcher les pas. Ctrl+Z / Ctrl+Y : annuler, refaire.\n\n"
+                    "Construit avec MODULAR 1.16.8, RANDOMIZER X 0.2.1 et les règles de KINETAKT 0.10.0 (GPL-3 / AGPL-3), Surge XT, Plaits, Airwindows, JUCE."));
         };
         limit.text = "LIM"; limit.onColour = col::amber;
         limit.onClick = [this] { lab.project.limiter = ! lab.project.limiter; lab.syncMix(); limit.setOn (lab.project.limiter); };
@@ -179,7 +246,7 @@ struct MidiMix final : Part
     }
     void tick() override
     {
-        for (int row = 0; row < 3; ++row) if (const auto* b = shown[(size_t) row]) for (int i = 0; i < 8 && i < (int) b->face.size(); ++i) k[(size_t) (row * 8 + i)].update (lab.get ({ b->id, b->face[(size_t) i] }));
+        for (int row = 0; row < 3; ++row) if (const auto* b = shown[(size_t) row]) for (int i = 0; i < 8 && i < (int) b->face.size(); ++i) st.sync (k[(size_t) (row * 8 + i)], { b->id, b->face[(size_t) i] });
     }
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override
     {
@@ -652,7 +719,7 @@ struct BeatStep final : Part
             if (painting && ! x.on)
             {
                 // reprend la note posee juste avant
-                for (int b = 1; b <= q.length; ++b) if (const auto& o = q.steps[(size_t) ((s - b + q.length) % q.length)]; o.on) { x = o; x.len = 1; x.micro = 0; x.slide = false; break; }
+                for (int b = 1; b <= q.length; ++b) if (const auto& o = q.steps[(size_t) ((s - b + q.length) % q.length)]; o.on) { x = o; x.clearLocks(); x.len = 1; x.micro = 0; x.slide = false; break; }
                 x.on = true;
             }
             else if (! painting) x.on = false;
@@ -781,6 +848,7 @@ Root::Root (Lab& l) : st (l), lab (l)
 Root::~Root() { stopTimer(); lab.removeChangeListener (this); }
 void Root::refresh()
 {
+    if (st.heldFor != std::make_pair (lab.selected, lab.variant()) || ! lab.current()) st.held.clear();
     st.blocks.clear();
     if (auto* c = lab.current())
         for (auto& b : blocksOf (*c))
@@ -794,8 +862,34 @@ bool Root::keyPressed (const juce::KeyPress& k)
     if (k == juce::KeyPress::spaceKey) { lab.play (! lab.core.playing); return true; }
     if (k == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0)) { lab.undo(); return true; }
     if (k == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0)) { lab.redo(); return true; }
+    if (k == juce::KeyPress::escapeKey && ! st.held.empty()) { st.held.clear(); refresh(); return true; }
+    auto* c = st.tab == 2 ? lab.current() : nullptr;
+    const bool side = k == juce::KeyPress::leftKey || k == juce::KeyPress::rightKey, up = k == juce::KeyPress::upKey || k == juce::KeyPress::downKey, del = k == juce::KeyPress::deleteKey;
+    if (c && (side || up || del))
+    {
+        // comme sur KINETAKT : fleches = decalage et roulement du pas choisi, Suppr = ses locks
+        auto p = c->patterns[(size_t) lab.variant()];
+        const auto steps = st.held.empty() ? std::set<int> { st.step } : st.held;
+        for (int i : steps)
+        {
+            auto& s = p.steps[(size_t) i];
+            if (side) s.micro = juce::jlimit (-23, 23, s.micro + (k == juce::KeyPress::rightKey ? 1 : -1));
+            if (up) s.retrig = juce::jlimit (1, 8, s.retrig + (k == juce::KeyPress::upKey ? 1 : -1));
+            if (del) s.clearLocks();
+        }
+        lab.remember ("touche"); lab.setPattern (p); refresh();
+        return true;
+    }
     if (k == juce::KeyPress ('s', juce::ModifierKeys::commandModifier, 0)) { if (lab.file != juce::File()) lab.save (lab.file); else fileMenu (st, this); return true; }
     return false;
+}
+bool Root::keyStateChanged (bool)
+{
+    const bool down = juce::KeyPress::isKeyCurrentlyDown ('f') || juce::KeyPress::isKeyCurrentlyDown ('F');
+    if (down == fillKey) return false;
+    fillKey = down;
+    lab.core.fill = down;
+    return true;
 }
 } // namespace proteon::ui
 

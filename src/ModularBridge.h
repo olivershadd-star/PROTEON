@@ -34,6 +34,9 @@ private:
     std::unique_ptr<Impl> impl;
 };
 
+// Pour les tests : les departs de notes joues par le lecteur KINETAKT d'origine (120 BPM)
+std::vector<std::pair<double, int>> kinetaktReference (const Pattern&, double len16);
+
 // Compression / limiteur de MODULAR sur le mix complet
 class MasterFx
 {

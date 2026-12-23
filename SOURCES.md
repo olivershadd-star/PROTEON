@@ -11,6 +11,9 @@ Aucun fichier de ces deux copies n'a ete modifie. RANDOMIZER X embarque d'ancien
 leurs espaces de noms sont renommes a la compilation (voir `CMakeLists.txt`) pour que les deux versions cohabitent.
 `src/ModularMapping.inc` reprend la lecture des reglages de `plugin/PluginProcessor.cpp` de MODULAR.
 
+Les regles du sequenceur viennent de KINETAKT 0.10.0 (https://github.com/olivershadd-star/KINETAKT, `c6cc690`, AGPL-3) :
+`src/Sequence.cpp` et `src/Variation.cpp` les reecrivent pour PROTEON. Les noms et valeurs sont lus dans la copie de MODULAR.
+
 Briques tierces et licences : `third_party/modular/THIRD_PARTY_NOTICES.md`,
 `third_party/randomizer-x/External/SOURCES.md` (Surge XT en GPL-3, Plaits en MIT, Airwindows en MIT, RMC7 en AGPL-3).
 JUCE 8.0.17 est utilise sous AGPL-3.

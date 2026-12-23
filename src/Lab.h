@@ -3,6 +3,9 @@
 #pragma once
 #include "Audio.h"
 #include "Hybrid.h"
+#include "Variation.h"
+#include <map>
+#include <set>
 #include <juce_events/juce_events.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <deque>
@@ -40,6 +43,12 @@ public:
     float get (Target t) { return current() ? getParam (*current(), t, variant()) : 0.0f; }
     void set (Target, float value, bool needsRebuild = false);
     void setPattern (const Pattern&);
+    void lockSteps (const std::set<int>& steps, Target, float value);     // value dans l'unite du reglage
+    void unlockSteps (const std::set<int>& steps, Target);
+    void varySteps (bool wholeSong, float amount);                        // remplit les autres variantes depuis celle choisie
+    void generateSteps (int id, Target lastTouched);
+    void keepVariant (int v);                                             // verrou : VARIER n'y touche plus
+    void setRecording (bool);
     void addModule (const String& type);
     void addRack (int index);
     void removeModule (int id);
@@ -113,10 +122,13 @@ private:
     juce::uint64 transitionKey (int t, int from, int to, int len, int bar) const;
     static juce::uint32 transitionId (int from, int to, int len, int bar) { return (juce::uint32) (from | (to << 4) | (len << 8) | ((bar % 16) << 20)); }
     void replaced();
+    void drainPlayed();
+    static void forget (Construction&, int block);      // plus de lock ni de LFO vers un module retire
     void loadWaveAudio (Construction&);
 
     double sr = 48000;
     bool latched = false, live = false, liveDirty = false;
+    std::map<int, std::pair<int, double>> recHeld;      // note tenue pendant LIVE REC : pas, debut
     juce::uint32 liveUntil = 0, bpmChanged = 0;
     std::array<juce::uint8, kTracks> requested {};
     int waitingCount = 0;

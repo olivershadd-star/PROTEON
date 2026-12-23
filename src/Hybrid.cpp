@@ -1,4 +1,5 @@
 #include "Hybrid.h"
+#include "Variation.h"
 #include "Voice.h"
 
 namespace proteon
@@ -166,8 +167,7 @@ void hybridize (Project& p, int t, const HybridOptions& o, juce::uint32 seed)
     auto& c = *tr.c;
     juce::Random r ((juce::int64) seed * 2654435761LL + t * 7919);
     // socle : le kick techno de la recette ne se tire jamais autrement
-    const auto fam = [&] { for (auto& s : styles()) if (s.id == p.styleId) return s.family; return String(); }();
-    if (c.role == "KICK" && (fam == "TECHNO" || p.styleId == "INDUS_TECHNO")) return;
+    if (isFoundation (p, c)) return;
     static const juce::StringArray swappable { "BASS", "LEAD", "PAD", "CHORD", "ATMOS", "DRONE", "PERC", "FX" };
     if (swappable.contains (c.role) && r.nextFloat() < o.sources) swapSource (c, r);
     const auto pool = poolOf (c.role);

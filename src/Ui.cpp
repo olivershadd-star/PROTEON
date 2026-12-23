@@ -108,8 +108,8 @@ void Knob::paint (juce::Graphics& g)
     g.strokePath (ring, juce::PathStrokeType (1.6f));
     const float zero = info.min < 0 && info.max > 0 ? a0 + (a1 - a0) * info.toNorm (0) : a0;
     arc.addCentredArc (c.getCentreX(), c.getCentreY(), rad, rad, 0, std::min (zero, a), std::max (zero, a), true);
-    g.setColour (automated ? col::amber : accent);
-    g.strokePath (arc, juce::PathStrokeType (2.4f));
+    g.setColour (automated || locked ? col::amber : accent);
+    g.strokePath (arc, juce::PathStrokeType (locked ? 3.4f : 2.4f));
     const auto body = c.reduced (d * 0.15f);
     g.setGradientFill ({ juce::Colour (0xff3a3a40), body.getX(), body.getY(), juce::Colour (0xff16161a), body.getX(), body.getBottom(), false });
     g.fillEllipse (body);
@@ -117,10 +117,16 @@ void Knob::paint (juce::Graphics& g)
     g.drawEllipse (body, 1);
     const float s = std::sin (a), k = -std::cos (a), rr = body.getWidth() / 2;
     g.setColour (col::text);
-    g.drawLine (c.getCentreX() + s * rr * 0.35f, c.getCentreY() + k * rr * 0.35f, c.getCentreX() + s * rr * 0.9f, c.getCentreY() + k * rr * 0.9f, 2);
+    g.drawLine (c.getCentreX() + s * rr * (centre ? 0.66f : 0.35f), c.getCentreY() + k * rr * (centre ? 0.66f : 0.35f), c.getCentreX() + s * rr * 0.9f, c.getCentreY() + k * rr * 0.9f, 2);
     g.setFont (font (compact ? 9.5f : 11.0f));
-    g.setColour (live ? col::text : col::dim);
-    const auto txt = live || showValue ? info.text (value) : info.name;
+    if (centre)
+    {
+        g.setColour (col::text); g.setFont (font (10.5f, true)); g.drawFittedText (info.text (value), c.reduced (d * 0.17f).toNearestInt(), juce::Justification::centred, 1, 0.7f);
+        g.setColour (col::dim); g.setFont (font (10, true)); g.drawText (tag, 0, 0, 12, 12, juce::Justification::topLeft);
+        g.setFont (font (11.0f));
+    }
+    g.setColour (locked ? col::amber : (live ? col::text : col::dim));
+    const auto txt = (live && ! centre) || showValue ? info.text (value) : info.name;
     g.drawText (txt, label.expanded (3, 0), juce::Justification::centred, true);
 }
 void Knob::change (float v) { v = info.snap (v); if (v == value) return; update (v); if (onChange) onChange (v); }

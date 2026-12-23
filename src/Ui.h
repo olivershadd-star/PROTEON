@@ -20,6 +20,8 @@ struct Knob : juce::Component, juce::SettableTooltipClient
     ParamInfo info;
     float value = 0;
     bool compact = false, showValue = false, automated = false;
+    bool locked = false;                                     // valeur propre au pas tenu
+    bool centre = false; String tag;                         // valeur ecrite au milieu, lettre du potard (page sequence)
     juce::Colour accent = col::redHi;
     std::function<void()> onStart;
     std::function<void (float)> onChange;

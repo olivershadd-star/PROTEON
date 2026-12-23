@@ -32,6 +32,7 @@ struct RxBlock { int id = 0; String type, name, label; const ModuleInfo* info = 
 std::vector<RxBlock> rxBlocks (const Construction&);
 float rxGet (const Construction&, int block, int param, int variant);
 void rxSet (Construction&, int block, int param, float value, int variant);
+bool rxVaries (const Construction&, int block, int param);          // ce reglage a une valeur par variante
 std::vector<int> rxHelpers (const Construction&);                   // pistes dont le rythme agit sur ce son
 String rxToJson (const RxPatchPtr&);
 RxPatchPtr rxFromJson (const String&);

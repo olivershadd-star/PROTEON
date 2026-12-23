@@ -1,5 +1,5 @@
 // PROTEON - ANKS Labs
-// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources et lecteur Kinetakt.
+// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources, valeurs de KINETAKT.
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "ModularBridge.h"
 #include "Sequence.h"
@@ -552,134 +552,48 @@ void MasterFx::process (float* l, float* r, int n, bool limiter)
     impl->red = (float) impl->dsp.limiterReduction();
 }
 
-// ====================================================================== sequenceur Kinetakt
+// ====================================================================== KINETAKT : noms, valeurs et lecteur de reference
 double speedFactor (int speed) { return lab::trigSpeedFactor (speed); }
-juce::StringArray conditionNames()
+double arpSteps (int speed) { return lab::arpSpeedSteps (speed); }
+double lfoSteps (int cycle) { return lab::trigLfoCycleSteps (cycle); }
+bool conditionCycle (int code, int& a, int& b) { return lab::trigConditionCycle (code, a, b); }
+static_assert ((int) condCycles == (int) lab::TrigCondCycleFirst && (int) condNotNei == (int) lab::TrigCondNotNei && kMaxLocks == lab::TrigLocksPerStep);
+template <class F> static juce::StringArray namesOf (int n, F f) { juce::StringArray a; for (int i = 0; i < n; ++i) a.add (U8 (std::string (f (i)).c_str())); return a; }
+juce::StringArray conditionNames() { return namesOf (lab::trigConditionCount(), lab::trigConditionName); }
+juce::StringArray conditionHelp()
 {
-    juce::StringArray a;
-    for (int i = 0; i < lab::trigConditionCount(); ++i) a.add (U8 (lab::trigConditionName (i).c_str()));
-    return a;
+    return { U8 ("joue toujours"), U8 ("seulement quand FILL est enfoncé"), U8 ("sauf quand FILL est enfoncé"), U8 ("si le dernier pas à condition a joué"), U8 ("si le dernier pas à condition n'a pas joué"),
+             U8 ("si le dernier pas à condition de la piste voisine a joué"), U8 ("si celui de la piste voisine n'a pas joué"), U8 ("au premier tour de la boucle"), U8 ("à tous les tours sauf le premier"), U8 ("2:4 = au 2e tour sur 4") };
 }
+juce::StringArray arpModes() { return namesOf (lab::ArpModes, lab::arpModeName); }
+juce::StringArray arpSpeeds() { return namesOf (lab::ArpSpeeds, lab::arpSpeedName); }
+juce::StringArray lfoWaves() { return namesOf (lab::LfoWaves, lab::trigLfoWaveName); }
+juce::StringArray lfoCycles() { return namesOf (lab::TrigLfoSpeeds, lab::trigLfoSpeedName); }
+juce::StringArray lfoModes() { return namesOf (lab::LfoModes, lab::trigLfoModeName); }
+juce::StringArray speedNames() { return namesOf (lab::TrigSpeeds, lab::trigSpeedName); }
 
-struct SequencePlayer::Impl
+std::vector<std::pair<double, int>> kinetaktReference (const Pattern& p, double len16)
 {
-    static constexpr int T = anks::kinetakt::synthTrack;
-    anks::kinetakt::Project project;
-    anks::kinetakt::Player player;
-    Pattern pattern;
-    double expected = -1;
-    bool wasPlaying = false;
-    int heldNote = -1, heldOrigin = -1;
-    double offAt = 1e18;           // fin de note avancee par la porte, en doubles-croches
-    bool slideHold = false;        // la note glisse vers la suivante : sa fin attend
-
-    void seek (double pos16, double sr, double bpm)
-    {
-        player.reset();
-        // le lecteur d'origine part toujours de zero : on l'avance en silence jusqu'a la position voulue
-        const double cycle = pattern.lengthIn16() * 8;
-        const double from = pos16 - std::floor (pos16 / cycle) * cycle;
-        const double perSample = bpm / (15.0 * sr);
-        juce::int64 left = (juce::int64) std::floor (from / perSample);
-        const int chunk = std::max (1, (int) (8.0 / perSample));
-        int none = 0;
-        auto sink = [&none] (const anks::kinetakt::Event&) { ++none; };
-        while (left > 0) { const int k = (int) std::min<juce::int64> (left, chunk); player.process (project, k, sr, bpm, true, 48, sink); left -= k; }
-    }
-};
-
-double Pattern::lengthIn16() const { return juce::jlimit (1, kMaxSteps, length) / speedFactor (speed); }
-
-SequencePlayer::SequencePlayer() : impl (std::make_unique<Impl>()) { impl->project.enabled = true; setPattern ({}); }
-SequencePlayer::~SequencePlayer() = default;
-void SequencePlayer::reset() { impl->player.reset(); impl->expected = -1; impl->heldNote = -1; impl->offAt = 1e18; impl->slideHold = false; impl->wasPlaying = false; }
-
-void SequencePlayer::setPattern (const Pattern& p)
-{
-    auto& s = *impl;
-    const bool restart = p.length != s.pattern.length || p.speed != s.pattern.speed || p.swing != s.pattern.swing;
-    s.pattern = p;
-    auto& pat = s.project.patterns[0];
-    pat.swing = juce::jlimit (50, 80, p.swing);
-    auto& tr = pat.tracks[(size_t) Impl::T];
-    tr.type = lab::TrigTrackType::Midi;
-    tr.length = (uint8_t) juce::jlimit (1, kMaxSteps, p.length);
-    tr.speed = (uint8_t) juce::jlimit (0, 4, p.speed);
+    constexpr int T = anks::kinetakt::synthTrack;
+    auto project = std::make_unique<anks::kinetakt::Project>();
+    auto player = std::make_unique<anks::kinetakt::Player>();
+    project->enabled = true;
+    auto& pat = project->patterns[0];
+    pat.swing = p.swing;
+    auto& tr = pat.tracks[(size_t) T];
+    tr.length = (uint8_t) p.length; tr.speed = (uint8_t) p.speed;
+    tr.arpMode = (uint8_t) p.arp.mode; tr.arpSpeed = (uint8_t) p.arp.speed; tr.arpOctaves = (uint8_t) p.arp.octaves; tr.arpGate = (uint8_t) p.arp.gate;
+    for (size_t k = 0; k < 3; ++k) if (p.arp.notes[k] != kNoChord) tr.extra[(size_t) (lab::TrigNote2 + (int) k - lab::TrigExtraFirst)] = (int16_t) std::lround ((p.arp.notes[k] + 25) / 49.0 * 1000);
     for (size_t i = 0; i < p.steps.size(); ++i)
     {
         const auto& a = p.steps[i];
         auto& b = tr.steps[i];
-        b.trig = a.on;
-        b.note = (int8_t) juce::jlimit (0, 127, a.note);
-        b.velocity = (uint8_t) juce::jlimit (1, 127, a.vel);
-        b.length = (uint8_t) juce::jlimit (1, 64, a.len);
-        b.probability = (uint8_t) juce::jlimit (0, 100, a.prob * p.prob / 100);
-        b.condition = (uint8_t) a.cond;
-        b.micro = (int8_t) juce::jlimit (-23, 23, a.micro);
-        b.retrig = (uint8_t) juce::jlimit (1, 8, a.retrig);
+        b.trig = a.on; b.note = (int8_t) a.note; b.velocity = (uint8_t) a.vel; b.length = (uint8_t) a.len; b.condition = (uint8_t) a.cond; b.micro = (int8_t) a.micro; b.retrig = (uint8_t) a.retrig;
     }
-    if (restart) s.expected = -1;
-}
-
-int SequencePlayer::process (double pos16, int n, double sr, double bpm, bool playing, NoteEv* out, int maxOut)
-{
-    auto& s = *impl;
-    int count = 0;
-    auto emit = [&] (int offset, int note, float vel, bool on, bool legato)
-    {
-        if (count < maxOut) out[count++] = { juce::jlimit (0, n - 1, offset), note, vel, on, legato };
-    };
-    auto release = [&] (int offset)
-    {
-        if (s.heldNote >= 0) emit (offset, s.heldNote, 0, false, false);
-        s.heldNote = -1; s.heldOrigin = -1; s.offAt = 1e18; s.slideHold = false;
-    };
-    if (! playing)
-    {
-        if (s.wasPlaying) { release (0); s.player.reset(); s.expected = -1; }
-        s.wasPlaying = false;
-        return count;
-    }
-    s.wasPlaying = true;
-    const double perSample = bpm / (15.0 * sr);
-    if (s.expected < 0 || std::abs (pos16 - s.expected) > 0.02) { release (0); s.seek (pos16, sr, bpm); }
-    s.expected = pos16 + n * perSample;
-
-    const double unit = 1.0 / speedFactor (s.pattern.speed);   // un pas, en doubles-croches
-    auto due = [&] (int upTo)
-    {
-        if (s.offAt < pos16 + upTo * perSample) release ((int) ((s.offAt - pos16) / perSample));
-    };
-    s.player.process (s.project, n, sr, bpm, true, 48, [&] (const anks::kinetakt::Event& e)
-    {
-        using anks::kinetakt::Kind;
-        if (e.kind == Kind::On && e.track == Impl::T)
-        {
-            due (e.offset);
-            const double at = pos16 + e.offset * perSample;
-            const double local = at / unit;
-            int idx = (int) std::floor (local + 1e-3);
-            const int len = juce::jlimit (1, kMaxSteps, s.pattern.length);
-            auto wrap = [len] (int i) { return ((i % len) + len) % len; };
-            // un pas avance (micro negatif) commence juste avant sa case
-            const auto& nextStep = s.pattern.steps[(size_t) wrap (idx + 1)];
-            if (nextStep.on && nextStep.micro < 0 && std::abs (local - (idx + 1 + nextStep.micro / 24.0)) < 0.03) ++idx;
-            const auto& st = s.pattern.steps[(size_t) wrap (idx)];
-            const bool legato = s.slideHold && s.heldNote >= 0;
-            const int old = s.heldNote;
-            if (! legato) release (e.offset);
-            emit (e.offset, e.note, e.velocity / 127.0f, true, legato);
-            if (legato && old >= 0 && old != e.note) emit (e.offset, old, 0, false, false);
-            s.heldNote = e.note;
-            s.heldOrigin = e.origin;
-            s.slideHold = st.slide;
-            const double gate = juce::jlimit (0.05, 1.0, st.gate * s.pattern.gate / 10000.0);
-            const double length = st.retrig > 1 ? unit / st.retrig * 0.75 : st.len * unit;
-            s.offAt = st.slide ? at + (st.len + 1) * unit : at + length * gate - 0.02 * unit;
-        }
-        else if (e.kind == Kind::Stop) release (e.offset);
-    });
-    due (n);
-    return count;
+    std::vector<std::pair<double, int>> out;
+    const double per = 120 / (15.0 * 48000);
+    for (juce::int64 at = 0; at * per < len16; at += 256)
+        player->process (*project, 256, 48000, 120, true, 48, [&] (const anks::kinetakt::Event& e) { if (e.kind == anks::kinetakt::Kind::On && e.track == T) out.emplace_back ((double) (at + e.offset) * per, e.note); });
+    return out;
 }
 } // namespace proteon

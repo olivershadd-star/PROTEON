@@ -2,6 +2,7 @@
 #include "ModularBridge.h"
 #include "RxBridge.h"
 #include <atomic>
+#include <numeric>
 
 namespace proteon
 {
@@ -54,18 +55,104 @@ double Construction::loopLen16 (int variant) const
     return std::min (256.0, len);
 }
 
+// ====================================================================== sequence
+bool Step::setLock (Target t, float v)
+{
+    int i = findLock (t);
+    if (i < 0) { if (locks >= kMaxLocks) return false; i = locks++; }
+    lock[(size_t) i] = { t, juce::jlimit (0.0f, 1.0f, v) };
+    return true;
+}
+void Step::removeLock (Target t)
+{
+    const int i = findLock (t);
+    if (i < 0) return;
+    for (int k = i; k + 1 < locks; ++k) lock[(size_t) k] = lock[(size_t) k + 1];
+    lock[(size_t) --locks] = {};
+}
+double Pattern::lengthIn16() const { return juce::jlimit (1, kMaxSteps, length) / speedFactor (speed); }
+bool Pattern::hasChance() const
+{
+    for (int i = 0; i < length; ++i) if (const auto& s = steps[(size_t) i]; s.on && s.prob * prob / 100 < 100) return true;
+    return arp.mode == 4;
+}
+bool Pattern::uses (int a, int b) const
+{
+    for (int i = 0; i < length; ++i) if (const auto& s = steps[(size_t) i]; s.on && (s.cond == a || s.cond == b)) return true;
+    return false;
+}
+double clipLength (const Pattern& p, double base, const std::vector<Pattern>* above)
+{
+    constexpr double top = 256;                              // 16 mesures au plus
+    const double one = p.lengthIn16();
+    juce::int64 turns = 1;                                   // le motif doit faire un multiple de ce nombre de tours
+    for (int i = 0; i < p.length; ++i)
+    {
+        int a = 0, b = 0;
+        if (const auto& s = p.steps[(size_t) i]; s.on && conditionCycle (s.cond, a, b)) turns = std::lcm (turns, (juce::int64) b);
+    }
+    std::vector<double> fit;                                 // et sa duree un multiple de celles-ci
+    if (p.lfo.active() && p.lfo.mode == 0) fit.push_back (lfoSteps (p.lfo.cycle) / speedFactor (p.speed));
+    double least = p.hasChance() ? 128 : 0;
+    if (above && ! above->empty() && p.uses (condNei, condNotNei))
+    {
+        const std::vector<Pattern> next (above->begin() + 1, above->end());
+        const auto& q = above->front();
+        fit.push_back (clipLength (q, q.lengthIn16() * std::max (1.0, std::ceil (64.0 / q.lengthIn16() - 1e-9)), &next));
+    }
+    auto whole = [] (double x) { return std::abs (x - std::round (x)) < 1e-6; };
+    double best = std::min (top, base);
+    for (double len = base; len <= top + 1e-6; len += base)
+    {
+        best = len;
+        bool ok = len >= least - 1e-6 && (turns == 1 || whole (len / one / (double) turns));
+        for (double f : fit) ok = ok && whole (len / f);
+        if (ok) break;
+    }
+    return best;
+}
+
 Track::Track (const Track& o) { *this = o; }
 Track& Track::operator= (const Track& o)
 {
     if (this == &o) return *this;
     c = o.c ? std::make_unique<Construction> (*o.c) : nullptr;
     name = o.name; gainDb = o.gainDb; pan = o.pan; sendA = o.sendA; sendB = o.sendB;
-    mute = o.mute; solo = o.solo; locked = o.locked; blocks = o.blocks; assets = o.assets; transitions = o.transitions;
+    mute = o.mute; solo = o.solo; locked = o.locked; blocks = o.blocks; assets = o.assets; fills = o.fills; kept = o.kept; transitions = o.transitions;
     revision = o.revision; patternRevision = o.patternRevision; autoTrim = o.autoTrim; variant = o.variant; part = o.part;
     return *this;
 }
 
-juce::uint64 Project::assetKey (int track, int variant, double sr) const
+std::vector<int> Project::aboveTracks (int track, int variant) const
+{
+    // la voisine est la piste occupee juste avant ; la premiere ecoute la derniere, comme dans KINETAKT
+    std::vector<int> v;
+    int t = track;
+    while ((int) v.size() < kTracks && tracks[(size_t) t].c && tracks[(size_t) t].c->patterns[(size_t) variant].uses (condNei, condNotNei))
+    {
+        int n = t;
+        do n = (n + kTracks - 1) % kTracks; while (n != t && ! (tracks[(size_t) n].c && tracks[(size_t) n].c->driven));
+        if (n == t) break;
+        v.push_back (n);
+        t = n;
+        if (n == track) break;
+    }
+    return v;
+}
+std::vector<Pattern> Project::above (int track, int variant) const
+{
+    std::vector<Pattern> v;
+    for (int t : aboveTracks (track, variant)) v.push_back (tracks[(size_t) t].c->patterns[(size_t) variant]);
+    return v;
+}
+bool Project::usesFill (int track, int variant) const
+{
+    if (! tracks[(size_t) track].c) return false;
+    if (tracks[(size_t) track].c->patterns[(size_t) variant].uses (condFill, condNotFill)) return true;
+    for (int t : aboveTracks (track, variant)) if (tracks[(size_t) t].c->patterns[(size_t) variant].uses (condFill, condNotFill)) return true;
+    return false;
+}
+juce::uint64 Project::assetKey (int track, int variant, double sr, bool fill) const
 {
     const auto& t = tracks[(size_t) track];
     juce::uint64 h = 1469598103934665603ull;
@@ -75,6 +162,8 @@ juce::uint64 Project::assetKey (int track, int variant, double sr) const
     if (t.c)
         for (int o : rxHelpers (*t.c))
             if (o >= 0 && tracks[(size_t) o].c) mix (tracks[(size_t) o].patternRevision[0] + 7);
+    if (t.c) for (int o : aboveTracks (track, variant)) mix (tracks[(size_t) o].patternRevision[(size_t) variant] + 13);
+    if (fill) mix (99991);
     return h == 0 ? 1 : h;
 }
 
@@ -134,9 +223,12 @@ var savePattern (const Pattern& p)
         const auto& s = p.steps[(size_t) i];
         if (s == Step()) continue;
         juce::Array<var> a { i, s.on, s.note, s.vel, s.len, s.gate, s.prob, s.cond, s.micro, s.retrig, s.slide };
+        for (int k = 0; k < s.locks; ++k) { const auto& l = s.lock[(size_t) k]; a.add (l.t.block); a.add (l.t.param); a.add (l.v); }
         steps.add (a);
     }
-    return Obj().set ("longueur", p.length).set ("vitesse", p.speed).set ("swing", p.swing).set ("porte", p.gate).set ("proba", p.prob).set ("pas", steps);
+    juce::Array<var> lfo { p.lfo.wave, p.lfo.cycle, p.lfo.mode, p.lfo.depth, p.lfo.dest.block, p.lfo.dest.param };
+    juce::Array<var> arp { p.arp.mode, p.arp.speed, p.arp.octaves, p.arp.gate, p.arp.hold, p.arp.notes[0], p.arp.notes[1], p.arp.notes[2] };
+    return Obj().set ("chance", p.seed).set ("lfo", lfo).set ("arpege", arp).set ("longueur", p.length).set ("vitesse", p.speed).set ("swing", p.swing).set ("porte", p.gate).set ("proba", p.prob).set ("pas", steps);
 }
 Pattern loadPattern (const var& v)
 {
@@ -148,7 +240,17 @@ Pattern loadPattern (const var& v)
             if (e.size() < 11 || (int) e[0] < 0 || (int) e[0] >= kMaxSteps) continue;
             auto& s = p.steps[(size_t) (int) e[0]];
             s.on = e[1]; s.note = e[2]; s.vel = e[3]; s.len = e[4]; s.gate = e[5]; s.prob = e[6]; s.cond = e[7]; s.micro = e[8]; s.retrig = e[9]; s.slide = e[10];
+            for (int k = 11; k + 2 < e.size(); k += 3) s.setLock ({ (int) e[k], (int) e[k + 1] }, (float) (double) e[k + 2]);
         }
+    if (v.hasProperty ("chance")) p.seed = v["chance"];
+    if (const auto& l = v["lfo"]; l.size() == 6)
+    {
+        p.lfo = { juce::jlimit (0, 5, (int) l[0]), juce::jlimit (0, 9, (int) l[1]), juce::jlimit (0, 2, (int) l[2]), juce::jlimit (-100, 100, (int) l[3]), { (int) l[4], (int) l[5] } };
+    }
+    if (const auto& a = v["arpege"]; a.size() == 8)
+    {
+        p.arp = { juce::jlimit (0, 5, (int) a[0]), juce::jlimit (0, 5, (int) a[1]), juce::jlimit (1, 4, (int) a[2]), juce::jlimit (5, 100, (int) a[3]), (bool) a[4], { (int) a[5], (int) a[6], (int) a[7] } };
+    }
     return p;
 }
 var saveConstruction (const Construction& c)
@@ -223,7 +325,7 @@ var Project::toVar() const
         for (auto& b : t.blocks) { juce::Array<var> a { b.from, b.len, b.slot, b.transition }; blocks.add (a); }
         Obj o;
         o.set ("nom", t.name).set ("gain", t.gainDb).set ("pan", t.pan).set ("envoiA", t.sendA).set ("envoiB", t.sendB).set ("muet", t.mute).set ("solo", t.solo)
-         .set ("verrou", t.locked).set ("variante", t.variant).set ("partie", t.part).set ("blocs", blocks).set ("miseANiveau", t.autoTrim);
+         .set ("verrou", t.locked).set ("variante", t.variant).set ("partie", t.part).set ("blocs", blocks).set ("miseANiveau", t.autoTrim).set ("gardees", t.kept);
         if (t.c) o.set ("construction", saveConstruction (*t.c));
         ts.add (o);
     }
@@ -250,7 +352,7 @@ bool Project::fromVar (const var& v, String& error)
             const auto& o = (*a)[i];
             auto& t = p.tracks[(size_t) i];
             t.name = o["nom"].toString(); t.gainDb = (float) (double) o["gain"]; t.pan = (float) (double) o["pan"]; t.sendA = (float) (double) o["envoiA"]; t.sendB = (float) (double) o["envoiB"];
-            t.mute = o["muet"]; t.solo = o["solo"]; t.locked = o["verrou"]; t.variant = juce::jlimit (0, 7, (int) o["variante"]); t.part = o["partie"]; t.autoTrim = o["miseANiveau"];
+            t.mute = o["muet"]; t.solo = o["solo"]; t.locked = o["verrou"]; t.variant = juce::jlimit (0, 7, (int) o["variante"]); t.part = o["partie"]; t.autoTrim = o["miseANiveau"]; t.kept = o["gardees"];
             if (auto* b = o["blocs"].getArray()) for (auto& x : *b) t.blocks.push_back ({ (int) x[0], (int) x[1], juce::jlimit (0, 7, (int) x[2]), (bool) x[3] });
             if (o.hasProperty ("construction")) { t.c = loadConstruction (o["construction"], error); if (! t.c) return false; }
         }

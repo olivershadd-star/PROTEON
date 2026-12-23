@@ -69,7 +69,7 @@ jobs:
           prerelease: true
           files: livraison/*.zip
           body: |
-            **PROTEON : premier prototype du laboratoire generatif modulaire (ANKS Labs, prive).**
+            **PROTEON : premier prototype du laboratoire generatif modulaire (ANKS Labs).**
 
             1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
             2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.

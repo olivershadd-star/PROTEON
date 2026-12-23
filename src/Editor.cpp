@@ -66,7 +66,7 @@ struct Top final : Part
         info.onClick = [this]
         {
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::NoIcon, "PROTEON " PROTEON_VERSION,
-                U8 ("Laboratoire génératif modulaire - ANKS Labs. Version expérimentale privée.\n\n"
+                U8 ("Laboratoire génératif modulaire - ANKS Labs. Version expérimentale.\n\n"
                     "1. RECHERCHE : choisis un style, puis TIRER UN MORCEAU.\n"
                     "2. Les cases passent au rouge quand un son est calculé.\n"
                     "3. Clique une piste pour ouvrir sa construction en bas.\n"

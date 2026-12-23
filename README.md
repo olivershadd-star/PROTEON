@@ -1,4 +1,4 @@
-# PROTEON 0.1.0 (prototype prive)
+# PROTEON 0.1.0 (prototype)
 
 Laboratoire generatif modulaire d'ANKS Labs : les recettes, le tirage et l'arrangement de RANDOMIZER X,
 les sources, les modules et le sequenceur de MODULAR, dans un seul programme.

@@ -3,7 +3,7 @@
 Laboratoire generatif modulaire d'ANKS Labs : les recettes, le tirage et l'arrangement de RANDOMIZER X,
 les sources, les modules et le sequenceur de MODULAR, dans un seul programme.
 
-## [⬇ TÉLÉCHARGER PROTEON 0.1.0 (Windows)](../../raw/main/telechargement/PROTEON-Windows-x64-0.1.0.zip)
+## [⬇ TÉLÉCHARGER PROTEON 0.1.0 (Windows)](../../releases/download/v0.1.0/PROTEON-Windows-x64-0.1.0.zip)
 
 Prends le zip, extrais-le, lance `PROTEON.exe`.
 Le mode d'emploi est dans le zip (`MODE_EMPLOI.txt`).

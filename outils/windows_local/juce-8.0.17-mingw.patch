@@ -1,0 +1,256 @@
+diff -ruN --strip-trailing-cr a/modules/juce_audio_basics/midi/ump/juce_UMPFactory.h b/modules/juce_audio_basics/midi/ump/juce_UMPFactory.h
+--- a/modules/juce_audio_basics/midi/ump/juce_UMPFactory.h	2026-12-23 07:17:14.110332684 +0100
++++ b/modules/juce_audio_basics/midi/ump/juce_UMPFactory.h	2026-12-23 07:59:26.942711149 +0100
+@@ -1,3 +1,4 @@
++#include <cstring>
+ /*
+   ==============================================================================
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_audio_formats/juce_audio_formats.cpp b/modules/juce_audio_formats/juce_audio_formats.cpp
+--- a/modules/juce_audio_formats/juce_audio_formats.cpp	2026-12-23 07:17:14.136713231 +0100
++++ b/modules/juce_audio_formats/juce_audio_formats.cpp	2026-12-23 08:23:57.090272644 +0100
+@@ -82,6 +82,6 @@
+  #include "format/juce_ARAAudioReaders.cpp"
+ #endif
+ 
+-#if JUCE_WINDOWS && JUCE_USE_WINDOWS_MEDIA_FORMAT
++#if 0
+  #include "codecs/juce_WindowsMediaAudioFormat.cpp"
+ #endif
+diff -ruN --strip-trailing-cr a/modules/juce_audio_formats/juce_audio_formats.h b/modules/juce_audio_formats/juce_audio_formats.h
+--- a/modules/juce_audio_formats/juce_audio_formats.h	2026-12-23 07:17:14.136713231 +0100
++++ b/modules/juce_audio_formats/juce_audio_formats.h	2026-12-23 08:23:57.114781335 +0100
+@@ -111,7 +111,7 @@
+     Enables the Windows Media SDK codecs.
+ */
+ #ifndef JUCE_USE_WINDOWS_MEDIA_FORMAT
+- #define JUCE_USE_WINDOWS_MEDIA_FORMAT 1
++ #define JUCE_USE_WINDOWS_MEDIA_FORMAT 0
+ #endif
+ 
+ #if ! JUCE_WINDOWS
+diff -ruN --strip-trailing-cr a/modules/juce_core/system/juce_TargetPlatform.h b/modules/juce_core/system/juce_TargetPlatform.h
+--- a/modules/juce_core/system/juce_TargetPlatform.h	2026-12-23 07:17:14.186214189 +0100
++++ b/modules/juce_core/system/juce_TargetPlatform.h	2026-12-23 07:59:26.938749377 +0100
+@@ -110,7 +110,9 @@
+   #endif
+ 
+   #ifdef __MINGW32__
+-    #error "MinGW is not supported. Please use an alternative compiler."
++    #define JUCE_MINGW 1
++    #define JUCE_64BIT 1
++    #define JUCE_INTEL 1
+   #endif
+ 
+   /** If defined, this indicates that the processor is little-endian. */
+diff -ruN --strip-trailing-cr a/modules/juce_graphics/image_formats/juce_JPEGLoader.cpp b/modules/juce_graphics/image_formats/juce_JPEGLoader.cpp
+--- a/modules/juce_graphics/image_formats/juce_JPEGLoader.cpp	2026-12-23 07:17:14.225033695 +0100
++++ b/modules/juce_graphics/image_formats/juce_JPEGLoader.cpp	2026-12-23 08:03:37.573147956 +0100
+@@ -220,7 +220,7 @@
+ {
+     using namespace jpeglibNamespace;
+ 
+-   #if ! (JUCE_WINDOWS && (JUCE_MSVC || JUCE_CLANG))
++   #if ! JUCE_WINDOWS
+     using jpeglibNamespace::boolean;
+    #endif
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_graphics/native/juce_Direct2DGraphicsContext_windows.cpp b/modules/juce_graphics/native/juce_Direct2DGraphicsContext_windows.cpp
+--- a/modules/juce_graphics/native/juce_Direct2DGraphicsContext_windows.cpp	2026-12-23 07:17:14.232590476 +0100
++++ b/modules/juce_graphics/native/juce_Direct2DGraphicsContext_windows.cpp	2026-12-23 08:03:37.575979590 +0100
+@@ -1206,7 +1206,7 @@
+         if (const auto hr = factory->TranslateColorGlyphRun (baselineOrigin,
+                                                              &directWriteGlyphRun,
+                                                              nullptr,
+-                                                             formats,
++                                                             (DWRITE_GLYPH_IMAGE_FORMATS) formats,
+                                                              DWRITE_MEASURING_MODE_NATURAL,
+                                                              nullptr,
+                                                              0,
+@@ -1235,7 +1235,8 @@
+                     ctx->DrawColorBitmapGlyphRun (colourRun->glyphImageFormat,
+                                                   { colourRun->baselineOriginX, colourRun->baselineOriginY },
+                                                   &colourRun->glyphRun,
+-                                                  colourRun->measuringMode);
++                                                  colourRun->measuringMode,
++                                                  D2D1_COLOR_BITMAP_GLYPH_SNAP_OPTION_DEFAULT);
+                     break;
+ 
+                 case DWRITE_GLYPH_IMAGE_FORMATS_TRUETYPE:
+diff -ruN --strip-trailing-cr a/modules/juce_graphics/native/juce_Direct2DImage_windows.cpp b/modules/juce_graphics/native/juce_Direct2DImage_windows.cpp
+--- a/modules/juce_graphics/native/juce_Direct2DImage_windows.cpp	2026-12-23 07:17:14.232590476 +0100
++++ b/modules/juce_graphics/native/juce_Direct2DImage_windows.cpp	2026-12-23 08:03:37.578703179 +0100
+@@ -928,19 +928,21 @@
+     });
+ }
+ 
++static const GUID mingwOpacity { 0x811d79a4, 0xde28, 0x4454, { 0x80, 0x94, 0xc6, 0x46, 0x85, 0xf8, 0xbd, 0x4c } };
++
+ void Direct2DPixelData::multiplyAllAlphasInArea (Rectangle<int> b, float value)
+ {
+     applyEffectInArea (b, [&] (auto dc, auto input) -> ComSmartPtr<ID2D1Effect>
+     {
+         ComSmartPtr<ID2D1Effect> effect;
+-        if (const auto hr = dc->CreateEffect (CLSID_D2D1Opacity, effect.resetAndGetPointerAddress());
++        if (const auto hr = dc->CreateEffect (mingwOpacity, effect.resetAndGetPointerAddress());
+             FAILED (hr) || effect == nullptr)
+         {
+             return nullptr;
+         }
+ 
+         effect->SetInput (0, input);
+-        effect->SetValue (D2D1_OPACITY_PROP_OPACITY, value);
++        effect->SetValue (0, value);
+         return effect;
+     });
+ }
+@@ -957,7 +959,7 @@
+         }
+ 
+         effect->SetInput (0, input);
+-        effect->SetValue (D2D1_SATURATION_PROP_SATURATION, 0.0f);
++        effect->SetValue (0, 0.0f);
+         return effect;
+     });
+ }
+diff -ruN --strip-trailing-cr a/modules/juce_graphics/native/juce_DirectX_windows.cpp b/modules/juce_graphics/native/juce_DirectX_windows.cpp
+--- a/modules/juce_graphics/native/juce_DirectX_windows.cpp	2026-12-23 07:17:14.232590476 +0100
++++ b/modules/juce_graphics/native/juce_DirectX_windows.cpp	2026-12-23 08:26:59.807558424 +0100
+@@ -596,7 +596,7 @@
+                 JUCE_D2DMETRICS_SCOPED_ELAPSED_TIME (metrics, drawSpritesTime);
+ 
+                 deviceContext3->SetAntialiasMode (D2D1_ANTIALIAS_MODE_ALIASED);
+-                deviceContext3->DrawSpriteBatch (spriteBatch, bitmap);
++                deviceContext3->DrawSpriteBatch (spriteBatch, 0, spriteBatch->GetSpriteCount(), bitmap, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, D2D1_SPRITE_OPTIONS_NONE);
+                 deviceContext3->SetAntialiasMode (D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+             }
+         }
+@@ -622,7 +622,7 @@
+ 
+     ComSmartPtr<IDXGIDevice> device;
+     JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wlanguage-extension-token")
+-    surface->GetDevice (__uuidof (device), (void**) device.resetAndGetPointerAddress());
++    surface->GetDevice (__uuidof (IDXGIDevice), (void**) device.resetAndGetPointerAddress());
+     JUCE_END_IGNORE_WARNINGS_GCC_LIKE
+ 
+     return findAdapter (adapters, device);
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/accessibility/juce_Accessibility_windows.cpp b/modules/juce_gui_basics/native/accessibility/juce_Accessibility_windows.cpp
+--- a/modules/juce_gui_basics/native/accessibility/juce_Accessibility_windows.cpp	2026-12-23 07:17:14.247322648 +0100
++++ b/modules/juce_gui_basics/native/accessibility/juce_Accessibility_windows.cpp	2026-12-23 08:26:59.886710396 +0100
+@@ -32,6 +32,7 @@
+   ==============================================================================
+ */
+ 
++static const GUID mingwSpVoice { 0x96749377, 0x3391, 0x11d2, { 0x9e, 0xe3, 0x00, 0xc0, 0x4f, 0x79, 0x73, 0x96 } };
+ namespace juce
+ {
+ 
+@@ -289,7 +290,7 @@
+ {
+     SpVoiceWrapper()
+     {
+-        [[maybe_unused]] auto hr = voice.CoCreateInstance (CLSID_SpVoice);
++        [[maybe_unused]] auto hr = voice.CoCreateInstance (mingwSpVoice);
+ 
+         jassert (SUCCEEDED (hr));
+     }
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/accessibility/juce_UIASelectionProvider_windows.h b/modules/juce_gui_basics/native/accessibility/juce_UIASelectionProvider_windows.h
+--- a/modules/juce_gui_basics/native/accessibility/juce_UIASelectionProvider_windows.h	2026-12-23 07:17:14.247322648 +0100
++++ b/modules/juce_gui_basics/native/accessibility/juce_UIASelectionProvider_windows.h	2026-12-23 08:03:37.590728324 +0100
+@@ -32,6 +32,15 @@
+   ==============================================================================
+ */
+ 
++struct ISelectionProvider2 : public ISelectionProvider
++{
++    virtual HRESULT STDMETHODCALLTYPE get_FirstSelectedItem (IRawElementProviderSimple**) = 0;
++    virtual HRESULT STDMETHODCALLTYPE get_LastSelectedItem (IRawElementProviderSimple**) = 0;
++    virtual HRESULT STDMETHODCALLTYPE get_CurrentSelectedItem (IRawElementProviderSimple**) = 0;
++    virtual HRESULT STDMETHODCALLTYPE get_ItemCount (int*) = 0;
++};
++__CRT_UUID_DECL (ISelectionProvider2, 0x14f68475, 0xee1c, 0x44f6, 0xa8, 0x69, 0xd2, 0x39, 0x38, 0x1f, 0x0f, 0xe7)
++
+ namespace juce
+ {
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/accessibility/juce_UIATextProvider_windows.h b/modules/juce_gui_basics/native/accessibility/juce_UIATextProvider_windows.h
+--- a/modules/juce_gui_basics/native/accessibility/juce_UIATextProvider_windows.h	2026-12-23 07:17:14.247322648 +0100
++++ b/modules/juce_gui_basics/native/accessibility/juce_UIATextProvider_windows.h	2026-12-23 08:03:37.594704339 +0100
+@@ -32,6 +32,9 @@
+   ==============================================================================
+ */
+ 
++enum { UIA_IsReadOnlyAttributeId = 40015, UIA_CaretPositionAttributeId = 40038 };
++enum CaretPositionMingw { CaretPosition_Unknown = 0, CaretPosition_EndOfLine = 1, CaretPosition_BeginningOfLine = 2 };
++
+ namespace juce
+ {
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/juce_Direct2DHwndContext_windows.cpp b/modules/juce_gui_basics/native/juce_Direct2DHwndContext_windows.cpp
+--- a/modules/juce_gui_basics/native/juce_Direct2DHwndContext_windows.cpp	2026-12-23 07:17:14.248845000 +0100
++++ b/modules/juce_gui_basics/native/juce_Direct2DHwndContext_windows.cpp	2026-12-23 08:26:59.809854236 +0100
+@@ -144,7 +144,7 @@
+ 
+         ComSmartPtr<IDXGIDevice> device;
+         JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wlanguage-extension-token")
+-        chain->GetDevice (__uuidof (device), (void**) device.resetAndGetPointerAddress());
++        chain->GetDevice (__uuidof (IDXGIDevice), (void**) device.resetAndGetPointerAddress());
+         JUCE_END_IGNORE_WARNINGS_GCC_LIKE
+ 
+         createBuffer (Direct2DDeviceResources::findAdapter (directX->adapters, device));
+@@ -188,7 +188,7 @@
+ 
+         ComSmartPtr<IDXGISurface> surface;
+         JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wlanguage-extension-token")
+-        if (const auto hr = chain->GetBuffer (0, __uuidof (surface), reinterpret_cast<void**> (surface.resetAndGetPointerAddress())); FAILED (hr))
++        if (const auto hr = chain->GetBuffer (0, __uuidof (IDXGISurface), reinterpret_cast<void**> (surface.resetAndGetPointerAddress())); FAILED (hr))
+             return nullptr;
+         JUCE_END_IGNORE_WARNINGS_GCC_LIKE
+ 
+@@ -210,7 +210,7 @@
+             return;
+ 
+         D2D1_BITMAP_PROPERTIES1 bitmapProperties{};
+-        bitmapProperties.bitmapOptions = D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW;
++        bitmapProperties.bitmapOptions = (D2D1_BITMAP_OPTIONS) (D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW);
+         bitmapProperties.pixelFormat.format = DXGI_FORMAT_B8G8R8A8_UNORM;
+         bitmapProperties.pixelFormat.alphaMode = D2D1_ALPHA_MODE_PREMULTIPLIED;
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/juce_VBlank_windows.cpp b/modules/juce_gui_basics/native/juce_VBlank_windows.cpp
+--- a/modules/juce_gui_basics/native/juce_VBlank_windows.cpp	2026-12-23 07:17:14.248845000 +0100
++++ b/modules/juce_gui_basics/native/juce_VBlank_windows.cpp	2026-12-23 08:33:17.559599540 +0100
+@@ -117,7 +117,9 @@
+     {
+         for (;;)
+         {
+-            if (output->WaitForVBlank() == S_OK)
++            // PROTEON : sans signal d'ecran, on garde une cadence de 60 images par seconde au lieu de tourner sans fin
++            const auto synced = output->WaitForVBlank() == S_OK;
++            if (! synced) sleep (16);
+             {
+                 const auto now = Time::getMillisecondCounterHiRes();
+ 
+@@ -134,10 +136,6 @@
+ 
+                 triggerAsyncUpdate();
+             }
+-            else
+-            {
+-                sleep (1);
+-            }
+         }
+     }
+ 
+diff -ruN --strip-trailing-cr a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp
+--- a/modules/juce_gui_basics/native/juce_Windowing_windows.cpp	2026-12-23 07:17:14.248845000 +0100
++++ b/modules/juce_gui_basics/native/juce_Windowing_windows.cpp	2026-12-23 08:30:57.217436643 +0100
+@@ -1229,7 +1229,8 @@
+ 
+         suspendResumeRegistration = ScopedSuspendResumeNotificationRegistration { hwnd };
+ 
+-        setCurrentRenderingEngine (engine);
++        ignoreUnused (engine);
++        setCurrentRenderingEngine (0);   // PROTEON / MinGW : affichage logiciel, verifiable partout
+     }
+ 
+     ~HWNDComponentPeer() override

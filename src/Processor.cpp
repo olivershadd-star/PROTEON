@@ -1,5 +1,14 @@
 #include "Processor.h"
-ProteonProcessor::ProteonProcessor() : AudioProcessor (BusesProperties().withOutput ("Sortie", juce::AudioChannelSet::stereo(), true)) {}
+#include "French.h"
+ProteonProcessor::ProteonProcessor() : AudioProcessor (BusesProperties().withOutput ("Sortie", juce::AudioChannelSet::stereo(), true)) { installFrench(); }
+void ProteonProcessor::getStateInformation (juce::MemoryBlock& m) { juce::MemoryOutputStream o (m, false); o.writeText (juce::JSON::toString (lab.project.toVar(), true), false, false, nullptr); }
+void ProteonProcessor::setStateInformation (const void* data, int size)
+{
+    if (juce::Time::getMillisecondCounter() - born < 4000) return;
+    const auto tmp = juce::File::createTempFile (".proteon");
+    if (size > 0 && tmp.replaceWithData (data, (size_t) size)) { if (const auto r = lab.open (tmp); r.failed()) lab.say (r.getErrorMessage()); lab.file = juce::File(); }
+    tmp.deleteFile();
+}
 void ProteonProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;

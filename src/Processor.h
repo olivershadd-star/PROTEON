@@ -22,6 +22,9 @@ public:
     void setCurrentProgram (int) override {}
     const juce::String getProgramName (int) override { return {}; }
     void changeProgramName (int, const juce::String&) override {}
-    void getStateInformation (juce::MemoryBlock&) override {}          // le programme demarre toujours sur un projet vide
-    void setStateInformation (const void*, int) override {}
+    // Le programme demarre toujours sur un projet vide : l'etat garde par la fenetre n'est relu que sur demande du menu.
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
+private:
+    const juce::uint32 born = juce::Time::getMillisecondCounter();
 };

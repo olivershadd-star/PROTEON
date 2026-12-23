@@ -153,7 +153,7 @@ struct Project
     std::array<Track, kTracks> tracks;
     std::array<BusState, 2> buses;
     std::vector<RackLink> links;
-    float masterDb = 0;
+    float masterDb = -4;                              // reserve avant le limiteur
     bool limiter = true;
     int nextId = kFirstInst;
     std::shared_ptr<const RxSong> song;

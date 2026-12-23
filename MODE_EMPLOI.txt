@@ -3,7 +3,7 @@ PROTEON 0.1.0 - premier prototype - ANKS Labs
 
 DEMARRER
 1. Lance PROTEON.exe (rien a installer).
-2. Options (en haut de la fenetre) : carte son et claviers MIDI.
+2. Roue dentee (en haut a droite) : carte son et claviers MIDI.
 3. Onglet RECHERCHE : choisis un style, puis TIRER UN MORCEAU.
    Chaque piste entre des que son son est calcule.
 

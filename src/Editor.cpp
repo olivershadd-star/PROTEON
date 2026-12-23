@@ -1,4 +1,6 @@
 #include "Editor.h"
+#include <juce_audio_utils/juce_audio_utils.h>
+#include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 
 namespace proteon::ui
 {
@@ -56,6 +58,10 @@ struct Top final : Part
         };
         undo.onClick = [this] { lab.undo(); };
         redo.onClick = [this] { lab.redo(); };
+        icon (setup, "M4.2 0h1.6l.3 1.4l1.1.5l1.2-.8l1.2 1.2l-.8 1.2l.5 1.1l1.4.3v1.6l-1.4.3l-.5 1.1l.8 1.2l-1.2 1.2l-1.2-.8l-1.1.5l-.3 1.4h-1.6l-.3-1.4l-1.1-.5l-1.2.8l-1.2-1.2l.8-1.2l-.5-1.1l-1.4-.3v-1.6l1.4-.3l.5-1.1l-.8-1.2l1.2-1.2l1.2.8l1.1-.5zM5 3.6a1.6 1.6 0 1 0 .01 0z");
+        setup.icon.setUsingNonZeroWinding (false);
+        setup.onClick = [] { if (auto* h = juce::StandalonePluginHolder::getInstance()) h->showAudioSettingsDialog(); };
+        setup.setTooltip ("Carte son et claviers MIDI");
         info.text = "?";
         info.onClick = [this]
         {
@@ -74,7 +80,7 @@ struct Top final : Part
         limit.onClick = [this] { lab.project.limiter = ! lab.project.limiter; lab.syncMix(); limit.setOn (lab.project.limiter); };
         stop.setTooltip ("Stop"); play.setTooltip ("Lecture (barre d'espace)"); metro.setTooltip (U8 ("Métronome")); open.setTooltip ("Fichier : nouveau, ouvrir, exporter"); save.setTooltip ("Enregistrer");
         undo.setTooltip ("Annuler (Ctrl+Z)"); redo.setTooltip (U8 ("Refaire (Ctrl+Y)")); info.setTooltip ("Mode d'emploi"); limit.setTooltip (U8 ("Limiteur général, plafond -1 dB"));
-        for (auto* b : { &stop, &play, &metro, &open, &save, &undo, &redo, &info, &limit }) addAndMakeVisible (b);
+        for (auto* b : { &stop, &play, &metro, &open, &save, &undo, &redo, &setup, &info, &limit }) addAndMakeVisible (b);
         ParamInfo p; p.name = "MASTER"; p.min = -60; p.max = 6; p.def = 0; p.skew = 2.5f; p.unit = "dB";
         master.compact = true;
         master.set (p, 0);
@@ -101,7 +107,7 @@ struct Top final : Part
         stop.setBounds (650, 9, 50, 34); play.setBounds (706, 9, 56, 34);
         bpm.setBounds (820, 9, 74, 34); metro.setBounds (904, 9, 40, 34);
         master.setBounds (1010, 3, 52, 46); limit.setBounds (1180, 13, 42, 26);
-        open.setBounds (1276, 9, 42, 34); save.setBounds (1322, 9, 42, 34); undo.setBounds (1382, 9, 42, 34); redo.setBounds (1428, 9, 42, 34); info.setBounds (1490, 9, 42, 34);
+        open.setBounds (1276, 9, 42, 34); save.setBounds (1322, 9, 42, 34); undo.setBounds (1375, 9, 42, 34); redo.setBounds (1421, 9, 42, 34); setup.setBounds (1474, 9, 42, 34); info.setBounds (1520, 9, 34, 34);
     }
     void rebuild() override
     {
@@ -136,7 +142,7 @@ struct Top final : Part
             g.setColour (db > -1.2f ? col::redHi : col::amber); g.fillRect (r.withWidth (104 * n));
         }
         g.setColour (cpuShown > 70 ? col::redHi : col::dim); g.setFont (font (10)); g.drawText ("CPU " + String (std::max (0, cpuShown)) + " %", 1226, 0, 46, 52, juce::Justification::centredLeft);
-        g.setColour (col::dim); g.drawText ("v" PROTEON_VERSION, 1540, 0, 50, 52, juce::Justification::centredLeft);
+        g.setColour (col::dim); g.drawText ("v" PROTEON_VERSION, 1560, 0, 40, 52, juce::Justification::centredLeft);
     }
 };
 

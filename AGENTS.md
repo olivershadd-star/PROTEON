@@ -33,3 +33,7 @@ A lire avant toute modification (Claude, Codex...). Le proprietaire n'est pas de
 ## Tests
 `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX d'origine), `proteon_tests fuzz 300`,
 `proteon_tests images DOSSIER`.
+
+## Fabrication Windows locale
+
+Si GitHub Actions est indisponible : voir `outils/windows_local/LISEZMOI.md`.

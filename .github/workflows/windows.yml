@@ -1,6 +1,8 @@
 name: PROTEON Windows
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: write
 concurrency:
@@ -71,7 +73,7 @@ jobs:
 
             1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
             2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.
-            3. Roue dentee en haut a droite : choisis ta carte son et tes claviers MIDI.
+            3. Bouton **Options** en haut de la fenetre : choisis ta carte son et tes claviers MIDI.
             4. Choisis un style, puis **TIRER UN MORCEAU**.
 
             Windows peut afficher « Windows a protege votre ordinateur » : Informations complementaires, puis Executer quand meme.

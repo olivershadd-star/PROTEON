@@ -7,7 +7,7 @@ namespace proteon::ui
 struct Search final : Page
 {
     std::vector<std::unique_ptr<Btn>> buttons;
-    std::array<Knob, 5> k;
+    std::array<Knob, 6> k;
     Btn go { "TIRER UN MORCEAU", [this] { lab.random(); },
         U8 ("Tire une fiche et une construction par piste, puis calcule les sons l'un après l'autre. Les pistes "
             "verrouillées restent.") },
@@ -50,19 +50,23 @@ struct Search final : Page
         k[0].set (make ("OUVERTURE", 0, 11, 0, 1, open), 0);
         k[1].set (make ("SURPRISES", 0, 7, 0, 1, sur), 0);
         k[2].set (make ("+ MODULAR", 0, 1, 0.5f), lab.hybrid.modules);
-        k[3].set (make ("+ SOUS-RACKS", 0, 1, 0.25f), lab.hybrid.racks);
-        k[4].set (make ("SOURCES MOD.", 0, 1, 0.25f), lab.hybrid.sources);
+        k[3].set (make ("SOUS-RACKS", 0, 1, 0.25f), lab.hybrid.racks);
+        k[4].set (make ("SOURCES", 0, 1, 0.25f), lab.hybrid.sources);
+        k[5].set (make ("SALETÉ", 0, 1, 0), lab.hybrid.dirt);
+        k[5].setTooltip (
+            U8 ("À zéro, le tirage n'ajoute aucun module qui salit. Plus tu montes, plus il peut en sortir."));
         k[0].onChange = [this] (float v) { lab.draw.openness = v < 0.5f ? -1.0f : (v - 1) / 10; };
         k[1].onChange = [this] (float v) { lab.draw.surprises = v < 0.5f ? -1 : (int) v - 1; };
         k[2].onChange = [this] (float v) { lab.hybrid.modules = v; };
         k[3].onChange = [this] (float v) { lab.hybrid.racks = v; };
         k[4].onChange = [this] (float v) { lab.hybrid.sources = v; };
+        k[5].onChange = [this] (float v) { lab.hybrid.dirt = v; };
         for (auto& x : k)
         {
             x.showValue = false;
             addAndMakeVisible (x);
         }
-        for (size_t i = 2; i < 5; ++i)
+        for (size_t i = 2; i < 6; ++i)
             k[i].accent = col::amber;
         go.on = true;
         go.size = 17;
@@ -107,8 +111,8 @@ struct Search final : Page
             buttons[i++]->setBounds (x, y, 120, 30);
             y += 34;
         }
-        for (int n = 0; n < 5; ++n)
-            k[(size_t) n].setBounds (672 + n * 82, 34, 74, 78);
+        for (int n = 0; n < 6; ++n)
+            k[(size_t) n].setBounds (670 + n * 69, 34, 64, 78);
         go.setBounds (672, 132, 402, 58);
         again.setBounds (672, 200, 130, 32);
         add.setBounds (808, 200, 142, 32);
@@ -141,7 +145,7 @@ struct Search final : Page
         g.setFont (font (11));
         g.drawText (U8 ("RECETTE RANDOMIZER X"), 672, 8, 170, 18, juce::Justification::left);
         g.setColour (col::amber);
-        g.drawText (U8 ("HYBRIDATION"), 836, 8, 200, 18, juce::Justification::left);
+        g.drawText (U8 ("HYBRIDATION"), 810, 8, 200, 18, juce::Justification::left);
         const juce::Rectangle<int> r (1100, 6, getWidth() - 1110, getHeight() - 14);
         frame (g, r.toFloat(), col::well, col::line);
         auto in = r.reduced (14, 10);

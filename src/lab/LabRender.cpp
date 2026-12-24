@@ -154,7 +154,7 @@ void Lab::store (RenderRequest& q, AssetPtr a)
         // mise a niveau du tirage : visible dans le bloc SORTIE, faite une seule fois
         t.autoTrim = false;
         if (a->rmsDb > -75)
-            t.c->trimDb = juce::jlimit (-30.0f, 24.0f, std::round ((levelTarget (t.c->role) - a->rmsDb) * 10) / 10);
+            t.c->trimDb = autoLevel (t.c->role, a->rmsDb, a->peakDb);
         else
             say (U8 ("Piste ") + String (q.track + 1) + U8 (" : ce tirage est muet."));
         syncMix();
@@ -170,6 +170,16 @@ void Lab::timerCallback()
         else
             ++i;
     drainPlayed();
+    if (live && track().autoTrim)
+    {
+        // pas encore de son calcule pour connaitre son niveau : on suit la plus forte crete entendue
+        const float top = juce::Decibels::gainToDecibels (core.livePeak.load(), -60.0f);
+        if (const float level = std::min (kCautious, -12 - top); level < cautious - 0.2f)
+        {
+            cautious = level;
+            syncMix();
+        }
+    }
     if (midiSeen.exchange (false) && current())
     {
         liveUntil = now() + 6000;
@@ -229,6 +239,12 @@ void Lab::startLive()
     } // le rendu en cours s'arrete, puis le direct prend la place
     liveDirty = false;
     live = true;
+    if (core.liveTrack != selected)
+    {
+        cautious = kCautious;
+        core.livePeak = 0;
+        syncMix();
+    }
     core.setLive (
         std::make_unique<ConstructionEngine> (*current(), contextOf (project, selected), sr, variant(), core.fill),
         selected, variant());

@@ -9,6 +9,7 @@ namespace proteon
 struct HybridOptions
 {
     float modules = 0.5f, racks = 0.25f, sources = 0.25f;
+    float dirt = 0; // SALETE : part des modules sales que le tirage peut ajouter. 0 = aucun, 1 = tous
 };
 
 void hybridize (Project&, int track, const HybridOptions&, juce::uint32 seed);

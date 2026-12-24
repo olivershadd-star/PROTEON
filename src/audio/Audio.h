@@ -1,6 +1,7 @@
 // PROTEON - ANKS Labs
 // Le moteur de lecture : une horloge, les clips deja calcules, la seule construction en direct, la console.
 #pragma once
+#include "Console.h"
 #include "Render.h"
 #include <atomic>
 
@@ -94,7 +95,6 @@ struct PlayPlan // tout ce que le fil audio lit du projet
 struct BusSet
 {
     std::array<std::unique_ptr<AudioModule>, 2> fx;
-    std::array<float, 2> gain { 0, 0 };
 };
 
 class AudioCore
@@ -105,18 +105,30 @@ public:
     void keyboard (int note, float vel, bool on); // fil audio (MIDI)
 
     // ---- commandes de l'interface
-    std::atomic<bool> playing { false }, arrangement { false }, metronome { false }, limiter { true };
+    std::atomic<bool> playing { false }, arrangement { false }, metronome { false };
     std::atomic<bool> fill { false }, recording { false }; // FILL enfonce ; LIVE REC arme
     std::atomic<double> bpm { 128 }, masterGain { 1 };
+    std::atomic<bool> limiter { true }, limiterLoud { false };
+    std::atomic<float> ceilingDb { -1 }, pushDb { 0 };
     std::atomic<int> loopStart { 0 }, loopEnd { 0 }; // boucle d'arrangement, en mesures (fin <= debut : tout)
 
+    // les reglages d'une tranche ; gain : niveau du son, avant les filtres ; fader : apres
     struct Mix
     {
-        std::atomic<float> gain { 1 }, pan { 0 }, sendA { 0 }, sendB { 0 };
+        std::atomic<float> gain { 1 }, fader { 1 }, pan { 0 }, sendA { 0 }, sendB { 0 };
+        std::atomic<float> lowCut { Tone::kLowest }, highCut { Tone::kHighest }, low { 0 }, mid { 0 }, high { 0 };
         std::atomic<bool> audible { true };
+        void setTone (const Tone&);
+        Tone tone() const;
+        void copy (const Mix&);
     };
 
     std::array<Mix, kTracks> mix;
+    std::array<Mix, 2> returns;          // reverbe et delay
+    void copyConsole (const AudioCore&); // memes reglages de table (export)
+
+    int latency() const { return master.latency(); } // avance de lecture du limiteur
+
     std::array<std::atomic<int>, kTracks> wanted; // variante demandee en Session, -1 = arret
 
     void seek (double pos16) { seekTo.store (pos16); }
@@ -147,7 +159,14 @@ public:
     std::atomic<juce::uint64> seenPlan { 0 };
     std::array<std::atomic<int>, kTracks> sounding; // variante entendue, -1 = rien
     std::array<std::atomic<float>, kTracks * 2> peaks;
+    std::array<std::atomic<float>, 4> returnPeaks;
     std::array<std::atomic<float>, 2> masterPeak;
+    // plus forte crete depuis la derniere remise a zero, pour les chiffres de la table
+    std::array<std::atomic<float>, kTracks> hold;
+    std::array<std::atomic<float>, 2> returnHold;
+    std::atomic<float> masterHold { 0 };
+    void clearHolds();
+    std::atomic<float> livePeak { 0 }; // crete du direct avant tout reglage
     std::atomic<float> cpu { 0 }, cpuMax { 0 }, reduction { 0 };
     AudioCore();
 
@@ -198,11 +217,14 @@ private:
     std::atomic<bool> stopLive { false };
     int liveNow = -1, liveVariant = 0;
     std::array<std::array<Voice, 2>, kTracks> voices;
-    std::array<float, kTracks> gl {}, gr {}, sa {}, sb {};
+    std::array<float, kTracks> gi {}, gl {}, gr {}, sa {}, sb {};
+    std::array<ToneFilter, kTracks> tones;
+    std::array<ToneFilter, 2> returnTones;
+    std::array<float, 2> returnGain {};
     std::array<int, kTracks> armed {};
     float mg = 0, liveTailL = 0, liveTailR = 0, liveLastL = 0, liveLastR = 0, clickEnv = 0, clickPhase = 0,
           clickHz = 1000;
-    MasterFx master;
+    Limiter master;
     juce::AbstractFifo fifo { 1024 };
     std::array<Cmd, 1024> cmds;
     juce::AbstractFifo recFifo { 256 };

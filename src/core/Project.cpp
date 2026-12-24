@@ -86,6 +86,7 @@ Track& Track::operator= (const Track& o)
     pan = o.pan;
     sendA = o.sendA;
     sendB = o.sendB;
+    tone = o.tone;
     mute = o.mute;
     solo = o.solo;
     locked = o.locked;
@@ -489,6 +490,21 @@ std::unique_ptr<Construction> loadConstruction (const var& v, String& error)
             c->transpose.push_back ((int) t);
     return c;
 }
+
+var saveTone (const Tone& t)
+{
+    juce::Array<var> a { t.lowCut, t.highCut, t.low, t.mid, t.high };
+    return a;
+}
+
+Tone loadTone (const var& v) // absent des projets d'avant la 0.3.0 : a plat
+{
+    if (v.size() != 5)
+        return {};
+    auto in = [&v] (int i, float lo, float hi) { return juce::jlimit (lo, hi, (float) (double) v[i]); };
+    return { in (0, Tone::kLowest, 1000), in (1, 1000, Tone::kHighest), in (2, -15, 15), in (3, -15, 15),
+        in (4, -15, 15) };
+}
 } // namespace
 
 var Project::toVar() const
@@ -508,6 +524,7 @@ var Project::toVar() const
             .set ("pan", t.pan)
             .set ("envoiA", t.sendA)
             .set ("envoiB", t.sendB)
+            .set ("filtres", saveTone (t.tone))
             .set ("muet", t.mute)
             .set ("solo", t.solo)
             .set ("verrou", t.locked)
@@ -526,7 +543,7 @@ var Project::toVar() const
         ss.add (a);
     }
     for (auto& b : buses)
-        bs.add (Obj().set ("type", b.type).set ("p", floats (b.p)).set ("db", b.db));
+        bs.add (Obj().set ("type", b.type).set ("p", floats (b.p)).set ("db", b.db).set ("filtres", saveTone (b.tone)));
     for (auto& l : links)
     {
         juce::Array<var> a { l.from, l.to, l.kind, l.amount };
@@ -549,6 +566,9 @@ var Project::toVar() const
         .set ("liens", ls)
         .set ("master", masterDb)
         .set ("limiteur", limiter)
+        .set ("limiteurFort", limiterLoud)
+        .set ("plafond", ceilingDb)
+        .set ("pousser", pushDb)
         .set ("prochainId", nextId)
         .set ("morceauRX", songToJson (song));
 }
@@ -569,14 +589,18 @@ bool Project::fromVar (const var& v, String& error)
     p.length = juce::jlimit (4, 512, (int) v["mesures"]);
     p.masterDb = (float) (double) v["master"];
     p.limiter = v["limiteur"];
+    p.limiterLoud = v["limiteurFort"];
+    if (v.hasProperty ("plafond"))
+        p.ceilingDb = juce::jlimit (-6.0f, -0.1f, (float) (double) v["plafond"]);
+    p.pushDb = juce::jlimit (0.0f, 12.0f, (float) (double) v["pousser"]);
     p.nextId = v["prochainId"];
     if (auto* a = v["sections"].getArray())
         for (auto& s : *a)
             p.sections.push_back ({ (int) s[0], (int) s[1], s[2].toString() });
     if (auto* a = v["bus"].getArray())
         for (int i = 0; i < std::min (2, a->size()); ++i)
-            p.buses[(size_t) i] = { (*a)[i]["type"].toString(), toFloats ((*a)[i]["p"]),
-                (float) (double) (*a)[i]["db"] };
+            p.buses[(size_t) i] = { (*a)[i]["type"].toString(), toFloats ((*a)[i]["p"]), (float) (double) (*a)[i]["db"],
+                loadTone ((*a)[i]["filtres"]) };
     if (auto* a = v["liens"].getArray())
         for (auto& l : *a)
             p.links.push_back ({ (int) l[0], (int) l[1], (int) l[2], (float) (double) l[3] });
@@ -590,6 +614,7 @@ bool Project::fromVar (const var& v, String& error)
             t.pan = (float) (double) o["pan"];
             t.sendA = (float) (double) o["envoiA"];
             t.sendB = (float) (double) o["envoiB"];
+            t.tone = loadTone (o["filtres"]);
             t.mute = o["muet"];
             t.solo = o["solo"];
             t.locked = o["verrou"];

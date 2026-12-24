@@ -1,4 +1,4 @@
-PROTEON 0.2.1 - prototype - ANKS Labs
+PROTEON 0.3.0 - prototype - ANKS Labs
 =====================================
 
 DEMARRER
@@ -20,6 +20,22 @@ TIRAGE
 - SOURCES MOD. : chance de remplacer la voix RX par ZCR ou par les
   oscillateurs de MODULAR. Tout a zero = du RANDOMIZER X pur.
 - A droite, la FICHE dit d'ou vient le son et ce qui a ete ajoute.
+
+- SALETE : a zero au depart, le tirage n'ajoute aucun module qui salit
+  (saturation, bitcrusher, ring mod...). Plus tu montes, plus il peut en sortir.
+
+TABLE DE MIXAGE
+- Bouton TABLE DE MIXAGE en haut de la SESSION. Echap pour revenir.
+- Volume : glisser. Maj = tres fin. Molette = 0,5 dB. Double-clic = 0 dB.
+  Clique le chiffre pour le taper.
+- CRETE : le coup le plus fort depuis le debut. Rouge = trop fort. Clique
+  dessus pour l'effacer.
+- GAIN : niveau du son avant les filtres, regle tout seul au premier calcul.
+- COUPE-BAS, GRAVES, MEDIUM, AIGUS : les filtres de la piste.
+- REVERBE et DELAY ont leur tranche : volume, coupe-bas, coupe-haut.
+- LIMITEUR : PROPRE ne touche a rien sous le plafond. FORT pousse de 4 dB et
+  serre plus. COUPE = aucune protection.
+- REMETTRE LES NIVEAUX A PLAT : tous les volumes a 0, chaque son a son niveau.
 
 CONSTRUCTION
 - Clique une piste : sa chaine s'ouvre en bas. Molette : la parcourir.

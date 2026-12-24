@@ -165,6 +165,11 @@ void testSave()
         m.lfo = { 3, 4, 1, -40, { kRxBlock, 0 } };
         m.arp = { 3, 2, 2, 70, false, { 3, 7, kNoChord } };
         p.tracks[1].kept = 5;
+        p.tracks[1].tone = { 180, 9000, -4, 2, 6 };
+        p.buses[0].tone.lowCut = 250;
+        p.limiterLoud = true;
+        p.ceilingDb = -2;
+        p.pushDb = 3;
     }
     p.tracks[0].c->chain.push_back (makeRack (p, { "rx.DIST", "rx.PHASER", "rx.DELAY" }, "Trio"));
     const auto text = juce::JSON::toString (p.toVar());
@@ -185,9 +190,17 @@ void testSave()
             for (size_t v = 0; v < kVariants; ++v)
                 CHECK (p.tracks[t].c->patterns[v] == q.tracks[t].c->patterns[v], "motif relu different");
     CHECK (q.tracks[1].kept == 5, "verrous de variantes");
+    CHECK (q.tracks[1].tone == p.tracks[1].tone && q.buses[0].tone == p.buses[0].tone && q.limiterLoud
+               && q.ceilingDb == -2 && q.pushDb == 3,
+        "table de mixage relue differente");
     {
         // un projet de la 0.1.0 (sans locks, LFO ni arpege) s'ouvre toujours
         auto old = juce::JSON::parse (text);
+        for (auto* k : { "limiteurFort", "plafond", "pousser" })
+            old.getDynamicObject()->removeProperty (k);
+        for (auto* list : { "pistes", "bus" })
+            for (auto& t : *old[list].getArray())
+                t.getDynamicObject()->removeProperty ("filtres");
         for (auto& t : *old["pistes"].getArray())
             if (t.hasProperty ("construction"))
                 for (auto& m : *t["construction"]["motifs"].getArray())
@@ -200,6 +213,7 @@ void testSave()
                 }
         Project was;
         CHECK (was.fromVar (old, err) && was.tracks[0].c->patterns[0].steps == p.tracks[0].c->patterns[0].steps
+                   && was.tracks[1].tone == Tone() && was.ceilingDb == -1 && ! was.limiterLoud
                    && ! was.tracks[1].c->patterns[2].lfo.active(),
             "projet 0.1.0 illisible " << err);
     }

@@ -78,11 +78,15 @@ public:
     void stopAll();
     void setMix (int track, std::function<void (Track&)>);
     void setMaster (float db);
+    void setBus (int k, std::function<void (BusState&)>);    // retour de la reverbe ou du delay
+    void setMasterSettings (std::function<void (Project&)>); // limiteur
+    void levelAll();                                         // tous les volumes a 0, chaque son a son niveau
     void setBpm (double);
     void paintBlock (int track, int bar, int len, int slot); // slot -1 : efface
     void toggleTransition (int track, int bar);
     void setLength (int bars);
     void syncMix();
+    float levelOf (const Track&) const; // niveau du son : regle, ou prudent tant que rien n'est calcule
 
     // ---- transport, direct
     void play (bool);
@@ -163,6 +167,8 @@ private:
     double sr = 48000;
     bool latched = false, live = false, liveDirty = false;
     std::map<int, std::pair<int, double>> recHeld; // note tenue pendant LIVE REC : pas, debut
+    float cautious = kCautious;                    // niveau d'une piste jouee en direct avant son premier calcul
+    static constexpr float kCautious = -9;
     juce::uint32 liveUntil = 0, bpmChanged = 0;
     std::array<juce::uint8, kTracks> requested {};
     int waitingCount = 0;

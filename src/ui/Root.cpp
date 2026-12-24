@@ -22,6 +22,8 @@ Root::Root (Lab& l) : st (l), lab (l)
     add (makeBeatStep (st), 1238, 370, 356, 182);
     add (makeBottom (st), 6, 558, 1588, 302);
     add (makeStatus (st), 6, 866, 1588, 30);
+    add (makeMixer (st), 6, 60, 1588, 800);
+    mixer = parts.back().get();
     setWantsKeyboardFocus (true);
     lab.addChangeListener (this);
     refresh();
@@ -44,6 +46,12 @@ void Root::refresh()
             if (b.parent == 0 || st.open.count (b.parent))
                 st.blocks.push_back (b);
     st.firstBlock = juce::jlimit (0, std::max (0, (int) st.blocks.size() - 3), st.firstBlock);
+    if (mixer->isVisible() != st.mixing)
+    {
+        mixer->setVisible (st.mixing);
+        if (isShowing())
+            grabKeyboardFocus();
+    }
     for (auto& p : parts)
         p->rebuild();
 }
@@ -71,13 +79,18 @@ bool Root::keyPressed (const juce::KeyPress& k)
         lab.redo();
         return true;
     }
+    if (k == juce::KeyPress::escapeKey && st.mixing)
+    {
+        st.showMixer (false);
+        return true;
+    }
     if (k == juce::KeyPress::escapeKey && ! st.held.empty())
     {
         st.held.clear();
         refresh();
         return true;
     }
-    auto* c = st.tab == 2 ? lab.current() : nullptr;
+    auto* c = st.tab == 2 && ! st.mixing ? lab.current() : nullptr;
     const bool side = k == juce::KeyPress::leftKey || k == juce::KeyPress::rightKey,
                up = k == juce::KeyPress::upKey || k == juce::KeyPress::downKey, del = k == juce::KeyPress::deleteKey;
     if (c && (side || up || del))

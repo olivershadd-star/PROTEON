@@ -24,18 +24,22 @@ struct Knob : juce::Component, juce::SettableTooltipClient
     bool compact = false, showValue = false, automated = false;
     bool locked = false; // valeur propre au pas tenu
     bool centre = false;
-    String tag; // valeur ecrite au milieu, lettre du potard (page sequence)
+    bool written = false;              // la valeur est toujours ecrite, au-dessus du nom (table de mixage)
+    std::function<String (float)> say; // facon d'ecrire la valeur, sinon celle du reglage
+    String tag;                        // valeur ecrite au milieu, lettre du potard (page sequence)
     juce::Colour accent = col::redHi;
     std::function<void()> onStart;
     std::function<void (float)> onChange;
     std::function<void (juce::PopupMenu&)> extendMenu; // identifiants >= 100
     std::function<void (int)> onMenu;
 
+    String textOf (float v) const { return say ? say (v) : info.text (v); }
+
     void set (const ParamInfo& i, float v)
     {
         info = i;
         value = v;
-        setTooltip (i.name + " : " + i.text (v));
+        setTooltip (i.name + " : " + textOf (v));
         repaint();
     }
 
@@ -44,7 +48,7 @@ struct Knob : juce::Component, juce::SettableTooltipClient
         if (v != value)
         {
             value = v;
-            setTooltip (info.name + " : " + info.text (v));
+            setTooltip (info.name + " : " + textOf (v));
             repaint();
         }
     }

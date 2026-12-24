@@ -111,6 +111,12 @@ void State::sync (Knob& k, Target t)
     k.update (v);
 }
 
+void State::showMixer (bool on)
+{
+    mixing = on;
+    refresh();
+}
+
 void State::hold (int step)
 {
     if (held.count (step))

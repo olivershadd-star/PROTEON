@@ -32,18 +32,19 @@ struct Session final : Part
                 st.cells = 4;
                 st.refresh();
             } },
+        mixer { "TABLE DE MIXAGE", [this] { st.showMixer (true); },
+            U8 ("Toutes les pistes en grand : volumes, filtres, retours, limiteur") },
         halt { U8 ("TOUT ARRÊTER"), [this] { lab.stopAll(); } };
 
     explicit Session (State& s) : Part (s)
     {
         title = "SESSION";
-        subtitle = U8 ("UN SON CALCULÉ PAR CASE");
         for (int i = 0; i < 8; ++i)
         {
             strips.push_back (std::make_unique<Strip> (s, i));
             addAndMakeVisible (*strips.back());
         }
-        for (auto* b : { &b1, &b2, &c1, &c2, &halt })
+        for (auto* b : { &b1, &b2, &c1, &c2, &halt, &mixer })
         {
             b->size = 11.5f;
             addAndMakeVisible (b);
@@ -55,6 +56,7 @@ struct Session final : Part
         const int w = (getWidth() - 12) / 8;
         for (int i = 0; i < 8; ++i)
             strips[(size_t) i]->setBounds (6 + i * w, 38, w - 3, getHeight() - 44);
+        mixer.setBounds (112, 7, 140, 23);
         halt.setBounds (getWidth() - 488, 7, 108, 23);
         c1.setBounds (getWidth() - 306, 7, 46, 23);
         c2.setBounds (getWidth() - 257, 7, 46, 23);

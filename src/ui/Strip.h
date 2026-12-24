@@ -2,6 +2,7 @@
 // Une piste de la console : ses quatre cases, ses envois, son volume.
 #pragma once
 #include "Editor.h"
+#include "Fader.h"
 
 namespace proteon::ui
 {
@@ -18,6 +19,8 @@ struct Strip final : juce::Component
     std::array<float, 2> peak {};
     std::map<juce::uint64, std::vector<float>> thumbs;
     bool dragFader = false;
+    float faderAt = 0; // place precise du volume pendant le geste
+    int lastY = 0;
 
     Strip (State& s, int i) : st (s), lab (s.lab), slot (i)
     {
@@ -171,7 +174,8 @@ struct Strip final : juce::Component
         {
             lab.remember ("mix");
             dragFader = true;
-            mouseDrag (e);
+            faderAt = faderPos (data().gainDb);
+            lastY = e.y;
         }
         else
             lab.select (track());
@@ -181,9 +185,11 @@ struct Strip final : juce::Component
     {
         if (! dragFader)
             return;
-        const auto f = faderRect();
-        const float db = dbAt ((float) (e.y - f.getY()) / (float) f.getHeight());
-        edit ([db] (Track& t) { t.gainDb = std::abs (db) < 0.6f ? 0 : db; });
+        const float speed = e.mods.isShiftDown() ? 0.12f : 1.0f;
+        faderAt = juce::jlimit (0.0f, 1.0f, faderAt + speed * (float) (e.y - lastY) / (float) faderRect().getHeight());
+        lastY = e.y;
+        const float db = std::round (dbAt (faderAt) * 10) / 10;
+        edit ([db] (Track& t) { t.gainDb = db; });
     }
 
     void mouseUp (const juce::MouseEvent&) override { dragFader = false; }
@@ -206,7 +212,11 @@ struct Strip final : juce::Component
             }
         }
         else if (e.y > 290 && data().c)
-            edit ([&] (Track& t) { t.gainDb = juce::jlimit (-60.0f, 6.0f, t.gainDb + (w.deltaY > 0 ? 0.5f : -0.5f)); });
+        {
+            const float step = e.mods.isShiftDown() ? 0.1f : 0.5f;
+            lab.remember ("mix");
+            edit ([&] (Track& t) { t.gainDb = juce::jlimit (-60.0f, 6.0f, t.gainDb + (w.deltaY > 0 ? step : -step)); });
+        }
     }
 
     void cellMenu (int v)
@@ -432,7 +442,7 @@ struct Strip final : juce::Component
         frame (g, foot, sel ? col::red : col::raised, sel ? col::redHi : col::line);
         g.setColour (col::text);
         g.setFont (font (12, true));
-        g.drawText (String (track() + 1).paddedLeft ('0', 2), foot, juce::Justification::centred);
+        g.drawText (decibels (t.gainDb) + " dB", foot, juce::Justification::centred);
     }
 };
 } // namespace proteon::ui

@@ -109,4 +109,16 @@ void screenshots (const juce::File& dir)
     listen (lab, 6);
     st.tab = 4;
     shot ("5_arrangement");
+    lab.setMix (1,
+        [] (Track& t)
+        {
+            t.gainDb = -3.5f;
+            t.tone.lowCut = 180;
+            t.tone.low = -4;
+            t.pan = 0.15f;
+        });
+    lab.setMix (3, [] (Track& t) { t.gainDb = -11.2f; });
+    st.mixing = true;
+    listen (lab, 2);
+    shot ("6_table");
 }

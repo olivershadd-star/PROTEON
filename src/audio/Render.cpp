@@ -2,14 +2,20 @@
 
 namespace proteon
 {
-float levelTarget (const String& role)
+void measure (AudioAsset& a)
 {
-    // cibles de RANDOMIZER X (ProcMixer) ; cymbales et effets, trop rares pour etre mesures, restent bas
-    static const std::map<String, float> t { { "KICK", -11.f }, { "SNARE", -18.f }, { "CLAP", -18.f }, { "HAT", -23.f },
-        { "PERC", -20.f }, { "BASS", -15.f }, { "LEAD", -20.f }, { "CHORD", -21.f }, { "PAD", -21.f },
-        { "ATMOS", -25.f }, { "DRONE", -23.f } };
-    const auto it = t.find (role);
-    return it == t.end() ? -26.0f : it->second;
+    const int frames = a.audio.getNumSamples();
+    double sum = 0;
+    float peak = 0;
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const float* d = a.audio.getReadPointer (ch);
+        for (int i = 0; i < frames; ++i)
+            sum += (double) d[i] * d[i];
+        peak = std::max (peak, a.audio.getMagnitude (ch, 0, frames));
+    }
+    a.rmsDb = (float) (10.0 * std::log10 (sum / std::max (1.0, 2.0 * frames) + 1e-12));
+    a.peakDb = juce::Decibels::gainToDecibels (peak, -120.0f);
 }
 
 AssetPtr renderAsset (const RenderRequest& q, const std::atomic<bool>& cancel)
@@ -78,18 +84,9 @@ AssetPtr renderAsset (const RenderRequest& q, const std::atomic<bool>& cancel)
         }
     }
     a->audio.setSize (2, frames);
-    double sum = 0;
-    float peak = 0;
     for (int ch = 0; ch < 2; ++ch)
-    {
         a->audio.copyFrom (ch, 0, buf, ch, 0, frames);
-        const float* d = a->audio.getReadPointer (ch);
-        for (int i = 0; i < frames; ++i)
-            sum += (double) d[i] * d[i];
-        peak = std::max (peak, a->audio.getMagnitude (ch, 0, frames));
-    }
-    a->rmsDb = (float) (10.0 * std::log10 (sum / (2.0 * frames) + 1e-12));
-    a->peakDb = juce::Decibels::gainToDecibels (peak, -120.0f);
+    measure (*a);
     a->renderSeconds = (juce::Time::getMillisecondCounterHiRes() - t0) / 1000.0;
     return a;
 }

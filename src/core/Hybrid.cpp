@@ -100,27 +100,27 @@ Pool poolOf (const String& role)
         0.3f, 0.85f, 0.65f };
 }
 
-juce::StringArray zcrFamilies (const String& role)
+juce::StringArray zcrFamilies (const String& role, bool dirty)
 {
     if (role == "BASS")
         return { "DARK BASS", "FM DARK" };
     if (role == "LEAD")
-        return { "DIST LEAD", "FM DARK", "INDUS" };
+        return dirty ? juce::StringArray { "DIST LEAD", "FM DARK", "INDUS" } : juce::StringArray { "FM DARK" };
     if (role == "PAD" || role == "CHORD" || role == "ATMOS")
         return { "ATMOS", "ORGANIC" };
     if (role == "DRONE")
         return { "DRONE", "ORGANIC" };
-    return { "METAL", "INDUS" };
+    return dirty ? juce::StringArray { "METAL", "INDUS" } : juce::StringArray { "METAL" };
 }
 
-void swapSource (Construction& c, juce::Random& r)
+void swapSource (Construction& c, juce::Random& r, float dirt)
 {
     const bool perc = c.role == "PERC" || c.role == "FX";
     if (r.nextFloat() < 0.6f)
     {
         initSource (c, SourceKind::Zcr);
         c.source = SourceKind::Zcr;
-        const auto fam = zcrFamilies (c.role);
+        const auto fam = zcrFamilies (c.role, dirt >= 1 || (dirt > 0 && r.nextFloat() < dirt));
         juce::Array<int> ok;
         for (int i = 0; i < zcrCount(); ++i)
             if (fam.contains (zcrPresetCategory (i)))
@@ -252,6 +252,35 @@ ModuleInst makeNamedRack (Project& p, int i)
     return makeRack (p, r.types, U8 (r.name));
 }
 
+// Ce qui salit volontairement le son : saturations, reducteurs, ring mod, usure
+static bool isDirty (const String& type)
+{
+    static const juce::StringArray dirty { "modular.saturation", "modular.waveshaper", "modular.power", "modular.tape",
+        "modular.slew", "modular.crusher", "modular.ring", "modular.treemonster", "modular.fxrack", "rx.SHAPER",
+        "rx.RINGMOD", "rx.CRUSH", "rx.DIST" };
+    return dirty.contains (type);
+}
+
+static juce::StringArray clean (juce::StringArray types)
+{
+    for (int i = types.size(); --i >= 0;)
+        if (isDirty (types[i]))
+            types.remove (i);
+    return types;
+}
+
+static int pickRack (juce::Random& r, float dirt)
+{
+    const int any = r.nextInt ((int) racks().size());
+    if (dirt >= 1 || clean (racks()[(size_t) any].types) == racks()[(size_t) any].types || r.nextFloat() < dirt)
+        return any;
+    std::vector<int> calm;
+    for (int i = 0; i < (int) racks().size(); ++i)
+        if (clean (racks()[(size_t) i].types) == racks()[(size_t) i].types)
+            calm.push_back (i);
+    return calm[(size_t) r.nextInt ((int) calm.size())];
+}
+
 void hybridize (Project& p, int t, const HybridOptions& o, juce::uint32 seed)
 {
     auto& tr = p.tracks[(size_t) t];
@@ -264,7 +293,7 @@ void hybridize (Project& p, int t, const HybridOptions& o, juce::uint32 seed)
         return;
     static const juce::StringArray swappable { "BASS", "LEAD", "PAD", "CHORD", "ATMOS", "DRONE", "PERC", "FX" };
     if (swappable.contains (c.role) && r.nextFloat() < o.sources)
-        swapSource (c, r);
+        swapSource (c, r, o.dirt);
     const auto pool = poolOf (c.role);
     int count = 0;
     for (int k = 0; k < 3; ++k)
@@ -273,7 +302,12 @@ void hybridize (Project& p, int t, const HybridOptions& o, juce::uint32 seed)
     juce::StringArray used;
     for (int k = 0; k < count; ++k)
     {
-        const auto type = pool.types[r.nextInt (pool.types.size())];
+        auto type = pool.types[r.nextInt (pool.types.size())];
+        if (o.dirt < 1 && isDirty (type) && r.nextFloat() >= o.dirt)
+        {
+            const auto calm = clean (pool.types);
+            type = calm[r.nextInt (calm.size())];
+        }
         if (used.contains (type))
             continue;
         used.add (type);
@@ -284,7 +318,7 @@ void hybridize (Project& p, int t, const HybridOptions& o, juce::uint32 seed)
     }
     if (r.nextFloat() < o.racks)
     {
-        auto rack = makeNamedRack (p, r.nextInt ((int) racks().size()));
+        auto rack = makeNamedRack (p, pickRack (r, o.dirt));
         for (auto& k : rack.kids)
             vary (k, r, 0.35f, 0.15f, 0.55f);
         c.sheet.notes.add ("Ajout sous-rack RX : " + rack.name + ".");

@@ -58,7 +58,7 @@ void soundsAndPatterns (std::ofstream& out)
         {
             if (! p.tracks[(size_t) t].c)
                 continue;
-            hybridize (p, t, {}, (juce::uint32) index);
+            hybridize (p, t, { 0.5f, 0.25f, 0.25f, 1 }, (juce::uint32) index);
             auto& c = *p.tracks[(size_t) t].c;
             linkMacros (c);
             for (const auto& q : c.patterns)
@@ -180,7 +180,7 @@ void playbackAndScreen (std::ofstream& out, const juce::File& dir)
 
     shot ("0_vide");
     lab.draw.styleId = "INDUS_TECHNO";
-    lab.hybrid = { 0.8f, 0.6f, 0.4f };
+    lab.hybrid = { 0.8f, 0.6f, 0.4f, 1 };
     lab.random();
     lab.play (false);
     witness();

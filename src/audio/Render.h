@@ -16,6 +16,6 @@ struct RenderRequest
     juce::uint64 key = 0;
 };
 
+void measure (AudioAsset&); // volume moyen et crete
 AssetPtr renderAsset (const RenderRequest&, const std::atomic<bool>& cancel);
-float levelTarget (const String& role);
 } // namespace proteon

@@ -122,11 +122,26 @@ struct Block
     bool transition = false;
 };
 
+// Les filtres d'une tranche de la table de mixage
+struct Tone
+{
+    static constexpr float kLowest = 20, kHighest = 20000; // a ces valeurs, la coupe est retiree
+    float lowCut = kLowest, highCut = kHighest;            // Hz
+    float low = 0, mid = 0, high = 0;                      // dB
+
+    bool cutsLow() const { return lowCut > kLowest * 1.02f; }
+
+    bool cutsHigh() const { return highCut < kHighest * 0.98f; }
+
+    bool operator== (const Tone&) const = default;
+};
+
 struct Track
 {
     std::unique_ptr<Construction> c;
     String name;
     float gainDb = 0, pan = 0, sendA = 0, sendB = 0;
+    Tone tone;
     bool mute = false, solo = false, locked = false;
     std::vector<Block> blocks;
     std::array<AssetPtr, kVariants> assets, fills;              // fills : la meme boucle avec FILL enfonce
@@ -162,6 +177,7 @@ struct BusState
     String type;
     std::vector<float> p;
     float db = -3;
+    Tone tone;
 };
 struct RxSong; // morceau RANDOMIZER X complet, garde pour refaire ou ajouter une piste
 
@@ -170,6 +186,8 @@ struct RackLink
     int from = 0, to = 0, kind = 0;
     float amount = 0.6f;
 };
+
+constexpr float kMasterDb = 0; // volume general de depart
 
 struct Project
 {
@@ -182,8 +200,9 @@ struct Project
     std::array<Track, kTracks> tracks;
     std::array<BusState, 2> buses;
     std::vector<RackLink> links;
-    float masterDb = -4; // reserve avant le limiteur
-    bool limiter = true;
+    float masterDb = kMasterDb;
+    bool limiter = true, limiterLoud = false;
+    float ceilingDb = -1, pushDb = 0;
     int nextId = kFirstInst;
     std::shared_ptr<const RxSong> song;
 

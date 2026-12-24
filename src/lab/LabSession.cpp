@@ -4,6 +4,13 @@
 
 namespace proteon
 {
+float Lab::levelOf (const Track& t) const
+{
+    if (! t.c)
+        return 0;
+    return t.autoTrim ? std::min (t.c->trimDb, cautious) : t.c->trimDb;
+}
+
 void Lab::syncMix()
 {
     bool solo = false;
@@ -13,9 +20,9 @@ void Lab::syncMix()
     {
         const auto& tr = project.tracks[(size_t) t];
         auto& m = core.mix[(size_t) t];
-        m.gain = juce::Decibels::decibelsToGain (tr.gainDb + (tr.c ? tr.c->trimDb : 0.0f), -59.9f);
-        if (tr.gainDb <= -59.9f)
-            m.gain = 0;
+        m.gain = juce::Decibels::decibelsToGain (levelOf (tr), -100.0f);
+        m.fader = juce::Decibels::decibelsToGain (tr.gainDb, -59.9f);
+        m.setTone (tr.tone);
         m.pan = tr.pan;
         m.sendA = tr.sendA;
         m.sendB = tr.sendB;
@@ -23,6 +30,49 @@ void Lab::syncMix()
     }
     core.masterGain = juce::Decibels::decibelsToGain (project.masterDb, -59.9f);
     core.limiter = project.limiter;
+    core.limiterLoud = project.limiterLoud;
+    core.ceilingDb = project.ceilingDb;
+    core.pushDb = project.pushDb;
+    for (size_t k = 0; k < 2; ++k)
+    {
+        core.returns[k].fader = juce::Decibels::decibelsToGain (project.buses[k].db, -59.9f);
+        core.returns[k].setTone (project.buses[k].tone);
+    }
+}
+
+void Lab::setBus (int k, std::function<void (BusState&)> f)
+{
+    f (project.buses[(size_t) k]);
+    syncMix();
+}
+
+void Lab::setMasterSettings (std::function<void (Project&)> f)
+{
+    f (project);
+    syncMix();
+}
+
+void Lab::levelAll()
+{
+    remember ("niveaux");
+    for (auto& t : project.tracks)
+    {
+        if (! t.c)
+            continue;
+        t.gainDb = 0;
+        // le niveau se deduit du son deja calcule ; sinon il se fera au prochain calcul
+        AssetPtr a = t.assets[(size_t) t.variant];
+        for (size_t v = 0; v < kVariants && ! a; ++v)
+            a = t.assets[v];
+        t.autoTrim = a == nullptr;
+        if (a && a->rmsDb > -75)
+            t.c->trimDb = autoLevel (t.c->role, a->rmsDb, a->peakDb);
+    }
+    project.masterDb = kMasterDb;
+    syncMix();
+    core.clearHolds();
+    say (U8 ("Niveaux remis à plat : tous les volumes sont à 0, chaque son est remis à son niveau."));
+    sendChangeMessage();
 }
 
 void Lab::setMix (int t, std::function<void (Track&)> f)
@@ -232,7 +282,6 @@ void Lab::publishBuses()
             b->fx[k] = createBus (project.buses[k]);
             if (b->fx[k])
                 b->fx[k]->prepare (sr);
-            b->gain[k] = juce::Decibels::decibelsToGain (project.buses[k].db);
         }
     core.setBuses (std::move (b));
 }

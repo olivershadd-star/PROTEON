@@ -31,6 +31,7 @@ void Lab::set (Target t, float v, bool rebuild)
     proteon::setParam (*current(), t, v, variant());
     if (t.block == kOutBlock)
     {
+        track().autoTrim = false; // regle a la main : le calcul n'y touchera plus
         syncMix();
         return;
     }

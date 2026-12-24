@@ -149,6 +149,7 @@ juce::Result Lab::open (const juce::File& f)
             auto as = std::make_shared<AudioAsset>();
             as->audio.setSize (2, (int) r->lengthInSamples);
             r->read (&as->audio, 0, (int) r->lengthInSamples, 0, true, true);
+            measure (*as);
             as->rate = r->sampleRate;
             as->len16 = x["duree16"];
             as->bpm = x["bpm"];
@@ -203,16 +204,7 @@ juce::Result Lab::exportMix (const juce::File& f)
     c.prepare (sr);
     c.bpm = project.bpm;
     c.arrangement = true;
-    c.masterGain = core.masterGain.load();
-    c.limiter = core.limiter.load();
-    for (size_t t = 0; t < kTracks; ++t)
-    {
-        c.mix[t].gain = core.mix[t].gain.load();
-        c.mix[t].pan = core.mix[t].pan.load();
-        c.mix[t].sendA = core.mix[t].sendA.load();
-        c.mix[t].sendB = core.mix[t].sendB.load();
-        c.mix[t].audible = core.mix[t].audible.load();
-    }
+    c.copyConsole (core);
     {
         auto p = std::make_unique<PlayPlan>();
         p->length = project.length;
@@ -241,23 +233,24 @@ juce::Result Lab::exportMix (const juce::File& f)
                 bs->fx[k] = createBus (project.buses[k]);
                 if (bs->fx[k])
                     bs->fx[k]->prepare (sr);
-                bs->gain[k] = juce::Decibels::decibelsToGain (project.buses[k].db);
             }
         c.setBuses (std::move (bs));
     }
     c.playing = true;
-    const int total = (int) (project.length * 16.0 * 15.0 / project.bpm * sr), tail = (int) (4 * sr);
-    juce::AudioBuffer<float> out (2, total + tail);
+    // le limiteur sort avec un peu de retard : on calcule plus long et on coupe ce debut vide
+    const int late = c.latency(), total = (int) (project.length * 16.0 * 15.0 / project.bpm * sr);
+    const int all = total + (int) (4 * sr) + late;
+    juce::AudioBuffer<float> out (2, all);
     out.clear();
-    for (int d = 0; d < total + tail; d += 512)
+    for (int d = 0; d < all;)
     {
         if (d >= total)
             c.playing = false;
-        const int n = std::min ({ 512, total + tail - d, d < total ? total - d : 512 });
+        const int n = std::min (512, d < total ? total - d : all - d);
         c.process (out.getWritePointer (0) + d, out.getWritePointer (1) + d, n);
-        if (n < 512 && d < total)
-            d -= 512 - n;
+        d += n;
     }
-    return writeWav (f, out, sr, 24);
+    const juce::AudioBuffer<float> heard (out.getArrayOfWritePointers(), 2, late, all - late);
+    return writeWav (f, heard, sr, 24);
 }
 } // namespace proteon

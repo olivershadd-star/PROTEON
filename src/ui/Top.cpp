@@ -63,7 +63,8 @@ struct Top final : Part
                     "5. Double-clic : valeur de départ. Maj : réglage fin.\n"
                     "6. Clic droit sur le nom d'une piste : verrouiller, refaire, copier.\n"
                     "7. SÉQUENCE : VARIER fabrique les autres variantes. Clic droit sur un pas, puis un potard : "
-                    "lock.\n\n"
+                    "lock.\n"
+                    "8. TABLE DE MIXAGE : tous les volumes en grand. Clique un chiffre pour le taper.\n\n"
                     "Espace : lecture. F tenu : FILL. Échap : relâcher les pas. Ctrl+Z / Ctrl+Y : annuler, refaire.\n\n"
                     "Construit avec MODULAR 1.16.8, RANDOMIZER X 0.2.1 et les règles de KINETAKT 0.10.0 (GPL-3 / "
                     "AGPL-3), Surge XT, Plaits, Airwindows, JUCE."));
@@ -84,7 +85,7 @@ struct Top final : Part
         undo.setTooltip ("Annuler (Ctrl+Z)");
         redo.setTooltip (U8 ("Refaire (Ctrl+Y)"));
         info.setTooltip ("Mode d'emploi");
-        limit.setTooltip (U8 ("Limiteur général, plafond -1 dB"));
+        limit.setTooltip (U8 ("Limiteur général. Ses réglages sont dans la TABLE DE MIXAGE."));
         for (auto* b : { &stop, &play, &metro, &open, &save, &undo, &redo, &setup, &info, &limit })
             addAndMakeVisible (b);
         ParamInfo p;
@@ -96,6 +97,7 @@ struct Top final : Part
         p.unit = "dB";
         master.compact = true;
         master.set (p, 0);
+        master.onStart = [this] { lab.remember ("mix"); };
         master.onChange = [this] (float v) { lab.setMaster (v); };
         addAndMakeVisible (master);
         bpm.setEditable (true);

@@ -115,7 +115,7 @@ void Knob::paint (juce::Graphics& g)
     if (info.name.isEmpty())
         return;
     auto r = getLocalBounds().toFloat();
-    const float labelH = compact ? 11.0f : 13.0f;
+    const float labelH = written ? 21.0f : (compact ? 11.0f : 13.0f);
     auto label = r.removeFromBottom (labelH);
     const float d = std::min (r.getWidth(), r.getHeight()) - 3;
     const auto c = r.withSizeKeepingCentre (d, d);
@@ -142,6 +142,17 @@ void Knob::paint (juce::Graphics& g)
     g.setColour (col::text);
     g.drawLine (c.getCentreX() + s * rr * (centre ? 0.66f : 0.35f), c.getCentreY() + k * rr * (centre ? 0.66f : 0.35f),
         c.getCentreX() + s * rr * 0.9f, c.getCentreY() + k * rr * 0.9f, 2);
+    if (written)
+    {
+        g.setColour (value == info.def ? col::dim : col::text);
+        g.setFont (font (9.5f, true));
+        g.drawFittedText (
+            textOf (value), label.removeFromTop (11).toNearestInt(), juce::Justification::centred, 1, 0.8f);
+        g.setColour (live ? col::text : col::dim);
+        g.setFont (font (8.5f));
+        g.drawFittedText (info.name, label.toNearestInt(), juce::Justification::centred, 1, 0.75f);
+        return;
+    }
     g.setFont (font (compact ? 9.5f : 11.0f));
     if (centre)
     {

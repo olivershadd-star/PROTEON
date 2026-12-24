@@ -18,11 +18,11 @@ struct State // ce que l'ecran retient, sans rapport avec le son
     int brush = 0; // variante peinte dans l'arrangement, -1 = gomme
     int tab = 0;
     int stepPage = 0, step = 0;
-    int firstBlock = 0; // premier module montre (chaine et MIDI Mix)
-    bool gridArrange = false;
-    Target lane;               // automation affichee
-    Target touched, lockParam; // dernier potard touche ; reglage montre par la ligne LOCK
-    std::set<int> held;        // pas tenus : tourner un potard les verrouille
+    int firstBlock = 0;                       // premier module montre (chaine et MIDI Mix)
+    bool gridArrange = false, mixing = false; // mixing : la table de mixage est ouverte
+    Target lane;                              // automation affichee
+    Target touched, lockParam;                // dernier potard touche ; reglage montre par la ligne LOCK
+    std::set<int> held;                       // pas tenus : tourner un potard les verrouille
     std::pair<int, int> heldFor { -1, -1 };
     bool wholeSong = false;
     float amount = 0.35f; // VARIER
@@ -33,6 +33,7 @@ struct State // ce que l'ecran retient, sans rapport avec le son
     void bind (Knob&, const BlockView&, int param);
     void sync (Knob&, Target); // valeur du pas tenu s'il est verrouille, sinon valeur du son
     void hold (int step);
+    void showMixer (bool);
 };
 
 struct Part : Panel
@@ -71,6 +72,7 @@ std::unique_ptr<Part> makeTop (State&);
 std::unique_ptr<Part> makeMidiMix (State&);
 std::unique_ptr<Part> makeC9 (State&);
 std::unique_ptr<Part> makeSession (State&);
+std::unique_ptr<Part> makeMixer (State&);
 std::unique_ptr<Part> makeGrid (State&);
 std::unique_ptr<Part> makeBeatStep (State&);
 std::unique_ptr<Part> makeBottom (State&);
@@ -106,6 +108,7 @@ private:
 
     bool pending = false, fillKey = false;
     std::vector<std::unique_ptr<Part>> parts;
+    Part* mixer = nullptr; // par-dessus tout, sauf le bandeau et la ligne du bas
     Lab& lab;
 };
 

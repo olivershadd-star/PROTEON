@@ -1,11 +1,10 @@
 // PROTEON - ANKS Labs
-// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources, master.
+// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources.
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "ModularBridge.h"
 #include "../core/Sequence.h"
 
-#include "Engine.h"         // MODULAR
-#include "MasterDynamics.h" // MODULAR
+#include "Engine.h" // MODULAR
 #include "../../third_party/modular/third_party/rmc/Engine/ToneEngine.h"
 #include "../../third_party/modular/third_party/rmc/ZcrPresets.h"
 
@@ -756,39 +755,4 @@ void ModularSource::process (float* l, float* r, int n, double bpm)
         s.tailR *= s.tailCoef;
     }
 }
-
-struct MasterFx::Impl
-{
-    anks::performance::MasterDynamics dsp;
-    float red = 0;
-};
-
-MasterFx::MasterFx() : impl (std::make_unique<Impl>()) {}
-
-MasterFx::~MasterFx() = default;
-
-void MasterFx::prepare (double sr)
-{
-    impl->dsp.prepare (sr, {});
-}
-
-float MasterFx::reductionDb() const
-{
-    return impl->red;
-}
-
-void MasterFx::process (float* l, float* r, int n, bool limiter)
-{
-    anks::performance::MasterSettings s;
-    s.limiter = limiter;
-    impl->dsp.beginBlock (s);
-    for (int i = 0; i < n; ++i)
-    {
-        const auto y = impl->dsp.next ({ l[i], r[i] });
-        l[i] = (float) y.left;
-        r[i] = (float) y.right;
-    }
-    impl->red = (float) impl->dsp.limiterReduction();
-}
-
 } // namespace proteon

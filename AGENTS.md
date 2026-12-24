@@ -25,10 +25,12 @@ Chaque dossier ne connait que ceux qui sont au-dessus de lui dans ce tableau.
 | `engines/` | `ModularBridge` | seul fichier qui voit les moteurs de MODULAR |
 | | `KinetaktBridge` | noms, valeurs et lecteur d'origine de KINETAKT (pour la comparaison) |
 | | `RxBridge` | seul fichier qui voit RANDOMIZER X : tirage, isolement d'une partie, motifs, voix, structure |
-| `audio/` | `Voice`, `Render`, `Audio` | construction en marche ; rendu d'une boucle ; horloge, clips, console, bus |
+| `audio/` | `Voice`, `Render`, `Audio` | construction en marche ; rendu d'une boucle ; horloge, clips, bus |
+| | `Console` | table de mixage : filtres d'une tranche, limiteur, niveau de depart (`autoLevel`) |
 | `lab/` | `Lab` et un fichier par metier | arbitre, rendus (`LabRender`), tirage (`LabDraw`), motifs (`LabPattern`), reglages (`LabEdit`), session et arrangement (`LabSession`), fichiers (`LabFiles`) |
 | `ui/` | un fichier par panneau | `Root` place tout ; `State` est partage ; `Ui` = boutons, potards, couleurs |
 | | `SeqPage` | place `VaryPanel`, `StepPanel`, `SidePanel` ; `SeqModel` est ce qu'ils partagent |
+| | `Mixer`, `Fader` | la table de mixage en grand ; un volume avec sa mesure et son chiffre |
 | `app/` | `Processor` | entree du programme, carte son, MIDI |
 
 Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jamais dans leur `.h`.
@@ -52,9 +54,14 @@ Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jam
 - La progression harmonique est suivie par `Construction::transpose` et allonge la boucle.
 - Un rendu est perime quand sa cle (`Project::assetKey`) change : construction, motif, tempo, frequence, motif du kick lie, motif et duree de la voisine ecoutee par NEI.
 
+- Chemin d'une piste : niveau du son (`trimDb`), filtres, volume (`gainDb`), pan, envois. A plat, les filtres ne touchent
+  pas un seul echantillon ; sous le plafond, le limiteur non plus (il retarde de 5 ms : `AudioCore::latency`).
+- `autoLevel` borne la crete, pas seulement la moyenne : sans cela, les sons courts depassaient 0 dB et le limiteur salissait
+  tout (mesure sur 34 morceaux). Modules sales du tirage : aucun par defaut, `HybridOptions::dirt` (potard SALETE) les ajoute.
+
 ## Tests
 Un fichier par sujet dans `tests/`. `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX
-d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur la page SEQUENCE).
+d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur la page SEQUENCE et la table), `proteon_tests table`.
 
 `proteon_tests empreinte DOSSIER` reduit motifs, sons, lecture, ecrans et editions a des nombres : a faire avant et apres un
 rangement, puis comparer les deux `empreinte.txt`. Il faut une horloge figee. ELECTRO et ELECTRO_INDUS varient d'un calcul a

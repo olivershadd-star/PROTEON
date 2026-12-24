@@ -129,4 +129,26 @@ void testMouse()
     // les variantes
     mouse.click (77, 620);
     CHECK (lab.variant() == 1, "bouton B");
+
+    // la table de mixage : ouvrir, tirer un volume, finesse, remise a zero, fermer
+    mouse.click (586, 78);
+    CHECK (st.mixing, "la table s'ouvre");
+    int t = 0;
+    while (! lab.project.tracks[(size_t) t].c)
+        ++t;
+    const auto& track = lab.project.tracks[(size_t) t];
+    const int x = 12 + t * 76 + 35, y = 600;
+    mouse.down (x, y);
+    CHECK (track.gainDb == 0, "cliquer un volume ne le fait pas sauter");
+    mouse.drag (x, y + 60);
+    mouse.up (x, y + 60);
+    CHECK (track.gainDb < -4 && track.gainDb > -8, "volume tire de 60 points : " << track.gainDb);
+    mouse.wheel (x, y, 1);
+    lab.undo();
+    CHECK (std::abs (lab.project.tracks[(size_t) t].gainDb) < 0.01, "annuler rend le volume");
+    lab.setMix (t, [] (Track& q) { q.gainDb = -9; });
+    lab.levelAll();
+    CHECK (lab.project.tracks[(size_t) t].gainDb == 0, "remise a plat");
+    mouse.click (1500, 79);
+    CHECK (! st.mixing, "la table se ferme");
 }

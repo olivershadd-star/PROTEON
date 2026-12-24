@@ -14,7 +14,7 @@ void testLab()
     Lab lab;
     lab.prepare (48000);
     lab.draw.styleId = "INDUS_TECHNO";
-    lab.hybrid = { 0.9f, 0.5f, 0.6f };
+    lab.hybrid = { 0.9f, 0.5f, 0.6f, 1 };
     for (int round = 0; round < 3; ++round)
     {
         const auto t0 = juce::Time::getMillisecondCounterHiRes();
@@ -241,14 +241,14 @@ void fuzz (int steps)
     };
     for (int i = 0; i < steps; ++i)
     {
-        const int a = i == 0 ? 0 : r.nextInt (34);
+        const int a = i == 0 ? 0 : r.nextInt (37);
         std::vector<BlockView> bl;
         if (lab.current())
             bl = blocksOf (*lab.current());
         if (a == 0 && (i == 0 || r.nextInt (4) == 0))
         {
             lab.draw.styleId = styles()[(size_t) r.nextInt ((int) styles().size())].id;
-            lab.hybrid = { r.nextFloat(), r.nextFloat(), r.nextFloat() };
+            lab.hybrid = { r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat() };
             lab.random();
         }
         if (a == 1)
@@ -369,6 +369,35 @@ void fuzz (int steps)
             lab.setRecording (r.nextBool());
             st.hold (r.nextInt (16));
             lab.keepVariant (r.nextInt (8));
+        }
+        if (a >= 34)
+        {
+            // la table de mixage : n'importe quel reglage, n'importe quand
+            st.mixing = r.nextBool();
+            lab.setMix (r.nextInt (16),
+                [&r] (Track& t)
+                {
+                    t.gainDb = r.nextFloat() * 66 - 60;
+                    t.pan = r.nextFloat() * 2 - 1;
+                    t.sendA = r.nextFloat();
+                    t.sendB = r.nextFloat();
+                    t.tone = { 20 + r.nextFloat() * 980, 1000 + r.nextFloat() * 19000, r.nextFloat() * 30 - 15,
+                        r.nextFloat() * 30 - 15, r.nextFloat() * 30 - 15 };
+                });
+            lab.setBus (r.nextInt (2),
+                [&r] (BusState& b)
+                {
+                    b.db = r.nextFloat() * 66 - 60;
+                    b.tone.lowCut = 20 + r.nextFloat() * 980;
+                });
+            lab.setMasterSettings (
+                [&r] (Project& p)
+                {
+                    p.limiterLoud = r.nextBool();
+                    p.pushDb = r.nextFloat() * 12;
+                });
+            if (r.nextInt (4) == 0)
+                lab.levelAll();
         }
         st.side = r.nextInt (4);
         st.tab = r.nextInt (5);

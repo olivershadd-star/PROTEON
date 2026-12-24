@@ -12,6 +12,9 @@ AudioCore::AudioCore()
         p = 0.0f;
     for (auto& p : masterPeak)
         p = 0.0f;
+    for (auto& p : returnPeaks)
+        p = 0.0f;
+    clearHolds();
     armed.fill (-1);
 }
 
@@ -19,6 +22,58 @@ void AudioCore::prepare (double s)
 {
     sr = s;
     master.prepare (s);
+    for (auto& t : tones)
+        t.prepare (s);
+    for (auto& t : returnTones)
+        t.prepare (s);
+}
+
+// ---------------------------------------------------------------------- reglages de la table
+void AudioCore::Mix::setTone (const Tone& t)
+{
+    lowCut = t.lowCut;
+    highCut = t.highCut;
+    low = t.low;
+    mid = t.mid;
+    high = t.high;
+}
+
+Tone AudioCore::Mix::tone() const
+{
+    return { lowCut, highCut, low, mid, high };
+}
+
+void AudioCore::Mix::copy (const Mix& o)
+{
+    gain = o.gain.load();
+    fader = o.fader.load();
+    pan = o.pan.load();
+    sendA = o.sendA.load();
+    sendB = o.sendB.load();
+    audible = o.audible.load();
+    setTone (o.tone());
+}
+
+void AudioCore::copyConsole (const AudioCore& o)
+{
+    for (size_t t = 0; t < kTracks; ++t)
+        mix[t].copy (o.mix[t]);
+    for (size_t k = 0; k < 2; ++k)
+        returns[k].copy (o.returns[k]);
+    masterGain = o.masterGain.load();
+    limiter = o.limiter.load();
+    limiterLoud = o.limiterLoud.load();
+    ceilingDb = o.ceilingDb.load();
+    pushDb = o.pushDb.load();
+}
+
+void AudioCore::clearHolds()
+{
+    for (auto& h : hold)
+        h = 0.0f;
+    for (auto& h : returnHold)
+        h = 0.0f;
+    masterHold = 0.0f;
 }
 
 // ---------------------------------------------------------------------- interface
@@ -401,7 +456,7 @@ void AudioCore::chunk (float* l, float* r, int n)
         l[i] *= mg;
         r[i] *= mg;
     }
-    master.process (l, r, n, limiter);
+    master.process (l, r, n, { limiter, limiterLoud, ceilingDb, pushDb });
     reduction = master.reductionDb();
     if (metronome && wasPlaying)
         click (l, r, n);
@@ -415,6 +470,7 @@ void AudioCore::chunk (float* l, float* r, int n)
     const float fall = std::exp (-(float) n / (0.25f * (float) sr));
     masterPeak[0] = std::max (pl, masterPeak[0].load() * fall);
     masterPeak[1] = std::max (pr, masterPeak[1].load() * fall);
+    masterHold = std::max (masterHold.load(), std::max (pl, pr));
 }
 
 void AudioCore::mixTrack (int t, float* l, float* r, int n, float smooth)
@@ -434,16 +490,29 @@ void AudioCore::mixTrack (int t, float* l, float* r, int n, float smooth)
             x.goal = 0; // le clip laisse sa place a la construction en direct
         live.current()->setFill (fillNow);
         live.current()->process (tl, tr, n, position, tempo, wasPlaying);
-        liveLastL = tl[n - 1];
-        liveLastR = tr[n - 1];
     }
     else if (wasPlaying && armed[k] >= 0 && v[0].a && v[0].goal == 0)
         v[0].goal = 1;
     for (auto& x : v)
         playVoice (x, tl, tr, n, position, tempo);
 
+    if (isLive)
+    {
+        float top = livePeak;
+        for (int i = 0; i < n; ++i)
+            top = std::max ({ top, std::abs (tl[i]), std::abs (tr[i]) });
+        livePeak = top;
+    }
     const auto& m = mix[k];
-    const float g = m.audible ? m.gain.load() : 0.0f, p = m.pan;
+    const float raw = m.gain;
+    for (int i = 0; i < n; ++i)
+    {
+        gi[k] += smooth * (raw - gi[k]);
+        tl[i] *= gi[k];
+        tr[i] *= gi[k];
+    }
+    tones[k].process (tl, tr, n, m.tone());
+    const float g = m.audible ? m.fader.load() : 0.0f, p = m.pan;
     const float wl = g * (p > 0 ? 1 - p : 1), wr = g * (p < 0 ? 1 + p : 1), wa = m.sendA, wb = m.sendB;
     float pl = 0, pr = 0;
     for (int i = 0; i < n; ++i)
@@ -462,9 +531,15 @@ void AudioCore::mixTrack (int t, float* l, float* r, int n, float smooth)
         bl[1][i] += a * sb[k];
         br[1][i] += b * sb[k];
     }
+    if (isLive)
+    {
+        liveLastL = tl[n - 1] * gl[k];
+        liveLastR = tr[n - 1] * gr[k];
+    }
     const float fall = std::exp (-(float) n / (0.25f * (float) sr));
     peaks[k * 2] = std::max (pl, peaks[k * 2].load() * fall);
     peaks[k * 2 + 1] = std::max (pr, peaks[k * 2 + 1].load() * fall);
+    hold[k] = std::max (hold[k].load(), std::max (pl, pr));
 }
 
 // Le dernier niveau du direct s'eteint en douceur quand il s'arrete : pas de clic
@@ -478,8 +553,8 @@ void AudioCore::mixLiveTail (float* l, float* r, int n)
     const float tail = std::exp (-1.0f / (0.004f * (float) sr));
     for (int i = 0; i < n; ++i)
     {
-        l[i] += liveTailL * 0.3f;
-        r[i] += liveTailR * 0.3f;
+        l[i] += liveTailL;
+        r[i] += liveTailR;
         liveTailL *= tail;
         liveTailR *= tail;
     }
@@ -487,6 +562,8 @@ void AudioCore::mixLiveTail (float* l, float* r, int n)
 
 void AudioCore::mixBuses (float* l, float* r, int n)
 {
+    const float smooth = 1.0f - std::exp (-1.0f / (0.006f * (float) sr));
+    const float fall = std::exp (-(float) n / (0.25f * (float) sr));
     auto* b = buses.current();
     if (! b)
         return;
@@ -504,12 +581,22 @@ void AudioCore::mixBuses (float* l, float* r, int n)
             c.pos16 = position + d * c.bpm / (15.0 * sr);
             fx->process (bl[k] + d, br[k] + d, std::min (kBlock, n - d), c);
         }
-        const float g = b->gain[(size_t) k];
+        const auto q = (size_t) k;
+        returnTones[q].process (bl[k], br[k], n, returns[q].tone());
+        const float want = returns[q].audible ? returns[q].fader.load() : 0.0f;
+        float pl = 0, pr = 0;
         for (int i = 0; i < n; ++i)
         {
-            l[i] += bl[k][i] * g;
-            r[i] += br[k][i] * g;
+            returnGain[q] += smooth * (want - returnGain[q]);
+            const float x = bl[k][i] * returnGain[q], y = br[k][i] * returnGain[q];
+            pl = std::max (pl, std::abs (x));
+            pr = std::max (pr, std::abs (y));
+            l[i] += x;
+            r[i] += y;
         }
+        returnPeaks[q * 2] = std::max (pl, returnPeaks[q * 2].load() * fall);
+        returnPeaks[q * 2 + 1] = std::max (pr, returnPeaks[q * 2 + 1].load() * fall);
+        returnHold[q] = std::max (returnHold[q].load(), std::max (pl, pr));
     }
 }
 
@@ -518,7 +605,7 @@ void AudioCore::click (float* l, float* r, int n)
     const double per = bpm.load() / (15.0 * sr);
     for (int i = 0; i < n; ++i)
     {
-        const double p = position + i * per;
+        const double p = position + (i - master.latency()) * per; // en face du son, retarde par le limiteur
         if (std::floor (p / 4.0) != std::floor ((p - per) / 4.0))
         {
             clickEnv = 0.25f;

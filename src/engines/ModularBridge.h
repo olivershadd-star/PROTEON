@@ -62,19 +62,4 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-
-// Compression / limiteur de MODULAR sur le mix complet
-class MasterFx
-{
-public:
-    MasterFx();
-    ~MasterFx();
-    void prepare (double sr);
-    void process (float* l, float* r, int n, bool limiter);
-    float reductionDb() const;
-
-private:
-    struct Impl;
-    std::unique_ptr<Impl> impl;
-};
 } // namespace proteon

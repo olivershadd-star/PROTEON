@@ -67,6 +67,38 @@ void testVary (int seeds)
               << " trop fortes" << std::endl;
 }
 
+// SALETE a zero : aucun module qui salit ; elle en ajoute de plus en plus
+void testDirt()
+{
+    static const juce::StringArray dirty { "modular.saturation", "modular.waveshaper", "modular.power", "modular.tape",
+        "modular.slew", "modular.crusher", "modular.ring", "modular.treemonster", "modular.fxrack", "rx.SHAPER",
+        "rx.RINGMOD", "rx.CRUSH", "rx.DIST" };
+    std::array<int, 3> found {}, all {};
+    for (auto& st : styles())
+        for (size_t k = 0; k < 3; ++k)
+        {
+            Project p;
+            drawSong (p, { st.id, 4242 });
+            for (int t = 0; t < kTracks; ++t)
+            {
+                hybridize (p, t, { 1, 1, 0.3f, (float) k * 0.5f }, 4242);
+                if (const auto& c = p.tracks[(size_t) t].c)
+                    for (auto& m : c->chain)
+                    {
+                        found[k] += dirty.contains (m.type);
+                        ++all[k];
+                        for (auto& kid : m.kids)
+                            found[k] += dirty.contains (kid.type);
+                    }
+            }
+        }
+    CHECK (found[0] == 0, "salete a zero : " << found[0] << " modules sales");
+    CHECK (found[1] > 0 && found[2] > found[1], "la salete ne monte pas");
+    CHECK (all[0] > all[2] * 3 / 4, "a zero, le tirage ajoute trop peu de modules");
+    std::cout << "Salete 0 / 50 / 100 % : " << found[0] << " / " << found[1] << " / " << found[2] << " modules sales"
+              << std::endl;
+}
+
 void testDraws (int seeds)
 {
     std::atomic<bool> no { false };

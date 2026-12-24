@@ -22,19 +22,24 @@ int main (int argc, char** argv)
         std::cout << (failures ? "ECHECS" : "TOUT EST BON") << std::endl;
         return failures ? 1 : 0;
     }
-    if (argc > 1 && String (argv[1]) == "souris")
+    if (argc > 1 && (String (argv[1]) == "souris" || String (argv[1]) == "table"))
     {
-        testMouse();
+        if (String (argv[1]) == "souris")
+            testMouse();
+        else
+            testConsole();
         std::cout << (failures ? "ECHECS" : "TOUT EST BON") << std::endl;
         return failures ? 1 : 0;
     }
     const int seeds = argc > 1 ? atoi (argv[1]) : 1;
     testCatalog();
+    testConsole();
     testSequence();
     testKinetakt();
     testNeighbour();
     testLocks();
     testSave();
+    testDirt();
     testVary (std::max (1, seeds));
     testLab();
     testMouse();

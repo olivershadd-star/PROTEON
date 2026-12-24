@@ -71,7 +71,7 @@ struct Knob : juce::Component, juce::SettableTooltipClient
 
 private:
     void change (float v);
-    void menu ();
+    void menu();
     bool hover = false, dragging = false;
     float startNorm = 0;
     juce::uint32 lastWheel = 0;
@@ -79,7 +79,7 @@ private:
 
 struct Btn : juce::Component, juce::SettableTooltipClient
 {
-    Btn () = default;
+    Btn() = default;
 
     Btn (const String& t, std::function<void()> f, const String& tip = {}) : text (t), onClick (std::move (f))
     {
@@ -146,14 +146,14 @@ juce::String letter (int v);
 
 struct Look : juce::LookAndFeel_V4
 {
-    Look ();
+    Look();
 
-    juce::Font getPopupMenuFont () override { return font (15); }
+    juce::Font getPopupMenuFont() override { return font (15); }
 
     juce::Font getTextButtonFont (juce::TextButton&, int) override { return font (14); }
 
-    juce::Font getAlertWindowMessageFont () override { return font (15); }
+    juce::Font getAlertWindowMessageFont() override { return font (15); }
 
-    juce::Font getAlertWindowTitleFont () override { return font (17, true); }
+    juce::Font getAlertWindowTitleFont() override { return font (17, true); }
 };
 } // namespace proteon::ui

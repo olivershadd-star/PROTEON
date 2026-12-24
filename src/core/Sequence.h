@@ -13,28 +13,29 @@ struct NoteEv
     bool on = false, legato = false;
 };
 
+// un pas vient d'agir (note, ou locks seuls)
 struct StepEv
 {
     int offset = 0, step = 0;
     double at = 0;
-}; // un pas vient d'agir (note, ou locks seuls)
+};
 
 class SequencePlayer
 {
 public:
     // above : pistes voisines pour NEI, gardees par l'appelant. clip16 : duree de la boucle calculee. Sans allocation.
-    void setPattern (const Pattern&, double clip16, const std::vector<Pattern>* above = nullptr);
+    void setPattern (const Pattern&, double clip16, const Neighbours* above = nullptr);
 
     void setFill (bool f) { fill = f; }
 
     int process (double pos16, int n, double sr, double bpm, bool playing, NoteEv* out, int maxOut,
         StepEv* steps = nullptr, int maxSteps = 0, int* numSteps = nullptr);
-    void reset ();
+    void reset();
     bool passes (juce::int64 k); // ce pas joue-t-il a ce passage ? (pour les tests)
 private:
-    const Pattern& at (int d) const { return d == 0 ? pat : (*above)[(size_t) d - 1]; }
+    const Pattern& at (int d) const { return d == 0 ? pat : (*above)[(size_t) d - 1].pattern; }
 
-    int depth () const { return above ? (int) std::min<size_t> (above->size(), 16) : 0; }
+    int depth() const { return above ? (int) std::min<size_t> (above->size(), 16) : 0; }
 
     juce::int64 inClip (int d, juce::int64 k) const
     {
@@ -55,7 +56,7 @@ private:
     void begin (const Step&, double t, juce::int64 k);
 
     Pattern pat;
-    const std::vector<Pattern>* above = nullptr;
+    const Neighbours* above = nullptr;
     std::array<juce::int64, 17> wrap {};
     bool fill = false;
     double cursor = -1, offAt = 1e18;

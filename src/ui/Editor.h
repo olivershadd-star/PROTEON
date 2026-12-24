@@ -42,9 +42,9 @@ struct Part : Panel
     State& st;
     Lab& lab;
 
-    virtual void rebuild () {}
+    virtual void rebuild() {}
 
-    virtual void tick () {}
+    virtual void tick() {}
 };
 
 struct Page : juce::Component
@@ -54,9 +54,9 @@ struct Page : juce::Component
     State& st;
     Lab& lab;
 
-    virtual void rebuild () {}
+    virtual void rebuild() {}
 
-    virtual void tick () {}
+    virtual void tick() {}
 };
 
 std::unique_ptr<Page> makeSearchPage (State&);
@@ -80,19 +80,19 @@ class Root final : public juce::Component, private juce::Timer, private juce::Ch
 {
 public:
     explicit Root (Lab&);
-    ~Root () override;
+    ~Root() override;
 
     void paint (juce::Graphics& g) override { g.fillAll (col::back); }
 
-    void refresh ();
-    void tickAll ();
+    void refresh();
+    void tickAll();
     bool keyPressed (const juce::KeyPress&) override;
     bool keyStateChanged (bool) override;
     State st;
 
 private:
     // un potard tenu a la souris n'est jamais reconstruit sous la main
-    void timerCallback () override
+    void timerCallback() override
     {
         if (pending && ! juce::ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown())
         {
@@ -116,8 +116,8 @@ class ProteonEditor final : public juce::AudioProcessorEditor
 {
 public:
     explicit ProteonEditor (ProteonProcessor&);
-    ~ProteonEditor () override;
-    void resized () override;
+    ~ProteonEditor() override;
+    void resized() override;
 
     void paint (juce::Graphics& g) override { g.fillAll (proteon::ui::col::back); }
 

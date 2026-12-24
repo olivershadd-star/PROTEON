@@ -13,8 +13,8 @@ struct StyleInfo
     double tempoLo = 120, tempoHi = 130;
 };
 
-const std::vector<StyleInfo>& styles ();
-const juce::StringArray& roles ();
+const std::vector<StyleInfo>& styles();
+const juce::StringArray& roles();
 
 struct DrawOptions
 {
@@ -31,7 +31,7 @@ int addRole (Project&, const String& role, const DrawOptions&); // piste creee, 
 void structureAuto (Project&, juce::uint32 seed);
 void reportBadDraw (const Project&);
 void loadBadDraws (const juce::File&);
-juce::File& badDrawsFile ();
+juce::File& badDrawsFile();
 
 // ---- la voix RANDOMIZER X d'une construction : un sous-rack ouvrable
 struct RxBlock
@@ -55,12 +55,11 @@ class RxSource
 {
 public:
     RxSource (const Construction&, double sr, int variant);
-    ~RxSource ();
+    ~RxSource();
     void note (const NoteEv&); // le decalage est relatif au prochain process
     void helperNote (int helper, const NoteEv&);
     void setVariant (int variant, float glideBars);
     void setParam (int block, int param, float value);
-    void setMovement (float);
     void process (float* l, float* r, int n, const BlockCtx&);
 
 private:
@@ -74,5 +73,4 @@ String rxNoteType (const Construction&);
 
 // Un bus partage (reverbe, delay) : 100 % traite
 std::unique_ptr<AudioModule> createBus (const BusState&);
-const std::vector<ParamInfo>& busInfos (const String& type);
 } // namespace proteon

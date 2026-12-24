@@ -4,7 +4,7 @@
 
 namespace proteon
 {
-Lab::Lab () : juce::Thread ("PROTEON rendu")
+Lab::Lab() : juce::Thread ("PROTEON rendu")
 {
     draw.styleId = project.styleId;
     loadBadDraws (folder().getChildFile ("MauvaisTirages.json"));
@@ -13,7 +13,7 @@ Lab::Lab () : juce::Thread ("PROTEON rendu")
     startTimer (30);
 }
 
-Lab::~Lab ()
+Lab::~Lab()
 {
     stopTimer();
     cancel = true;
@@ -22,7 +22,7 @@ Lab::~Lab ()
     stopThread (8000);
 }
 
-juce::File Lab::folder ()
+juce::File Lab::folder()
 {
     return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
         .getChildFile ("ANKS Labs")
@@ -60,13 +60,13 @@ Lab::Cell Lab::cell (int t, int v) const
     return a->key == project.assetKey (t, v, sr) ? Cell::Ready : Cell::Stale;
 }
 
-bool Lab::allReady ()
+bool Lab::allReady()
 {
     RenderRequest q;
     return ! busy && ! live && ! nextRequest (q, true);
 }
 
-String Lab::status () const
+String Lab::status() const
 {
     if (now() - messageTime < 5000 && message.isNotEmpty())
         return message;

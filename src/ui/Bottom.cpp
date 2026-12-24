@@ -79,7 +79,7 @@ struct Bottom final : Part
         }
     }
 
-    void resized () override
+    void resized() override
     {
         gen.setBounds (1116, 6, 150, 27);
         fill.setBounds (1276, 6, 120, 27);
@@ -91,7 +91,7 @@ struct Bottom final : Part
         }
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         title = U8 ("ÉDITEUR PISTE : ") + String (lab.selected + 1).paddedLeft ('0', 2);
         subtitle = {};
@@ -104,14 +104,14 @@ struct Bottom final : Part
         repaint (0, 0, getWidth(), 40);
     }
 
-    void tick () override
+    void tick() override
     {
         rec.setOn (lab.core.recording);
         fill.setOn (lab.core.fill);
         pages[(size_t) st.tab]->tick();
     }
 
-    void generateMenu ()
+    void generateMenu()
     {
         juce::PopupMenu m;
         String knob;
@@ -124,7 +124,7 @@ struct Bottom final : Part
             else
                 m.addItem (g.id,
                     U8 (g.name)
-                        + (g.id == 13 ? (knob.isEmpty() ? U8 (" (touche d'abord un potard)") : knob) : String()),
+                        + (g.id == genLocks ? (knob.isEmpty() ? U8 (" (touche d'abord un potard)") : knob) : String()),
                     lab.current() != nullptr);
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&gen),
             [this] (int r)
@@ -133,7 +133,7 @@ struct Bottom final : Part
                 {
                     lab.generateSteps (r, st.touched);
                     st.tab = 2;
-                    if (r == 13)
+                    if (r == genLocks)
                         st.lockParam = st.touched;
                     st.refresh();
                 }

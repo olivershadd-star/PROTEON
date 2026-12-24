@@ -50,9 +50,9 @@ struct Strip final : juce::Component
         addAndMakeVisible (mute);
     }
 
-    int track () const { return st.bank + slot; }
+    int track() const { return st.bank + slot; }
 
-    Track& data () const { return lab.project.tracks[(size_t) track()]; }
+    Track& data() const { return lab.project.tracks[(size_t) track()]; }
 
     void edit (std::function<void (Track&)> f)
     {
@@ -62,9 +62,9 @@ struct Strip final : juce::Component
 
     juce::Rectangle<int> cellRect (int i) const { return { 3, 44 + i * 41, getWidth() - 6, 38 }; }
 
-    juce::Rectangle<int> faderRect () const { return { 50, 296, 26, getHeight() - 296 - 30 }; }
+    juce::Rectangle<int> faderRect() const { return { 50, 296, 26, getHeight() - 296 - 30 }; }
 
-    void resized () override
+    void resized() override
     {
         const int w = getWidth();
         pan.setBounds (3, 211, 32, 42);
@@ -74,7 +74,7 @@ struct Strip final : juce::Component
         mute.setBounds (w / 2 + 2, 262, 26, 22);
     }
 
-    void rebuild ()
+    void rebuild()
     {
         const auto& t = data();
         const bool on = t.c != nullptr;
@@ -227,7 +227,7 @@ struct Strip final : juce::Component
             });
     }
 
-    void menu ()
+    void menu()
     {
         juce::PopupMenu m, add, copy;
         const bool has = data().c != nullptr;

@@ -19,11 +19,11 @@ struct Status final : Part
         addAndMakeVisible (direct);
     }
 
-    void resized () override { direct.setBounds (getWidth() - 440, 5, 130, 22); }
+    void resized() override { direct.setBounds (getWidth() - 440, 5, 130, 22); }
 
-    void rebuild () override { direct.setOn (lab.liveActive()); }
+    void rebuild() override { direct.setOn (lab.liveActive()); }
 
-    void tick () override
+    void tick() override
     {
         const auto s = lab.status();
         const int m = lab.liveActive() ? 2 : (lab.rendering() ? 1 : 0);

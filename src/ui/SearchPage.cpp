@@ -73,7 +73,7 @@ struct Search final : Page
         add.menu = true;
     }
 
-    void addMenu ()
+    void addMenu()
     {
         juce::PopupMenu m;
         for (int i = 0; i < roles().size(); ++i)
@@ -90,7 +90,7 @@ struct Search final : Page
             });
     }
 
-    void resized () override
+    void resized() override
     {
         String fam;
         int x = 10, y = 0;
@@ -115,7 +115,7 @@ struct Search final : Page
         bad.setBounds (956, 200, 118, 32);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         size_t i = 0;
         for (auto& s : styles())

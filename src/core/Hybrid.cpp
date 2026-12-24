@@ -1,6 +1,7 @@
 #include "Hybrid.h"
 #include "Variation.h"
-#include "../audio/Voice.h"
+#include "Blocks.h"
+#include "../engines/ModularBridge.h"
 
 namespace proteon
 {
@@ -12,7 +13,7 @@ struct RackDef
     juce::StringArray types;
 };
 
-const std::vector<RackDef>& racks ()
+const std::vector<RackDef>& racks()
 {
     static const std::vector<RackDef> r { { "Usine", { "rx.SHAPER", "rx.FILTER" } },
         { "Tôle", { "rx.RINGMOD", "rx.TILTEQ", "rx.COMP" } }, { "Cave", { "rx.CRUSH", "rx.SPRING" } },
@@ -237,7 +238,7 @@ void linkMacros (Construction& c)
     }
 }
 
-juce::StringArray rackNames ()
+juce::StringArray rackNames()
 {
     juce::StringArray a;
     for (auto& r : racks())

@@ -50,7 +50,7 @@ struct Session final : Part
         }
     }
 
-    void resized () override
+    void resized() override
     {
         const int w = (getWidth() - 12) / 8;
         for (int i = 0; i < 8; ++i)
@@ -62,7 +62,7 @@ struct Session final : Part
         b2.setBounds (getWidth() - 75, 7, 64, 23);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         b1.setOn (st.bank == 0);
         b2.setOn (st.bank == 8);
@@ -72,7 +72,7 @@ struct Session final : Part
             s->rebuild();
     }
 
-    void tick () override
+    void tick() override
     {
         for (auto& s : strips)
             s->tick();

@@ -17,13 +17,13 @@ struct MidiMix final : Part
             addChildComponent (x);
     }
 
-    void resized () override
+    void resized() override
     {
         for (int i = 0; i < 24; ++i)
             k[(size_t) i].setBounds (8 + (i % 8) * 47, 64 + (i / 8) * 90, 46, 56);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         for (int row = 0; row < 3; ++row)
         {
@@ -45,7 +45,7 @@ struct MidiMix final : Part
         repaint();
     }
 
-    void tick () override
+    void tick() override
     {
         for (int row = 0; row < 3; ++row)
             if (const auto* b = shown[(size_t) row])

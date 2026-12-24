@@ -35,13 +35,13 @@ RxPatchPtr& RxPatchPtr::operator= (const RxPatchPtr& o)
 
 namespace
 {
-void ensureEngines ()
+void ensureEngines()
 {
     static std::once_flag once;
     std::call_once (once, [] { rr::engines::registerAll(); });
 }
 
-const std::vector<rr::Recipe>& recipes ()
+const std::vector<rr::Recipe>& recipes()
 {
     static const std::vector<rr::Recipe> all = []
     {
@@ -141,7 +141,7 @@ bool stereoOut (const rr::ModuleDesc& d)
     return d.out ("L") >= 0 && d.out ("R") >= 0;
 }
 
-const std::vector<ModuleInfo>& rxInfos ()
+const std::vector<ModuleInfo>& rxInfos()
 {
     static const std::vector<ModuleInfo> all = []
     {
@@ -308,16 +308,7 @@ std::unique_ptr<AudioModule> createBus (const BusState& b)
     return std::make_unique<RxFx> (*d, b.p);
 }
 
-const std::vector<ParamInfo>& busInfos (const String& type)
-{
-    static const std::vector<ParamInfo> none;
-    for (auto& i : rxInfos())
-        if (i.type == "rx." + type)
-            return i.params;
-    return none;
-}
-
-const juce::StringArray& roles ()
+const juce::StringArray& roles()
 {
     static const juce::StringArray r = []
     {
@@ -329,7 +320,7 @@ const juce::StringArray& roles ()
     return r;
 }
 
-const std::vector<StyleInfo>& styles ()
+const std::vector<StyleInfo>& styles()
 {
     static const std::vector<StyleInfo> all = []
     {
@@ -985,7 +976,7 @@ void structureAuto (Project& p, juce::uint32 seed)
     }
 }
 
-juce::File& badDrawsFile ()
+juce::File& badDrawsFile()
 {
     static juce::File f;
     return f;
@@ -1247,7 +1238,7 @@ RxSource::RxSource (const Construction& c, double sr, int variant) : impl (std::
     setVariant (variant, 0);
 }
 
-RxSource::~RxSource () = default;
+RxSource::~RxSource() = default;
 
 void RxSource::note (const NoteEv& e)
 {
@@ -1273,11 +1264,6 @@ void RxSource::setVariant (int v, float glideBars)
 void RxSource::setParam (int block, int param, float v)
 {
     impl->rt.setParam (block - kRxBlock, param, v, true);
-}
-
-void RxSource::setMovement (float m)
-{
-    impl->rt.movement = m;
 }
 
 void RxSource::process (float* l, float* r, int n, const BlockCtx& c)

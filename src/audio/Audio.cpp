@@ -2,7 +2,7 @@
 
 namespace proteon
 {
-AudioCore::AudioCore ()
+AudioCore::AudioCore()
 {
     for (auto& w : wanted)
         w = -1;
@@ -56,7 +56,7 @@ void AudioCore::livePattern (int v, const Pattern& p)
     patternVariant = v;
 }
 
-void AudioCore::collect ()
+void AudioCore::collect()
 {
     plan.collect();
     buses.collect();
@@ -201,36 +201,68 @@ void AudioCore::playVoice (Voice& v, float* l, float* r, int n, double pos, doub
         v = {};
 }
 
+// ====================================================================== un bloc audio
 void AudioCore::process (float* l, float* r, int n)
 {
     const auto t0 = juce::Time::getHighResolutionTicks();
     std::fill (l, l + n, 0.0f);
     std::fill (r, r + n, 0.0f);
-    if (plan.poll())
-    {
-        const auto* p = plan.current();
-        // les clips remplaces passent en fondu ; les anciens restent en memoire tant que l'interface n'a pas vu ce numero
-        for (int t = 0; t < kTracks; ++t)
-        {
-            auto& v = voices[(size_t) t][0];
-            if (v.origin != 0)
-                continue;
-            const int want = armed[(size_t) t];
-            const auto* a = clipOf (t, want);
-            if (a != v.a && wasPlaying)
-                start (t, a, want, 0);
-        }
-        seenPlan = p->serial;
-    }
-    if (const bool f = fill.load(); f != fillNow)
-    {
-        // FILL : chaque piste passe aussitot sur sa boucle de fill, a la meme place dans la mesure
-        fillNow = f;
-        for (int t = 0; t < kTracks; ++t)
-            if (wasPlaying && voices[(size_t) t][0].a && voices[(size_t) t][0].origin == 0 && armed[(size_t) t] >= 0)
-                start (t, clipOf (t, armed[(size_t) t]), armed[(size_t) t], 0);
-    }
+    takePlan();
+    takeFill();
     buses.poll();
+    takeLive();
+    takeCommands();
+    takePattern();
+    takeTransport();
+    for (int done = 0; done < n;)
+    {
+        const int k = untilBarEnd (std::min (kChunk, n - done));
+        chunk (l + done, r + done, k);
+        if (wasPlaying)
+            position += k * bpm.load() / (15.0 * sr);
+        done += k;
+    }
+    report (n, juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0));
+}
+
+void AudioCore::takePlan()
+{
+    if (! plan.poll())
+        return;
+    // les clips remplaces passent en fondu ; les anciens restent en memoire tant que l'interface n'a pas vu ce numero
+    for (int t = 0; t < kTracks; ++t)
+    {
+        const auto& v = voices[(size_t) t][0];
+        if (v.origin != 0)
+            continue;
+        const int want = armed[(size_t) t];
+        const auto* a = clipOf (t, want);
+        if (a != v.a && wasPlaying)
+            start (t, a, want, 0);
+    }
+    seenPlan = plan.current()->serial;
+}
+
+void AudioCore::takeFill()
+{
+    const bool f = fill.load();
+    if (f == fillNow)
+        return;
+    // chaque piste passe aussitot sur sa boucle de fill, a la meme place dans la mesure
+    fillNow = f;
+    if (! wasPlaying)
+        return;
+    for (int t = 0; t < kTracks; ++t)
+    {
+        const auto& v = voices[(size_t) t][0];
+        const int now = armed[(size_t) t];
+        if (v.a && v.origin == 0 && now >= 0)
+            start (t, clipOf (t, now), now, 0);
+    }
+}
+
+void AudioCore::takeLive()
+{
     if (live.poll())
     {
         liveNow = nextLive.load();
@@ -248,103 +280,109 @@ void AudioCore::process (float* l, float* r, int n)
         liveNow = -1;
         liveTrack = -1;
     }
+}
+
+void AudioCore::takeCommands()
+{
+    const auto s = fifo.read (fifo.getNumReady());
+    auto run = [this] (const Cmd& c)
     {
-        const auto s = fifo.read (fifo.getNumReady());
-        auto run = [this] (const Cmd& c)
+        auto* e = live.current();
+        if (! e)
+            return;
+        if (c.kind == 0)
         {
-            auto* e = live.current();
-            if (! e)
-                return;
-            if (c.kind == 0)
-                e->setParam ({ c.a, c.b }, c.v);
-            else
-            {
-                played (c.a, c.v, c.kind == 1);
-                e->keyboard (c.a, c.v, c.kind == 1);
-            }
-        };
-        for (int i = 0; i < s.blockSize1; ++i)
-            run (cmds[(size_t) (s.startIndex1 + i)]);
-        for (int i = 0; i < s.blockSize2; ++i)
-            run (cmds[(size_t) (s.startIndex2 + i)]);
-    }
-    {
-        const juce::SpinLock::ScopedTryLockType g (patternLock);
-        if (g.isLocked() && patternVariant >= 0)
-        {
-            if (auto* e = live.current())
-                e->setPattern (patternVariant, patternIn);
-            patternVariant = -1;
+            e->setParam ({ c.a, c.b }, c.v);
+            return;
         }
-    }
+        played (c.a, c.v, c.kind == 1);
+        e->keyboard (c.a, c.v, c.kind == 1);
+    };
+    for (int i = 0; i < s.blockSize1; ++i)
+        run (cmds[(size_t) (s.startIndex1 + i)]);
+    for (int i = 0; i < s.blockSize2; ++i)
+        run (cmds[(size_t) (s.startIndex2 + i)]);
+}
+
+void AudioCore::takePattern()
+{
+    const juce::SpinLock::ScopedTryLockType g (patternLock);
+    if (! g.isLocked() || patternVariant < 0)
+        return;
+    if (auto* e = live.current())
+        e->setPattern (patternVariant, patternIn);
+    patternVariant = -1;
+}
+
+void AudioCore::takeTransport()
+{
+    auto fadeAll = [this] (bool onlySounding)
+    {
+        for (auto& t : voices)
+            for (auto& v : t)
+                if (v.a || ! onlySounding)
+                    v.goal = 0;
+    };
     if (const double s = seekTo.exchange (-1); s >= 0)
     {
         position = s;
         lastBar = -1;
-        for (auto& t : voices)
-            for (auto& v : t)
-                if (v.a)
-                    v.goal = 0;
+        fadeAll (true);
     }
-
     const bool play = playing.load();
     if (play && ! wasPlaying)
         lastBar = -1;
     if (! play && wasPlaying)
-        for (auto& t : voices)
-            for (auto& v : t)
-                v.goal = 0;
+        fadeAll (false);
     wasPlaying = play;
+}
 
-    int done = 0;
-    while (done < n)
+int AudioCore::untilBarEnd (int n)
+{
+    if (! wasPlaying)
+        return n;
+    auto bar = (juce::int64) std::floor (position / 16.0 + 1e-7);
+    if (arrangement)
     {
-        int k = std::min (kChunk, n - done);
-        if (play)
+        const auto* p = plan.current();
+        const int len = p ? p->length : 64;
+        const int a = loopStart.load(), b = loopEnd.load();
+        const int from = b > a ? a : 0, to = b > a ? std::min (b, len) : len;
+        if (bar >= to || bar < from)
         {
-            const double per = bpm.load() / (15.0 * sr);
-            juce::int64 bar = (juce::int64) std::floor (position / 16.0 + 1e-7);
-            if (arrangement)
-            {
-                const auto* p = plan.current();
-                const int len = p ? p->length : 64;
-                const int a = loopStart.load(), b = loopEnd.load();
-                const int from = b > a ? a : 0, to = b > a ? std::min (b, len) : len;
-                if (bar >= to || bar < from)
-                {
-                    position = from * 16.0;
-                    bar = from;
-                    lastBar = -1;
-                }
-            }
-            if (bar != lastBar)
-            {
-                lastBar = bar;
-                barChange (bar);
-            }
-            const double left = ((double) (bar + 1) * 16.0 - position) / per;
-            k = std::max (1, std::min (k, (int) std::ceil (left - 1e-6)));
+            position = from * 16.0;
+            bar = from;
+            lastBar = -1;
         }
-        chunk (l + done, r + done, k);
-        if (play)
-            position += k * bpm.load() / (15.0 * sr);
-        done += k;
     }
+    if (bar != lastBar)
+    {
+        lastBar = bar;
+        barChange (bar);
+    }
+    const double left = ((double) (bar + 1) * 16.0 - position) / (bpm.load() / (15.0 * sr));
+    return std::max (1, std::min (n, (int) std::ceil (left - 1e-6)));
+}
+
+void AudioCore::report (int n, double seconds)
+{
     pos16 = position;
     for (int t = 0; t < kTracks; ++t)
     {
         const auto& v = voices[(size_t) t][0];
-        sounding[(size_t) t] = play ? (t == liveNow ? liveVariant : (v.a ? v.variant : -1)) : -1;
+        int now = v.a ? v.variant : -1;
+        if (t == liveNow)
+            now = liveVariant;
+        sounding[(size_t) t] = wasPlaying ? now : -1;
     }
-    const double used = juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0) * sr / n;
+    const double used = seconds * sr / n;
     cpu = cpu.load() * 0.95f + 0.05f * (float) used;
     cpuMax = std::max (cpuMax.load() * 0.9995f, (float) used);
 }
 
+// ====================================================================== le melange
 void AudioCore::chunk (float* l, float* r, int n)
 {
-    const double tempo = bpm.load();
-    const bool play = wasPlaying;
     for (int b = 0; b < 2; ++b)
     {
         std::fill (bl[b], bl[b] + n, 0.0f);
@@ -352,85 +390,10 @@ void AudioCore::chunk (float* l, float* r, int n)
     }
     const float smooth = 1.0f - std::exp (-1.0f / (0.006f * (float) sr));
     for (int t = 0; t < kTracks; ++t)
-    {
-        const auto k = (size_t) t;
-        auto& v = voices[k];
-        const bool isLive = t == liveNow && live.current() != nullptr;
-        if (! v[0].a && ! v[1].a && ! isLive && peaks[k * 2].load() < 1e-5f && ! (std::abs (liveTailL) > 1e-6f))
-            continue;
-        std::fill (tl, tl + n, 0.0f);
-        std::fill (tr, tr + n, 0.0f);
-        if (isLive)
-        {
-            for (auto& x : v)
-                x.goal = 0; // le clip laisse sa place a la construction en direct
-            live.current()->setFill (fillNow);
-            live.current()->process (tl, tr, n, position, tempo, play);
-            liveLastL = tl[n - 1];
-            liveLastR = tr[n - 1];
-        }
-        else if (play && armed[k] >= 0 && v[0].a && v[0].goal == 0)
-            v[0].goal = 1;
-        for (auto& x : v)
-            playVoice (x, tl, tr, n, position, tempo);
-        const auto& m = mix[k];
-        const float g = m.audible ? m.gain.load() : 0.0f, p = m.pan;
-        const float wl = g * (p > 0 ? 1 - p : 1), wr = g * (p < 0 ? 1 + p : 1), wa = m.sendA, wb = m.sendB;
-        float pl = 0, pr = 0;
-        for (int i = 0; i < n; ++i)
-        {
-            gl[k] += smooth * (wl - gl[k]);
-            gr[k] += smooth * (wr - gr[k]);
-            sa[k] += smooth * (wa - sa[k]);
-            sb[k] += smooth * (wb - sb[k]);
-            const float a = tl[i] * gl[k], b = tr[i] * gr[k];
-            pl = std::max (pl, std::abs (a));
-            pr = std::max (pr, std::abs (b));
-            l[i] += a;
-            r[i] += b;
-            bl[0][i] += a * sa[k];
-            br[0][i] += b * sa[k];
-            bl[1][i] += a * sb[k];
-            br[1][i] += b * sb[k];
-        }
-        const float fall = std::exp (-(float) n / (0.25f * (float) sr));
-        peaks[k * 2] = std::max (pl, peaks[k * 2].load() * fall);
-        peaks[k * 2 + 1] = std::max (pr, peaks[k * 2 + 1].load() * fall);
-    }
-    const float tail = std::exp (-1.0f / (0.004f * (float) sr));
-    if (std::abs (liveTailL) + std::abs (liveTailR) > 1e-6f)
-        for (int i = 0; i < n; ++i)
-        {
-            l[i] += liveTailL * 0.3f;
-            r[i] += liveTailR * 0.3f;
-            liveTailL *= tail;
-            liveTailR *= tail;
-        }
-    else
-        liveTailL = liveTailR = 0;
-    if (auto* b = buses.current())
-    {
-        BlockCtx c;
-        c.sr = sr;
-        c.bpm = tempo;
-        c.playing = play;
-        for (int k = 0; k < 2; ++k)
-        {
-            if (! b->fx[(size_t) k])
-                continue;
-            for (int d = 0; d < n; d += kBlock)
-            {
-                c.pos16 = position + d * tempo / (15.0 * sr);
-                b->fx[(size_t) k]->process (bl[k] + d, br[k] + d, std::min (kBlock, n - d), c);
-            }
-            const float g = b->gain[(size_t) k];
-            for (int i = 0; i < n; ++i)
-            {
-                l[i] += bl[k][i] * g;
-                r[i] += br[k][i] * g;
-            }
-        }
-    }
+        mixTrack (t, l, r, n, smooth);
+    mixLiveTail (l, r, n);
+    mixBuses (l, r, n);
+
     const float want = (float) masterGain.load();
     for (int i = 0; i < n; ++i)
     {
@@ -440,25 +403,9 @@ void AudioCore::chunk (float* l, float* r, int n)
     }
     master.process (l, r, n, limiter);
     reduction = master.reductionDb();
-    if (metronome && play)
-    {
-        const double per = tempo / (15.0 * sr);
-        for (int i = 0; i < n; ++i)
-        {
-            const double p = position + i * per;
-            if (std::floor (p / 4.0) != std::floor ((p - per) / 4.0))
-            {
-                clickEnv = 0.25f;
-                clickPhase = 0;
-                clickHz = std::fmod (p, 16.0) < 1.0 ? 1600.0f : 1000.0f;
-            }
-            clickPhase += clickHz / (float) sr;
-            const float s = std::sin (clickPhase * juce::MathConstants<float>::twoPi) * clickEnv;
-            clickEnv *= std::exp (-1.0f / (0.012f * (float) sr));
-            l[i] += s;
-            r[i] += s;
-        }
-    }
+    if (metronome && wasPlaying)
+        click (l, r, n);
+
     float pl = 0, pr = 0;
     for (int i = 0; i < n; ++i)
     {
@@ -468,5 +415,121 @@ void AudioCore::chunk (float* l, float* r, int n)
     const float fall = std::exp (-(float) n / (0.25f * (float) sr));
     masterPeak[0] = std::max (pl, masterPeak[0].load() * fall);
     masterPeak[1] = std::max (pr, masterPeak[1].load() * fall);
+}
+
+void AudioCore::mixTrack (int t, float* l, float* r, int n, float smooth)
+{
+    const auto k = (size_t) t;
+    auto& v = voices[k];
+    const double tempo = bpm.load();
+    const bool isLive = t == liveNow && live.current() != nullptr;
+    const bool asleep = ! v[0].a && ! v[1].a && ! isLive && peaks[k * 2].load() < 1e-5f;
+    if (asleep && ! (std::abs (liveTailL) > 1e-6f))
+        return;
+    std::fill (tl, tl + n, 0.0f);
+    std::fill (tr, tr + n, 0.0f);
+    if (isLive)
+    {
+        for (auto& x : v)
+            x.goal = 0; // le clip laisse sa place a la construction en direct
+        live.current()->setFill (fillNow);
+        live.current()->process (tl, tr, n, position, tempo, wasPlaying);
+        liveLastL = tl[n - 1];
+        liveLastR = tr[n - 1];
+    }
+    else if (wasPlaying && armed[k] >= 0 && v[0].a && v[0].goal == 0)
+        v[0].goal = 1;
+    for (auto& x : v)
+        playVoice (x, tl, tr, n, position, tempo);
+
+    const auto& m = mix[k];
+    const float g = m.audible ? m.gain.load() : 0.0f, p = m.pan;
+    const float wl = g * (p > 0 ? 1 - p : 1), wr = g * (p < 0 ? 1 + p : 1), wa = m.sendA, wb = m.sendB;
+    float pl = 0, pr = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        gl[k] += smooth * (wl - gl[k]);
+        gr[k] += smooth * (wr - gr[k]);
+        sa[k] += smooth * (wa - sa[k]);
+        sb[k] += smooth * (wb - sb[k]);
+        const float a = tl[i] * gl[k], b = tr[i] * gr[k];
+        pl = std::max (pl, std::abs (a));
+        pr = std::max (pr, std::abs (b));
+        l[i] += a;
+        r[i] += b;
+        bl[0][i] += a * sa[k];
+        br[0][i] += b * sa[k];
+        bl[1][i] += a * sb[k];
+        br[1][i] += b * sb[k];
+    }
+    const float fall = std::exp (-(float) n / (0.25f * (float) sr));
+    peaks[k * 2] = std::max (pl, peaks[k * 2].load() * fall);
+    peaks[k * 2 + 1] = std::max (pr, peaks[k * 2 + 1].load() * fall);
+}
+
+// Le dernier niveau du direct s'eteint en douceur quand il s'arrete : pas de clic
+void AudioCore::mixLiveTail (float* l, float* r, int n)
+{
+    if (std::abs (liveTailL) + std::abs (liveTailR) <= 1e-6f)
+    {
+        liveTailL = liveTailR = 0;
+        return;
+    }
+    const float tail = std::exp (-1.0f / (0.004f * (float) sr));
+    for (int i = 0; i < n; ++i)
+    {
+        l[i] += liveTailL * 0.3f;
+        r[i] += liveTailR * 0.3f;
+        liveTailL *= tail;
+        liveTailR *= tail;
+    }
+}
+
+void AudioCore::mixBuses (float* l, float* r, int n)
+{
+    auto* b = buses.current();
+    if (! b)
+        return;
+    BlockCtx c;
+    c.sr = sr;
+    c.bpm = bpm.load();
+    c.playing = wasPlaying;
+    for (int k = 0; k < 2; ++k)
+    {
+        auto& fx = b->fx[(size_t) k];
+        if (! fx)
+            continue;
+        for (int d = 0; d < n; d += kBlock)
+        {
+            c.pos16 = position + d * c.bpm / (15.0 * sr);
+            fx->process (bl[k] + d, br[k] + d, std::min (kBlock, n - d), c);
+        }
+        const float g = b->gain[(size_t) k];
+        for (int i = 0; i < n; ++i)
+        {
+            l[i] += bl[k][i] * g;
+            r[i] += br[k][i] * g;
+        }
+    }
+}
+
+void AudioCore::click (float* l, float* r, int n)
+{
+    const double per = bpm.load() / (15.0 * sr);
+    for (int i = 0; i < n; ++i)
+    {
+        const double p = position + i * per;
+        if (std::floor (p / 4.0) != std::floor ((p - per) / 4.0))
+        {
+            clickEnv = 0.25f;
+            clickPhase = 0;
+            clickHz = std::fmod (p, 16.0) < 1.0 ? 1600.0f : 1000.0f;
+        }
+        clickPhase += clickHz / (float) sr;
+        const float s = std::sin (clickPhase * juce::MathConstants<float>::twoPi) * clickEnv;
+        clickEnv *= std::exp (-1.0f / (0.012f * (float) sr));
+        l[i] += s;
+        r[i] += s;
+    }
 }
 } // namespace proteon

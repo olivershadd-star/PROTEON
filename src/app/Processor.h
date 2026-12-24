@@ -6,12 +6,12 @@
 class ProteonProcessor final : public juce::AudioProcessor
 {
 public:
-    ProteonProcessor ();
+    ProteonProcessor();
     proteon::Lab lab;
 
     void prepareToPlay (double sr, int) override { lab.prepare (sr); }
 
-    void releaseResources () override {}
+    void releaseResources() override {}
 
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
@@ -20,21 +20,21 @@ public:
         return l.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
     }
 
-    juce::AudioProcessorEditor* createEditor () override;
+    juce::AudioProcessorEditor* createEditor() override;
 
-    bool hasEditor () const override { return true; }
+    bool hasEditor() const override { return true; }
 
-    const juce::String getName () const override { return "PROTEON"; }
+    const juce::String getName() const override { return "PROTEON"; }
 
-    bool acceptsMidi () const override { return true; }
+    bool acceptsMidi() const override { return true; }
 
-    bool producesMidi () const override { return false; }
+    bool producesMidi() const override { return false; }
 
-    double getTailLengthSeconds () const override { return 4; }
+    double getTailLengthSeconds() const override { return 4; }
 
-    int getNumPrograms () override { return 1; }
+    int getNumPrograms() override { return 1; }
 
-    int getCurrentProgram () override { return 0; }
+    int getCurrentProgram() override { return 0; }
 
     void setCurrentProgram (int) override {}
 

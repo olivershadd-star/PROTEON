@@ -37,7 +37,7 @@ struct Grid final : Part
         shown.fill (-1);
     }
 
-    void resized () override
+    void resized() override
     {
         const int w = (getWidth() - 20) / 2;
         s1.setBounds (8, 8, w, 28);
@@ -50,7 +50,7 @@ struct Grid final : Part
         return { 30 + (float) x * w, 58 + (float) y * h, w - 4, h - 4 };
     }
 
-    int barsPerPad () const { return std::max (1, lab.project.length / 8); }
+    int barsPerPad() const { return std::max (1, lab.project.length / 8); }
 
     int stateOf (int x, int y) const
     {
@@ -75,14 +75,14 @@ struct Grid final : Part
         return c == Lab::Cell::Ready ? 3 : (c == Lab::Cell::Stale ? 3 : 4);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         s1.setOn (! st.gridArrange);
         s2.setOn (st.gridArrange);
         repaint();
     }
 
-    void tick () override
+    void tick() override
     {
         if (++count % 8 == 0)
             blink = ! blink;

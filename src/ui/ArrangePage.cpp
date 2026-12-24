@@ -42,7 +42,7 @@ struct Arrange final : Page
         }
     }
 
-    void resized () override
+    void resized() override
     {
         follow.setBounds (8, 4, 120, 26);
         autoB.setBounds (134, 4, 130, 26);
@@ -52,7 +52,7 @@ struct Arrange final : Page
         longer.setBounds (966, 4, 30, 26);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         for (int i = 0; i < 9; ++i)
             brush[(size_t) i]->setOn (st.brush == (i < 8 ? i : -1));
@@ -64,14 +64,11 @@ struct Arrange final : Page
         repaint();
     }
 
-    juce::Rectangle<float> area () const { return { 110, 54, (float) getWidth() - 122, (float) getHeight() - 62 }; }
+    juce::Rectangle<float> area() const { return { 110, 54, (float) getWidth() - 122, (float) getHeight() - 62 }; }
 
-    float rowH () const
-    {
-        return std::min (24.0f, area().getHeight() / (float) std::max<size_t> (1, rowsShown.size()));
-    }
+    float rowH() const { return std::min (24.0f, area().getHeight() / (float) std::max<size_t> (1, rowsShown.size())); }
 
-    void tick () override
+    void tick() override
     {
         const int h = lab.core.arrangement && lab.core.playing ? (int) (lab.core.pos16 / 4) : -1;
         if (h != head)
@@ -93,7 +90,7 @@ struct Arrange final : Page
         return true;
     }
 
-    int unit () const { return lab.project.length >= 64 ? 4 : 2; }
+    int unit() const { return lab.project.length >= 64 ? 4 : 2; }
 
     void mouseDown (const juce::MouseEvent& e) override
     {

@@ -4,7 +4,7 @@
 
 namespace proteon
 {
-void Lab::syncMix ()
+void Lab::syncMix()
 {
     bool solo = false;
     for (auto& t : project.tracks)
@@ -82,7 +82,7 @@ void Lab::launchRow (int v)
     sendChangeMessage();
 }
 
-void Lab::stopAll ()
+void Lab::stopAll()
 {
     for (auto& w : core.wanted)
         w = -1;
@@ -183,7 +183,7 @@ void Lab::setArrangement (bool on)
     sendChangeMessage();
 }
 
-void Lab::publishPlan ()
+void Lab::publishPlan()
 {
     auto p = std::make_unique<PlayPlan>();
     p->serial = ++planSerial;
@@ -223,7 +223,7 @@ void Lab::publishPlan ()
     core.setPlan (std::move (p));
 }
 
-void Lab::publishBuses ()
+void Lab::publishBuses()
 {
     auto b = std::make_unique<BusSet>();
     for (size_t k = 0; k < 2; ++k)

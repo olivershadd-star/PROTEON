@@ -35,7 +35,7 @@ void frame (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour fill, juce
     g.drawRoundedRectangle (r.reduced (0.5f), 3, 1);
 }
 
-Look::Look ()
+Look::Look()
 {
     setColour (juce::PopupMenu::backgroundColourId, col::raised);
     setColour (juce::PopupMenu::textColourId, col::text);
@@ -246,7 +246,7 @@ void Knob::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDeta
         change (info.fromNorm (info.toNorm (value) + w.deltaY * (e.mods.isShiftDown() ? 0.02f : 0.12f)));
 }
 
-void Knob::menu ()
+void Knob::menu()
 {
     juce::PopupMenu m;
     m.addSectionHeader (info.name + " : " + info.text (value));

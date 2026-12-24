@@ -4,7 +4,7 @@
 
 namespace proteon
 {
-void Lab::replaced ()
+void Lab::replaced()
 {
     latched = false;
     core.recording = false;
@@ -25,7 +25,7 @@ void Lab::replaced ()
     sendChangeMessage();
 }
 
-void Lab::random ()
+void Lab::random()
 {
     remember ("tirage");
     draw.seed = (juce::uint32) juce::Random::getSystemRandom().nextInt (0x7ffffffe) + 1;
@@ -45,7 +45,7 @@ void Lab::random ()
         play (true); // chaque son entre des qu'il est pret
 }
 
-void Lab::redrawSelected ()
+void Lab::redrawSelected()
 {
     if (! track().c)
         return;
@@ -88,7 +88,7 @@ void Lab::addTrack (const String& role)
     replaced();
 }
 
-void Lab::addManual ()
+void Lab::addManual()
 {
     int t = 0;
     while (t < kTracks && project.tracks[(size_t) t].c)
@@ -130,7 +130,7 @@ void Lab::removeTrack (int t)
     replaced();
 }
 
-void Lab::badDraw ()
+void Lab::badDraw()
 {
     if (! project.song)
     {
@@ -141,7 +141,7 @@ void Lab::badDraw ()
     say (U8 ("Noté : ce mélange sortira moins souvent."));
 }
 
-void Lab::structure ()
+void Lab::structure()
 {
     remember ("structure");
     structureAuto (project, (juce::uint32) juce::Random::getSystemRandom().nextInt (0x7ffffffe) + 1);

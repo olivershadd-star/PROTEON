@@ -1,126 +1,13 @@
-#include "Variation.h"
-#include "../audio/Voice.h"
+// PROTEON - ANKS Labs
+// VARIER : sept recettes, de B (presque pareil) a H (le break), une fonction chacune.
+#include "PatternTools.h"
+#include "Blocks.h"
+#include "../engines/RxBridge.h"
+#include <set>
 
 namespace proteon
 {
-namespace
-{
-using R = juce::Random;
-
-int pick (R& r, int a, int b)
-{
-    return a + r.nextInt (b - a + 1);
-}
-
-std::vector<int> trigs (const Pattern& p)
-{
-    std::vector<int> v;
-    for (int i = 0; i < p.length; ++i)
-        if (p.steps[(size_t) i].on)
-            v.push_back (i);
-    return v;
-}
-
-std::vector<int> gaps (const Pattern& p)
-{
-    std::vector<int> v;
-    for (int i = 0; i < p.length; ++i)
-        if (! p.steps[(size_t) i].on)
-            v.push_back (i);
-    return v;
-}
-
-template <class T>
-void shuffle (std::vector<T>& v, R& r)
-{
-    for (int i = (int) v.size() - 1; i > 0; --i)
-        std::swap (v[(size_t) i], v[(size_t) r.nextInt (i + 1)]);
-}
-
-// une note neuve reprend le son de celle d'avant : meme hauteur, meme duree courte
-Step nearby (const Pattern& p, int i)
-{
-    Step s;
-    for (int b = 1; b <= p.length; ++b)
-        if (const auto& o = p.steps[(size_t) ((i - b + p.length) % p.length)]; o.on)
-        {
-            s = o;
-            s.clearLocks();
-            s.cond = 0;
-            s.prob = 100;
-            s.micro = 0;
-            s.retrig = 1;
-            s.slide = false;
-            s.len = 1;
-            s.gate = std::min (s.gate, 90);
-            break;
-        }
-    s.on = true;
-    return s;
-}
-
-void put (Pattern& p, int i, Step s)
-{
-    const auto old = p.steps[(size_t) i];
-    s.locks = old.locks;
-    s.lock = old.lock;
-    p.steps[(size_t) i] = s;
-} // garde les locks deja poses
-
-void drop (Pattern& p, int i)
-{
-    p.steps[(size_t) i] = Step();
-}
-
-void breathe (Pattern& p, int range, R& r)
-{
-    for (int i : trigs (p))
-    {
-        auto& s = p.steps[(size_t) i];
-        s.vel = juce::jlimit (20, 127, s.vel + pick (r, -range, range * 2 / 3));
-    }
-}
-
-void sprinkle (Pattern& p, const std::vector<LockChoice>& choices, int params, float density, float reach, bool lonely,
-    bool glide, R& r)
-{
-    if (choices.empty())
-        return;
-    auto pool = choices;
-    shuffle (pool, r);
-    for (int k = 0; k < params && k < (int) pool.size(); ++k)
-    {
-        const auto& c = pool[(size_t) k];
-        std::vector<int> where = lonely ? std::vector<int>() : trigs (p);
-        if (where.size() < 3)
-            for (int i = 0; i < p.length; i += 4)
-                if (! p.steps[(size_t) i].on)
-                    where.push_back (i); // son tenu : des locks sans note
-        bool any = false;
-        for (int i : where)
-        {
-            if (r.nextFloat() > density && (any || i != where.back()))
-                continue;
-            auto& s = p.steps[(size_t) i];
-            float d = (0.35f + 0.65f * r.nextFloat()) * reach * (r.nextBool() ? 1.0f : -1.0f);
-            if (c.norm + d > 1 || c.norm + d < 0)
-                d = -d; // rebondit plutot que de coller au bord
-            if (s.setLock (c.t, c.norm + d))
-            {
-                any = true;
-                if (glide)
-                    s.slide = s.slide || ! s.on;
-            }
-        }
-    }
-}
-
-int anchorOf (const Pattern& p)
-{
-    const auto t = trigs (p);
-    return t.empty() ? 0 : t.front();
-}
-} // namespace
+using namespace tools;
 
 bool isFoundation (const Project& p, const Construction& c)
 {
@@ -158,363 +45,246 @@ std::vector<LockChoice> lockChoices (const Construction& c, int variant)
     return v;
 }
 
-const char* recipeName (int i)
+namespace
 {
-    static const char* n[] = { "ton motif", "frappe et timbre", "des notes bougent", "relance de fin", "allégé",
-        "plus dense", "déplacé", "break" };
-    return n[juce::jlimit (0, 7, i)];
+// Tout ce qu'une recette a sous la main
+struct Cook
+{
+    Pattern& p;                // le motif en cours de fabrication
+    const std::vector<int> on; // les pas qui jouent dans le motif de depart
+    const std::vector<LockChoice>& locks;
+    const float a;     // de 0 (leger) a 1 (mechant)
+    const float reach; // ampleur des locks
+    juce::Random& r;
+
+    int bars() const { return std::max (1, p.length / 16); }
+
+    int first() const { return on.empty() ? 0 : on.front(); }
+
+    void season (int params, float density, float by) { sprinkle (p, locks, params, density, by, false, false, r); }
+};
+
+// B : la frappe et le timbre
+void strike (Cook& k)
+{
+    breathe (k.p, 8 + (int) (26 * k.a), k.r);
+    k.season (1 + (k.a > 0.5f), 0.35f + 0.4f * k.a, k.reach);
 }
 
-Pattern vary (const Pattern& src, int recipe, float a, const std::vector<LockChoice>& locks, bool held, R& r)
+// C : des notes changent de place
+void moveNotes (Cook& k)
+{
+    auto& p = k.p;
+    auto list = k.on;
+    shuffle (list, k.r);
+    int left = k.bars() * (1 + (int) std::lround (k.a * 3));
+    for (int i : list)
+    {
+        if (left <= 0)
+            break;
+        if (i == k.first())
+            continue;
+        const int way = k.r.nextBool() ? 1 : -1;
+        const int to = (i + way * pick (k.r, 1, k.a > 0.6f ? 3 : 2) + p.length) % p.length;
+        if (p.steps[(size_t) to].on)
+            continue;
+        auto s = p.steps[(size_t) i];
+        s.micro = 0;
+        p.steps[(size_t) to] = s;
+        drop (p, i);
+        --left;
+    }
+    breathe (p, 8, k.r);
+    if (k.a > 0.4f)
+        k.season (1, 0.3f, k.reach);
+}
+
+// La condition "au 2e tour sur 2"
+int everySecondTurn()
+{
+    for (int c = condCycles; c < conditionNames().size(); ++c)
+    {
+        int x = 0, y = 0;
+        if (conditionCycle (c, x, y) && x == 2 && y == 2)
+            return c;
+    }
+    return condNone;
+}
+
+// D : la fin du motif se remplit et monte ; une fois sur deux, seulement un tour sur deux
+void relaunch (Cook& k)
+{
+    auto& p = k.p;
+    const int n = std::min (p.length / 2, 2 + (int) std::lround (k.a * 4));
+    const bool alternate = k.r.nextFloat() < 0.5f && p.length <= 32;
+    for (int j = 0; j < n; ++j)
+    {
+        const int i = p.length - n + j;
+        const bool empty = ! p.steps[(size_t) i].on, last = j + 1 == n;
+        if (empty && k.r.nextFloat() > 0.55f + 0.4f * k.a && ! last)
+            continue;
+        auto s = empty ? nearby (p, i) : p.steps[(size_t) i];
+        s.vel = juce::jlimit (30, 127, 55 + j * 65 / std::max (1, n - 1));
+        if (last || k.r.nextFloat() < k.a * 0.5f)
+            s.retrig = pick (k.r, 2, k.a > 0.6f ? 4 : 3);
+        if (empty && alternate)
+            s.cond = everySecondTurn();
+        put (p, i, s);
+    }
+    k.season (1, 0.25f, k.reach);
+}
+
+// E : des notes s'en vont, l'appui reste
+void thin (Cook& k)
+{
+    auto list = k.on;
+    shuffle (list, k.r);
+    int left = (int) std::lround ((double) k.on.size() * (0.3 + 0.35 * k.a));
+    for (int i : list)
+    {
+        if (left <= 0)
+            break;
+        const bool anchor = i == k.first() || (i % 16 == 0 && k.a < 0.7f);
+        if (anchor)
+            continue;
+        drop (k.p, i);
+        --left;
+    }
+}
+
+// F : des notes fantomes entre les autres
+void densify (Cook& k)
+{
+    auto free = gaps (k.p);
+    shuffle (free, k.r);
+    int left = std::max (1, (int) std::lround ((double) free.size() * (0.15 + 0.35 * k.a)));
+    for (int i : free)
+    {
+        if (left-- <= 0)
+            break;
+        auto s = nearby (k.p, i);
+        s.vel = juce::jlimit (25, 110, s.vel * pick (k.r, 45, 75) / 100);
+        if (k.r.nextFloat() < 0.25f + 0.35f * k.a)
+            s.prob = pick (k.r, 45, 85);
+        if (k.r.nextFloat() < 0.2f * k.a)
+            s.retrig = 2;
+        put (k.p, i, s);
+    }
+}
+
+// G : le motif glisse autour de son premier pas
+void displace (Cook& k)
+{
+    auto& p = k.p;
+    const int by = k.a < 0.4f ? 1 : pick (k.r, 1, 3), way = k.r.nextBool() ? by : -by;
+    Pattern q = p;
+    for (int i = 0; i < p.length; ++i)
+        q.steps[(size_t) i] = Step();
+    q.steps[(size_t) k.first()] = p.steps[(size_t) k.first()];
+    for (int i : k.on)
+    {
+        if (i == k.first())
+            continue;
+        const bool stay = k.r.nextFloat() > 0.45f + 0.5f * k.a;
+        const int to = stay ? i : (i + way + p.length) % p.length;
+        if (! q.steps[(size_t) to].on)
+            q.steps[(size_t) to] = p.steps[(size_t) i];
+        else if (! q.steps[(size_t) i].on)
+            q.steps[(size_t) i] = p.steps[(size_t) i];
+    }
+    p = q;
+    for (int i : trigs (p))
+        if (i != k.first() && k.r.nextFloat() < 0.3f * k.a)
+            p.steps[(size_t) i].micro = pick (k.r, 2, 8);
+}
+
+// H : le strict minimum, qui ouvre le son
+void breakdown (Cook& k)
+{
+    std::set<int> keep { k.first() };
+    for (int bar = 0; bar < k.bars(); ++bar)
+    {
+        if (k.r.nextFloat() >= 0.75f - 0.4f * k.a)
+            continue;
+        std::vector<int> here;
+        for (int i : k.on)
+            if (i / 16 == bar && i != k.first())
+                here.push_back (i);
+        if (! here.empty())
+            keep.insert (here[(size_t) k.r.nextInt ((int) here.size())]);
+    }
+    for (int i : k.on)
+        if (! keep.count (i))
+            drop (k.p, i);
+    k.season (2, 0.9f, k.reach * 1.3f);
+}
+
+// Nappe, drone, note longue : la matiere bouge, les notes presque pas. held : son sans notes, tenu par son module.
+void sustain (Cook& k, int recipe, bool held)
+{
+    auto& p = k.p;
+    const float reach = k.reach * (recipe == 7 ? 1.3f : 1.0f);
+    sprinkle (p, k.locks, 1 + recipe % 3 + (k.a > 0.6f), 0.45f + 0.4f * k.a, reach, true, recipe != 3, k.r);
+    if (! held && ! k.on.empty())
+    {
+        static const int jump[] = { 12, -12, 7, 3, -5 };
+        auto& s = p.steps[(size_t) k.on[(size_t) k.r.nextInt ((int) k.on.size())]];
+        if (k.a > 0.45f && (recipe == 2 || recipe == 6))
+            s.note = juce::jlimit (12, 108, s.note + jump[k.r.nextInt (k.a > 0.75f ? 5 : 2)]);
+        if (recipe == 7 && s.len >= 8)
+            s.len = std::max (2, s.len / 2);
+        const int end = p.length - 2;
+        if (recipe == 3 && p.length >= 16 && ! p.steps[(size_t) end].on && s.len < p.length)
+        {
+            auto x = nearby (p, end);
+            x.len = 2;
+            x.vel = std::max (40, x.vel - 20);
+            put (p, end, x);
+        }
+    }
+    if (k.locks.empty())
+        breathe (p, 12, k.r);
+}
+
+bool isSustained (const Pattern& p, const std::vector<int>& on)
+{
+    double total = 0;
+    for (int i : on)
+        total += p.steps[(size_t) i].len;
+    return on.size() <= 2 || total / (double) on.size() >= 6;
+}
+} // namespace
+
+Pattern vary (
+    const Pattern& src, int recipe, float amount, const std::vector<LockChoice>& locks, bool held, juce::Random& r)
 {
     Pattern p = src;
     p.seed = pick (r, 1, 999999);
-    a = juce::jlimit (0.0f, 1.0f, a);
-    const auto on = trigs (src);
-    double total = 0;
-    for (int i : on)
-        total += src.steps[(size_t) i].len;
-    const bool sustained = held || on.size() <= 2 || total / (double) on.size() >= 6;
-    const float reach = 0.10f + 0.40f * a;
-    if (sustained)
+    const float a = juce::jlimit (0.0f, 1.0f, amount);
+    Cook k { p, trigs (src), locks, a, 0.10f + 0.40f * a, r };
+    if (held || isSustained (src, k.on))
     {
-        // nappe, drone, note longue : la matiere bouge, les notes presque pas
-        sprinkle (p, locks, 1 + recipe % 3 + (a > 0.6f), 0.45f + 0.4f * a, reach * (recipe == 7 ? 1.3f : 1.0f), true,
-            recipe != 3, r);
-        if (! held && ! on.empty())
-        {
-            const int i = on[(size_t) r.nextInt ((int) on.size())];
-            auto& s = p.steps[(size_t) i];
-            static const int jump[] = { 12, -12, 7, 3, -5 };
-            if (a > 0.45f && (recipe == 2 || recipe == 6))
-                s.note = juce::jlimit (12, 108, s.note + jump[r.nextInt (a > 0.75f ? 5 : 2)]);
-            if (recipe == 7 && s.len >= 8)
-                s.len = std::max (2, s.len / 2);
-            if (recipe == 3 && p.length >= 16)
-            {
-                auto x = nearby (p, p.length - 2);
-                x.len = 2;
-                x.vel = std::max (40, x.vel - 20);
-                if (! p.steps[(size_t) p.length - 2].on && s.len < p.length)
-                    put (p, p.length - 2, x);
-            }
-        }
-        if (locks.empty())
-            breathe (p, 12, r);
+        sustain (k, recipe, held);
         return p;
     }
-    const int bars = std::max (1, p.length / 16), first = anchorOf (src);
     switch (recipe)
     {
-        case 1:
-            breathe (p, 8 + (int) (26 * a), r);
-            sprinkle (p, locks, 1 + (a > 0.5f), 0.35f + 0.4f * a, reach, false, false, r);
-            break;
-        case 2:
-        {
-            auto move = on;
-            shuffle (move, r);
-            int left = bars * (1 + (int) std::lround (a * 3));
-            for (int i : move)
-            {
-                if (left <= 0)
-                    break;
-                if (i == first)
-                    continue;
-                const int to = (i + (r.nextBool() ? 1 : -1) * pick (r, 1, a > 0.6f ? 3 : 2) + p.length) % p.length;
-                if (p.steps[(size_t) to].on)
-                    continue;
-                auto s = p.steps[(size_t) i];
-                s.micro = 0;
-                p.steps[(size_t) to] = s;
-                drop (p, i);
-                --left;
-            }
-            breathe (p, 8, r);
-            if (a > 0.4f)
-                sprinkle (p, locks, 1, 0.3f, reach, false, false, r);
-            break;
-        }
-        case 3:
-        {
-            // la fin du motif se remplit et monte ; une fois sur deux, seulement un tour sur deux
-            const int n = std::min (p.length / 2, 2 + (int) std::lround (a * 4));
-            const int every = r.nextFloat() < 0.5f && p.length <= 32 ? 1 : 0;
-            for (int k = 0; k < n; ++k)
-            {
-                const int i = p.length - n + k;
-                if (! p.steps[(size_t) i].on && r.nextFloat() > 0.55f + 0.4f * a && k + 1 < n)
-                    continue;
-                auto s = p.steps[(size_t) i].on ? p.steps[(size_t) i] : nearby (p, i);
-                const bool fresh = ! p.steps[(size_t) i].on;
-                s.vel = juce::jlimit (30, 127, 55 + k * 65 / std::max (1, n - 1));
-                if (k + 1 == n || r.nextFloat() < a * 0.5f)
-                    s.retrig = pick (r, 2, a > 0.6f ? 4 : 3);
-                if (fresh && every)
-                    for (int c = condCycles; c < conditionNames().size(); ++c)
-                    {
-                        int x = 0, y = 0;
-                        if (conditionCycle (c, x, y) && x == 2 && y == 2)
-                            s.cond = c;
-                    }
-                put (p, i, s);
-            }
-            sprinkle (p, locks, 1, 0.25f, reach, false, false, r);
-            break;
-        }
-        case 4:
-        {
-            auto out = on;
-            shuffle (out, r);
-            int left = (int) std::lround ((double) on.size() * (0.3 + 0.35 * a));
-            for (int i : out)
-            {
-                if (left <= 0)
-                    break;
-                if (i == first || (i % 16 == 0 && a < 0.7f))
-                    continue;
-                drop (p, i);
-                --left;
-            }
-            break;
-        }
-        case 5:
-        {
-            auto free = gaps (p);
-            shuffle (free, r);
-            int left = std::max (1, (int) std::lround ((double) free.size() * (0.15 + 0.35 * a)));
-            for (int i : free)
-            {
-                if (left-- <= 0)
-                    break;
-                auto s = nearby (p, i);
-                s.vel = juce::jlimit (25, 110, s.vel * pick (r, 45, 75) / 100); // notes fantomes
-                if (r.nextFloat() < 0.25f + 0.35f * a)
-                    s.prob = pick (r, 45, 85);
-                if (r.nextFloat() < 0.2f * a)
-                    s.retrig = 2;
-                put (p, i, s);
-            }
-            break;
-        }
-        case 6:
-        {
-            const int by = a < 0.4f ? 1 : pick (r, 1, 3), dir = r.nextBool() ? by : -by;
-            Pattern q = p;
-            for (int i = 0; i < p.length; ++i)
-                q.steps[(size_t) i] = Step();
-            q.steps[(size_t) first] = p.steps[(size_t) first];
-            for (int i : on)
-            {
-                if (i == first)
-                    continue;
-                const bool stay = r.nextFloat() > 0.45f + 0.5f * a;
-                const int to = stay ? i : (i + dir + p.length) % p.length;
-                if (! q.steps[(size_t) to].on)
-                    q.steps[(size_t) to] = p.steps[(size_t) i];
-                else if (! q.steps[(size_t) i].on)
-                    q.steps[(size_t) i] = p.steps[(size_t) i];
-            }
-            p = q;
-            for (int i : trigs (p))
-                if (i != first && r.nextFloat() < 0.3f * a)
-                    p.steps[(size_t) i].micro = pick (r, 2, 8);
-            break;
-        }
-        default:
-        {
-            // break : le strict minimum, qui ouvre le son
-            std::vector<int> keep { first };
-            for (int b = 0; b < bars; ++b)
-                if (r.nextFloat() < 0.75f - 0.4f * a)
-                {
-                    std::vector<int> c;
-                    for (int i : on)
-                        if (i / 16 == b && i != first)
-                            c.push_back (i);
-                    if (! c.empty())
-                        keep.push_back (c[(size_t) r.nextInt ((int) c.size())]);
-                }
-            for (int i : on)
-                if (std::find (keep.begin(), keep.end(), i) == keep.end())
-                    drop (p, i);
-            sprinkle (p, locks, 2, 0.9f, reach * 1.3f, false, false, r);
-            break;
-        }
+        case 1: strike (k); break;
+        case 2: moveNotes (k); break;
+        case 3: relaunch (k); break;
+        case 4: thin (k); break;
+        case 5: densify (k); break;
+        case 6: displace (k); break;
+        default: breakdown (k); break;
     }
+    // jamais une copie conforme
     auto same = p;
     same.seed = src.seed;
     if (same == src)
     {
         breathe (p, 14 + (int) (20 * a), r);
-        sprinkle (p, locks, 1, 0.5f, reach, false, false, r);
+        k.season (1, 0.5f, k.reach);
     }
     return p;
-}
-
-// ====================================================================== GENERER
-const std::vector<GenItem>& generators ()
-{
-    static const std::vector<GenItem> g { { 1, "Euclidien : 3 coups" }, { 2, "Euclidien : 4 coups" },
-        { 3, "Euclidien : 5 coups" }, { 4, "Euclidien : 7 coups" }, { 5, "Euclidien : 9 coups" },
-        { 6, "Euclidien : 11 coups" }, {}, { 7, "Au hasard, léger (25 %)" }, { 8, "Au hasard, moyen (50 %)" },
-        { 9, "Au hasard, dense (75 %)" }, {}, { 10, "Muter : changer 20 % des pas" }, { 11, "Vélocités humaines" },
-        { 12, "Accidents : probabilités, conditions, roulements" }, { 13, "Locks au hasard" },
-        { 14, "Hauteurs au hasard (gamme mineure)" }, { 15, "Ajouter un FILL en fin de motif" }, {},
-        { 16, "Décaler d'un pas vers la droite" }, { 17, "Décaler d'un pas vers la gauche" },
-        { 18, "Inverser l'ordre des pas" }, {}, { 19, "Relancer les dés des probabilités" },
-        { 20, "Enlever tous les locks" }, { 21, "Enlever conditions et probabilités" } };
-    return g;
-}
-
-String generate (Pattern& p, int id, const LockChoice* lock, R& r)
-{
-    static const int hits[] = { 3, 4, 5, 7, 9, 11 };
-    const Pattern old = p;
-    auto fresh = [&] (int i)
-    {
-        auto s = nearby (old, i);
-        s.vel = 100;
-        return s;
-    };
-    if (id >= 1 && id <= 6)
-    {
-        const int k = std::min (hits[id - 1], p.length);
-        for (int i = 0; i < p.length; ++i)
-        {
-            auto& s = p.steps[(size_t) i];
-            if ((i * k) % p.length < k)
-            {
-                if (! s.on)
-                    put (p, i, fresh (i));
-            }
-            else if (s.on)
-                drop (p, i);
-        }
-        return "Euclidien " + String (k) + " sur " + String (p.length) + " pas.";
-    }
-    if (id >= 7 && id <= 9)
-    {
-        const float density = 0.25f * (float) (id - 6);
-        for (int i = 0; i < p.length; ++i)
-        {
-            const bool on = r.nextFloat() < density;
-            if (on && ! p.steps[(size_t) i].on)
-                put (p, i, fresh (i));
-            else if (! on && p.steps[(size_t) i].on)
-                drop (p, i);
-        }
-        return U8 ("Pas tirés au hasard. Garde, ou flèche retour.");
-    }
-    switch (id)
-    {
-        case 10:
-        {
-            const int n = std::max (1, p.length / 5);
-            for (int k = 0; k < n; ++k)
-            {
-                const int i = r.nextInt (p.length);
-                if (p.steps[(size_t) i].on)
-                    drop (p, i);
-                else
-                    put (p, i, fresh (i));
-            }
-            return "Mutation : " + String (n) + U8 (" pas changés.");
-        }
-        case 11:
-            for (int i : trigs (p))
-            {
-                auto& s = p.steps[(size_t) i];
-                s.vel = juce::jlimit (20, 127, s.vel + pick (r, -30, 20));
-            }
-            return U8 ("Vélocités humanisées.");
-        case 12:
-        {
-            juce::StringArray cycles { "1:2", "2:2", "1:3", "1:4", "3:4", "4:4" };
-            const auto names = conditionNames();
-            for (int i : trigs (p))
-            {
-                auto& s = p.steps[(size_t) i];
-                const float x = r.nextFloat();
-                if (x < 0.25f)
-                    s.prob = pick (r, 40, 90);
-                else if (x < 0.40f)
-                    s.cond = std::max (0, names.indexOf (cycles[r.nextInt (6)]));
-                else if (x < 0.48f)
-                    s.retrig = pick (r, 2, 4);
-                else if (x < 0.55f)
-                    s.micro = pick (r, -8, 8);
-            }
-            return U8 ("Accidents semés : probabilités, tours, roulements, décalages.");
-        }
-        case 13:
-        {
-            if (! lock)
-                return U8 ("Touche d'abord un potard de cette piste : c'est lui qui bougera pas par pas.");
-            auto where = trigs (p);
-            if (where.empty())
-                for (int i = 0; i < p.length; i += 2)
-                    where.push_back (i);
-            int n = 0;
-            for (int i : where)
-                if (r.nextFloat() < 0.6f)
-                    n += p.steps[(size_t) i].setLock (
-                        lock->t, juce::jlimit (0.0f, 1.0f, lock->norm + (r.nextFloat() - 0.5f) * 0.8f));
-            return String (n) + U8 (" locks tirés autour de la valeur actuelle.");
-        }
-        case 14:
-        {
-            static const int minor[] = { 0, 3, 5, 7, 10, 12 };
-            int low = 127;
-            for (int i : trigs (p))
-                low = std::min (low, p.steps[(size_t) i].note);
-            for (int i : trigs (p))
-                if (r.nextFloat() < 0.7f)
-                    p.steps[(size_t) i].note = std::min (127, low + minor[r.nextInt (6)]);
-            return U8 ("Hauteurs tirées dans la gamme mineure.");
-        }
-        case 15:
-        {
-            const int n = std::min (4, p.length);
-            for (int k = 0; k < n; ++k)
-            {
-                const int i = p.length - n + k;
-                if (p.steps[(size_t) i].on)
-                    continue;
-                auto s = fresh (i);
-                s.cond = condFill;
-                s.vel = 70 + k * 18;
-                s.retrig = k == n - 1 ? 4 : (k == 1 ? 2 : 1);
-                put (p, i, s);
-            }
-            if (p == old)
-            {
-                auto& s = p.steps[(size_t) p.length - 1];
-                s.retrig = 4;
-                s.cond = condFill;
-            }
-            return U8 ("Fill posé : il joue seulement quand FILL est enfoncé.");
-        }
-        case 16:
-        case 17:
-            for (int i = 0; i < p.length; ++i)
-                p.steps[(size_t) ((i + (id == 16 ? 1 : p.length - 1)) % p.length)] = old.steps[(size_t) i];
-            return U8 ("Motif décalé.");
-        case 18: std::reverse (p.steps.begin(), p.steps.begin() + p.length); return U8 ("Pas inversés.");
-        case 19: p.seed = pick (r, 1, 999999); return U8 ("Dés relancés : les probabilités tombent autrement.");
-        case 20:
-            for (auto& s : p.steps)
-                s.clearLocks();
-            return U8 ("Locks enlevés.");
-        case 21:
-            for (auto& s : p.steps)
-            {
-                s.prob = 100;
-                s.cond = 0;
-            }
-            p.prob = 100;
-            return U8 ("Conditions et probabilités enlevées.");
-        default: return {};
-    }
 }
 } // namespace proteon

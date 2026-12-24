@@ -13,42 +13,18 @@ static double unitHash (juce::uint32 seed, juce::int64 k)
     return (double) (h >> 11) / 9007199254740992.0;
 }
 
-void SequencePlayer::setPattern (const Pattern& p, double clip16, const std::vector<Pattern>* neighbours)
+void SequencePlayer::setPattern (const Pattern& p, double clip16, const Neighbours* neighbours)
 {
     pat = p;
     pat.length = juce::jlimit (1, kMaxSteps, p.length);
     above = neighbours;
     wrap[0] = std::max<juce::int64> (1, std::llround (clip16 * speedFactor (pat.speed)));
     for (int d = 1; d <= depth(); ++d)
-    {
-        const auto& q = at (d);
-        const double one = q.lengthIn16();
-        // meme duree que la boucle calculee de la voisine (sans son harmonie), sans allocation
-        juce::int64 turns = 1;
-        for (int i = 0; i < q.length; ++i)
-        {
-            int a = 0, b = 0;
-            if (const auto& s = q.steps[(size_t) i]; s.on && conditionCycle (s.cond, a, b))
-            {
-                juce::int64 x = turns, y = b;
-                while (y)
-                {
-                    const auto r = x % y;
-                    x = y;
-                    y = r;
-                }
-                turns = turns / x * b;
-            }
-        }
-        const double base = one * std::max (1.0, std::ceil (64.0 / one - 1e-9)), least = q.hasChance() ? 128 : 0;
-        double len = base;
-        while (len + base <= 256.0 + 1e-6 && ! (len >= least - 1e-6 && std::llround (len / one) % turns == 0))
-            len += base;
-        wrap[(size_t) d] = std::max<juce::int64> (1, std::llround (std::min (256.0, len) * speedFactor (q.speed)));
-    }
+        wrap[(size_t) d] =
+            std::max<juce::int64> (1, std::llround ((*above)[(size_t) d - 1].clip16 * speedFactor (at (d).speed)));
 }
 
-void SequencePlayer::reset ()
+void SequencePlayer::reset()
 {
     cursor = -1;
     held = -1;

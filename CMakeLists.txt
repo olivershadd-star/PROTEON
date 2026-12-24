@@ -71,7 +71,7 @@ set(MD_SOURCES
     ${MD}/third_party/rmc/Core/Params.cpp ${MD}/third_party/rmc/Engine/ToneEngine.cpp
     ${MD}/third_party/rmc/DSP/Wavetables.cpp ${MD}/third_party/rmc/TonePresets.cpp ${MD}/third_party/rmc/ZcrPresets.cpp)
 set(MD_INCLUDES "${MD}/src;${MD}/third_party/rmc;${MD}/third_party/surge/include")
-set_source_files_properties(${MD_SOURCES} src/engines/ModularBridge.cpp PROPERTIES INCLUDE_DIRECTORIES "${MD_INCLUDES}")
+set_source_files_properties(${MD_SOURCES} src/engines/ModularBridge.cpp src/engines/KinetaktBridge.cpp PROPERTIES INCLUDE_DIRECTORIES "${MD_INCLUDES}")
 
 # ------------------------------------------------------------------ PROTEON
 file(GLOB_RECURSE PROTEON_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)

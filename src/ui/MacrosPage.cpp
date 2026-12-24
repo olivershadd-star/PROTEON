@@ -37,7 +37,7 @@ struct Macros final : Page
         }
     }
 
-    void resized () override
+    void resized() override
     {
         for (int i = 0; i < 4; ++i)
         {
@@ -48,7 +48,7 @@ struct Macros final : Page
         }
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         auto* c = lab.current();
         for (int i = 0; i < 4; ++i)

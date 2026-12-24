@@ -130,7 +130,7 @@ struct Top final : Part
         }
     }
 
-    void resized () override
+    void resized() override
     {
         stop.setBounds (650, 9, 50, 34);
         play.setBounds (706, 9, 56, 34);
@@ -146,7 +146,7 @@ struct Top final : Part
         info.setBounds (1520, 9, 34, 34);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         play.setOn (lab.core.playing);
         bpm.setText (String (lab.project.bpm, lab.project.bpm == std::round (lab.project.bpm) ? 0 : 1),
@@ -159,7 +159,7 @@ struct Top final : Part
         master.update (lab.project.masterDb);
     }
 
-    void tick () override
+    void tick() override
     {
         metro.setOn (lab.core.metronome);
         const float a = lab.core.masterPeak[0], b = lab.core.masterPeak[1];

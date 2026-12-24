@@ -12,19 +12,31 @@ A lire avant toute modification (Claude, Codex...). Le proprietaire n'est pas de
    Un nouveau numero dans `CMakeLists.txt` pousse sur `main` publie une version.
 
 ## Carte (`src/`)
-| Fichier | Role |
-|---|---|
-| `Catalog` | contrat commun des modules : reglages, unites, provenance (`modular.*`, `rx.*`) |
-| `ModularBridge` | seul fichier qui voit MODULAR : modules, oscillateurs, ZCR, wave, noms et valeurs de KINETAKT, master |
-| `Sequence` | le sequenceur KINETAKT de PROTEON : trigs, conditions, hasard, roulements, arpege |
-| `Variation` | VARIER (B a H depuis un motif) et GENERER |
-| `RxBridge` | seul fichier qui voit RANDOMIZER X : tirage, isolement d'une partie, lecture des motifs, voix, structure |
-| `Hybrid` | hybridation du tirage, sous-racks, macros reliees |
-| `Project` | donnees et sauvegarde (`.proteon`, JSON) |
-| `Voice` | la construction en marche et le rendu d'une boucle ou d'une transition |
-| `Audio` | horloge, lecture des clips, console, bus, passage sans verrou |
-| `Lab` | editions, arbitre, file de rendus, annulation, fichiers |
-| `Ui`, `Editor`, `Bottom`, `SeqPage` | interface (plan 1600 x 900) |
+Chaque dossier ne connait que ceux qui sont au-dessus de lui dans ce tableau.
+
+| Dossier | Fichiers | Role |
+|---|---|---|
+| `core/` | `Catalog` | contrat commun des modules : reglages, unites, provenance (`modular.*`, `rx.*`) |
+| | `Pattern` | un motif : pas, locks, LFO, arpege, conditions, et **le** calcul de duree d'une boucle (`clipLength`) |
+| | `Project` | toutes les donnees d'un morceau et la sauvegarde (`.proteon`, JSON) |
+| | `Sequence` | le sequenceur KINETAKT de PROTEON : trigs, conditions, hasard, roulements, arpege |
+| | `Variation`, `Generate`, `PatternTools` | VARIER (une fonction par recette), GENERER (une par ligne du menu), outils communs |
+| | `Hybrid`, `Blocks` | hybridation du tirage et sous-racks ; blocs reglables d'une construction |
+| `engines/` | `ModularBridge` | seul fichier qui voit les moteurs de MODULAR |
+| | `KinetaktBridge` | noms, valeurs et lecteur d'origine de KINETAKT (pour la comparaison) |
+| | `RxBridge` | seul fichier qui voit RANDOMIZER X : tirage, isolement d'une partie, motifs, voix, structure |
+| `audio/` | `Voice`, `Render`, `Audio` | construction en marche ; rendu d'une boucle ; horloge, clips, console, bus |
+| `lab/` | `Lab` et un fichier par metier | arbitre, rendus (`LabRender`), tirage (`LabDraw`), motifs (`LabPattern`), reglages (`LabEdit`), session et arrangement (`LabSession`), fichiers (`LabFiles`) |
+| `ui/` | un fichier par panneau | `Root` place tout ; `State` est partage ; `Ui` = boutons, potards, couleurs |
+| | `SeqPage` | place `VaryPanel`, `StepPanel`, `SidePanel` ; `SeqModel` est ce qu'ils partagent |
+| `app/` | `Processor` | entree du programme, carte son, MIDI |
+
+Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jamais dans leur `.h`.
+
+## Ecriture
+- Un fichier par sujet, 600 lignes environ au plus ; une fonction fait une chose. Exceptions connues : `RxBridge.cpp` et
+  `ModularBridge.cpp`, longs mais isoles.
+- Mise en page : `.clang-format` (120 colonnes). `clang-format -i $(find src tests -name '*.cpp' -o -name '*.h')`.
 
 ## Points etablis
 - Une partie RX est isolee avec le seul sequenceur des pistes qui agissent sur elle (kick pour la pompe, liens).
@@ -34,14 +46,22 @@ A lire avant toute modification (Claude, Codex...). Le proprietaire n'est pas de
 - Un lock vise un `Target` quelconque de la construction, valeur 0..1. Le moteur pose locks et LFO par-dessus la valeur de
   fond (`ConstructionEngine::overlay`). Une note sans lock rend sa valeur au reglage.
 - `clipLength` allonge la boucle calculee (256 doubles-croches au plus) ; les automations gardent `loopLen16`.
+  C'est le seul calcul de duree. Une voisine ecoutee par NEI voyage avec sa duree exacte (`Neighbour`) : `testNeighbour`.
 - FILL = une deuxieme boucle calculee (`Track::fills`), la lecture passe de l'une a l'autre.
 - `Step` a un constructeur ecrit a la main : GCC 13 initialisait mal les grands tableaux de pas.
 - La progression harmonique est suivie par `Construction::transpose` et allonge la boucle.
-- Un rendu est perime quand sa cle (`Project::assetKey`) change : construction, motif, tempo, frequence, motif du kick lie, motif de la voisine ecoutee par NEI.
+- Un rendu est perime quand sa cle (`Project::assetKey`) change : construction, motif, tempo, frequence, motif du kick lie, motif et duree de la voisine ecoutee par NEI.
 
 ## Tests
-`proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX d'origine), `proteon_tests fuzz 300`,
-`proteon_tests images DOSSIER`.
+Un fichier par sujet dans `tests/`. `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX
+d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`.
+
+`proteon_tests empreinte DOSSIER` reduit motifs, sons, lecture, ecrans et editions a des nombres : a faire avant et apres un
+rangement, puis comparer les deux `empreinte.txt`. Il faut une horloge figee. ELECTRO et ELECTRO_INDUS varient d'un calcul a
+l'autre meme sans rien changer (le moteur RX d'origine a une part de hasard).
+
+## Aller vite
+Changer le numero de version recompile tout. Donc : tous les controles d'abord, le numero en dernier.
 
 ## Fabrication Windows locale
 

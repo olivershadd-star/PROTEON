@@ -2,13 +2,12 @@
 #include "../engines/ModularBridge.h"
 #include "../engines/RxBridge.h"
 #include <atomic>
-#include <numeric>
 
 namespace proteon
 {
 using juce::var;
 
-juce::uint64 nextRevision ()
+juce::uint64 nextRevision()
 {
     static std::atomic<juce::uint64> n { 1 };
     return ++n;
@@ -59,7 +58,7 @@ const ModuleInst* Construction::find (int id) const
 double Construction::loopLen16 (int variant) const
 {
     const double one = patterns[(size_t) variant].lengthIn16();
-    double len = one * std::max (1.0, std::ceil (64.0 / one - 1e-9)); // au moins 4 mesures
+    const double len = patterns[(size_t) variant].baseLen16();
     const double bars = harmonyBars * 16.0;
     if (bars > len)
     {
@@ -70,87 +69,6 @@ double Construction::loopLen16 (int variant) const
         return std::max (len, bars);
     }
     return std::min (256.0, len);
-}
-
-// ====================================================================== sequence
-bool Step::setLock (Target t, float v)
-{
-    int i = findLock (t);
-    if (i < 0)
-    {
-        if (locks >= kMaxLocks)
-            return false;
-        i = locks++;
-    }
-    lock[(size_t) i] = { t, juce::jlimit (0.0f, 1.0f, v) };
-    return true;
-}
-
-void Step::removeLock (Target t)
-{
-    const int i = findLock (t);
-    if (i < 0)
-        return;
-    for (int k = i; k + 1 < locks; ++k)
-        lock[(size_t) k] = lock[(size_t) k + 1];
-    lock[(size_t) --locks] = {};
-}
-
-double Pattern::lengthIn16 () const
-{
-    return juce::jlimit (1, kMaxSteps, length) / speedFactor (speed);
-}
-
-bool Pattern::hasChance () const
-{
-    for (int i = 0; i < length; ++i)
-        if (const auto& s = steps[(size_t) i]; s.on && s.prob * prob / 100 < 100)
-            return true;
-    return arp.mode == 4;
-}
-
-bool Pattern::uses (int a, int b) const
-{
-    for (int i = 0; i < length; ++i)
-        if (const auto& s = steps[(size_t) i]; s.on && (s.cond == a || s.cond == b))
-            return true;
-    return false;
-}
-
-double clipLength (const Pattern& p, double base, const std::vector<Pattern>* above)
-{
-    constexpr double top = 256; // 16 mesures au plus
-    const double one = p.lengthIn16();
-    juce::int64 turns = 1; // le motif doit faire un multiple de ce nombre de tours
-    for (int i = 0; i < p.length; ++i)
-    {
-        int a = 0, b = 0;
-        if (const auto& s = p.steps[(size_t) i]; s.on && conditionCycle (s.cond, a, b))
-            turns = std::lcm (turns, (juce::int64) b);
-    }
-    std::vector<double> fit; // et sa duree un multiple de celles-ci
-    if (p.lfo.active() && p.lfo.mode == 0)
-        fit.push_back (lfoSteps (p.lfo.cycle) / speedFactor (p.speed));
-    double least = p.hasChance() ? 128 : 0;
-    if (above && ! above->empty() && p.uses (condNei, condNotNei))
-    {
-        const std::vector<Pattern> next (above->begin() + 1, above->end());
-        const auto& q = above->front();
-        fit.push_back (
-            clipLength (q, q.lengthIn16() * std::max (1.0, std::ceil (64.0 / q.lengthIn16() - 1e-9)), &next));
-    }
-    auto whole = [] (double x) { return std::abs (x - std::round (x)) < 1e-6; };
-    double best = std::min (top, base);
-    for (double len = base; len <= top + 1e-6; len += base)
-    {
-        best = len;
-        bool ok = len >= least - 1e-6 && (turns == 1 || whole (len / one / (double) turns));
-        for (double f : fit)
-            ok = ok && whole (len / f);
-        if (ok)
-            break;
-    }
-    return best;
 }
 
 Track::Track (const Track& o)
@@ -206,11 +124,16 @@ std::vector<int> Project::aboveTracks (int track, int variant) const
     return v;
 }
 
-std::vector<Pattern> Project::above (int track, int variant) const
+Neighbours Project::above (int track, int variant) const
 {
-    std::vector<Pattern> v;
-    for (int t : aboveTracks (track, variant))
-        v.push_back (tracks[(size_t) t].c->patterns[(size_t) variant]);
+    // de la plus lointaine a la plus proche : la duree d'une piste depend de celle qu'elle ecoute
+    const auto list = aboveTracks (track, variant);
+    Neighbours v;
+    for (auto it = list.rbegin(); it != list.rend(); ++it)
+    {
+        const auto& c = *tracks[(size_t) *it].c;
+        v.insert (v.begin(), { c.patterns[(size_t) variant], c.clipLen16 (variant, &v) });
+    }
     return v;
 }
 
@@ -245,7 +168,12 @@ juce::uint64 Project::assetKey (int track, int variant, double sr, bool fill) co
                 mix (tracks[(size_t) o].patternRevision[0] + 7);
     if (t.c)
         for (int o : aboveTracks (track, variant))
-            mix (tracks[(size_t) o].patternRevision[(size_t) variant] + 13);
+        {
+            // NEI : le motif de la voisine, et la duree de sa boucle qui depend aussi de son harmonie
+            const auto& n = tracks[(size_t) o];
+            mix (n.patternRevision[(size_t) variant] + 13);
+            mix ((juce::uint64) std::llround (n.c->loopLen16 (variant) * 1000));
+        }
     if (fill)
         mix (99991);
     return h == 0 ? 1 : h;
@@ -302,7 +230,7 @@ struct Obj
         return *this;
     }
 
-    operator var () const { return var (o.get()); }
+    operator var() const { return var (o.get()); }
 };
 
 var saveModule (const ModuleInst& m)
@@ -563,7 +491,7 @@ std::unique_ptr<Construction> loadConstruction (const var& v, String& error)
 }
 } // namespace
 
-var Project::toVar () const
+var Project::toVar() const
 {
     juce::Array<var> ts, ss, bs, ls;
     for (auto& t : tracks)

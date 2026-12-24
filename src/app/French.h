@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_core/juce_core.h>
 
-inline void installFrench ()
+inline void installFrench()
 {
     juce::LocalisedStrings::setCurrentMappings (
         new juce::LocalisedStrings (juce::String::fromUTF8 (R"fr(language: French

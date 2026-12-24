@@ -71,7 +71,7 @@ jobs:
           body: |
             **PROTEON : prototype du laboratoire generatif modulaire (ANKS Labs).**
 
-            Nouveau : le sequenceur de KINETAKT est dedans (locks par pas, conditions, FILL, LFO, arpegiateur, GENERER, LIVE REC) et **VARIER** fabrique B a H depuis la variante que tu aimes.
+            Nouveau dans la 0.2.1 : la condition **NEI** reste juste meme quand la boucle de la piste voisine est tres longue. Le code est range ; le son et l'ecran ne changent pas.
 
             1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
             2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.

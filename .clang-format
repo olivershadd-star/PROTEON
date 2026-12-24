@@ -11,9 +11,9 @@ BreakBeforeBraces: Allman
 SpaceBeforeParens: Custom
 SpaceBeforeParensOptions:
   AfterControlStatements: true
-  AfterFunctionDefinitionName: true
-  AfterFunctionDeclarationName: true
-  AfterOverloadedOperator: true
+  AfterFunctionDefinitionName: false
+  AfterFunctionDeclarationName: false
+  AfterOverloadedOperator: false
   BeforeNonEmptyParentheses: true
 SpaceAfterLogicalNot: true
 SpaceBeforeCpp11BracedList: true

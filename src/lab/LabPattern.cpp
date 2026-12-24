@@ -151,7 +151,7 @@ void Lab::generateSteps (int id, Target touched)
     auto* c = current();
     if (! c)
         return;
-    if (! c->driven && id != 13 && id != 19 && id != 20)
+    if (! c->driven && id != genLocks && id != genLuck && id != genClearLocks)
     {
         say (U8 ("Ce son est tenu par son module d'origine : il n'a pas de notes, seulement des locks."));
         return;
@@ -211,7 +211,7 @@ void Lab::setRecording (bool on)
         setDirect (false);
 }
 
-void Lab::drainPlayed ()
+void Lab::drainPlayed()
 {
     AudioCore::Played x;
     while (core.popPlayed (x))

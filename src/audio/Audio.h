@@ -1,7 +1,7 @@
 // PROTEON - ANKS Labs
 // Le moteur de lecture : une horloge, les clips deja calcules, la seule construction en direct, la console.
 #pragma once
-#include "Voice.h"
+#include "Render.h"
 #include <atomic>
 
 namespace proteon
@@ -11,7 +11,7 @@ template <typename T>
 class Handoff
 {
 public:
-    ~Handoff ()
+    ~Handoff()
     {
         delete pending.exchange (nullptr);
         delete active;
@@ -20,16 +20,16 @@ public:
 
     void publish (T* fresh) { delete pending.exchange (fresh); } // interface
 
-    void collect ()
+    void collect()
     {
         T* x = nullptr;
         while (pop (x))
             delete x;
     } // interface
 
-    T* current () const { return active; } // audio
+    T* current() const { return active; } // audio
 
-    bool poll () // audio : vrai si un nouvel objet est arrive
+    bool poll() // audio : vrai si un nouvel objet est arrive
     {
         if (pending.load (std::memory_order_acquire) == nullptr || full())
             return false;
@@ -42,7 +42,7 @@ public:
         return true;
     }
 
-    void drop ()
+    void drop()
     {
         if (active && ! full())
         {
@@ -51,7 +51,7 @@ public:
         }
     } // audio
 private:
-    bool full () const { return (w.load() + 1) % N == r.load(); }
+    bool full() const { return (w.load() + 1) % N == r.load(); }
 
     void push (T* x)
     {
@@ -129,7 +129,7 @@ public:
     void livePattern (int variant, const Pattern&);
     void liveParam (Target, float value);
     void uiKey (int note, float vel, bool on);
-    void collect ();
+    void collect();
 
     struct Played
     {
@@ -149,7 +149,7 @@ public:
     std::array<std::atomic<float>, kTracks * 2> peaks;
     std::array<std::atomic<float>, 2> masterPeak;
     std::atomic<float> cpu { 0 }, cpuMax { 0 }, reduction { 0 };
-    AudioCore ();
+    AudioCore();
 
 private:
     struct Voice
@@ -166,7 +166,22 @@ private:
         float v = 0;
     };
 
+    // ---- au debut de chaque bloc : ce que l'interface a demande
+    void takePlan();
+    void takeFill();
+    void takeLive();
+    void takeCommands();
+    void takePattern();
+    void takeTransport();
+    int untilBarEnd (int n);             // avance a la mesure suivante au besoin, renvoie la longueur sans coupure
+    void report (int n, double seconds); // positions et charge montrees a l'ecran
+
+    // ---- le son, par morceaux de 128 echantillons au plus
     void chunk (float* l, float* r, int n);
+    void mixTrack (int track, float* l, float* r, int n, float smooth);
+    void mixLiveTail (float* l, float* r, int n);
+    void mixBuses (float* l, float* r, int n);
+    void click (float* l, float* r, int n);
     void barChange (juce::int64 bar);
     const AudioAsset* clipOf (int track, int variant) const;
     void played (int note, float vel, bool on);

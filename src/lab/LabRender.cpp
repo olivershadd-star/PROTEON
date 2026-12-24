@@ -4,7 +4,7 @@
 
 namespace proteon
 {
-void Lab::run ()
+void Lab::run()
 {
     while (! threadShouldExit())
     {
@@ -161,7 +161,7 @@ void Lab::store (RenderRequest& q, AssetPtr a)
     }
 }
 
-void Lab::timerCallback ()
+void Lab::timerCallback()
 {
     core.collect();
     for (size_t i = 0; i < graveyard.size();)
@@ -216,7 +216,7 @@ void Lab::timerCallback ()
     }
 }
 
-void Lab::startLive ()
+void Lab::startLive()
 {
     if (! current())
         return;
@@ -234,7 +234,7 @@ void Lab::startLive ()
         selected, variant());
 }
 
-void Lab::stopLive ()
+void Lab::stopLive()
 {
     if (! live)
         return;

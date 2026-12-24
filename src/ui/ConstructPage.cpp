@@ -40,7 +40,7 @@ struct Construct final : Page
         }
     }
 
-    void sourceMenu ()
+    void sourceMenu()
     {
         auto* c = lab.current();
         if (! c)
@@ -74,7 +74,7 @@ struct Construct final : Page
             });
     }
 
-    void addMenu ()
+    void addMenu()
     {
         if (! lab.current())
             return;
@@ -105,7 +105,7 @@ struct Construct final : Page
             });
     }
 
-    void resized () override
+    void resized() override
     {
         source.setBounds (8, 4, 190, 24);
         view.setBounds (8, 32, 1000, getHeight() - 36);
@@ -114,7 +114,7 @@ struct Construct final : Page
             macro[(size_t) i].setBounds (1422 + (i % 2) * 78, 34 + (i / 2) * 104, 70, 88);
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         boxes.clear();
         auto* c = lab.current();
@@ -150,7 +150,7 @@ struct Construct final : Page
         repaint();
     }
 
-    void scrollTo ()
+    void scrollTo()
     {
         if (st.firstBlock < (int) boxes.size() && ! boxes.empty())
         {
@@ -168,7 +168,7 @@ struct Construct final : Page
         view.setViewPosition (view.getViewPositionX() - (int) ((w.deltaY + w.deltaX) * 500), 0);
     }
 
-    void tick () override
+    void tick() override
     {
         for (auto& b : boxes)
             b->tick();

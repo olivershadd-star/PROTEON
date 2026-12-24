@@ -3,53 +3,34 @@
 #pragma once
 #include "../engines/ModularBridge.h"
 #include "../engines/RxBridge.h"
+#include "../core/Blocks.h"
 #include "../core/Sequence.h"
 
 namespace proteon
 {
-// Tous les blocs reglables d'une construction, dans l'ordre du signal
-struct BlockView
-{
-    int id = 0;
-    String title, type;
-    Origin origin = Origin::Proteon;
-    std::vector<ParamInfo> params;
-    std::vector<int> face; // les 8 commandes principales
-    bool isSource = false, on = true, isRack = false;
-    int parent = 0; // sous-rack contenant ce bloc
-};
-
-std::vector<BlockView> blocksOf (const Construction&, bool openRacks = true);
-float getParam (const Construction&, Target, int variant);
-void setParam (Construction&, Target, float value, int variant);
-const ParamInfo* paramInfo (const std::vector<BlockView>&, Target);
-bool lockable (const ParamInfo&, Target); // ce reglage peut changer pas par pas
-
 struct SeqContext // ce que la sequence entend des autres pistes
 {
-    std::vector<Pattern> helpers;                      // kick de la pompe et pistes liees
-    std::array<std::vector<Pattern>, kVariants> above; // voisines pour NEI
+    Neighbours helpers;                      // kick de la pompe et pistes liees
+    std::array<Neighbours, kVariants> above; // voisines pour NEI
 };
 
 SeqContext contextOf (const Project&, int track);
 float lfoWave (int wave, double turns); // -1 a 1
-ModuleInst makeInst (Project&, const String& type);
-ModuleInst makeRack (Project&, const juce::StringArray& types, const String& name);
 
 class ConstructionEngine
 {
 public:
     ConstructionEngine (const Construction&, SeqContext, double sr, int variant, bool fill = false);
-    ~ConstructionEngine ();
+    ~ConstructionEngine();
     void setVariant (int variant, float glideBars = 0);
     void setParam (Target, float value); // sans allocation
     void setPattern (int variant, const Pattern&);
     void setFill (bool);
     void keyboard (int note, float velocity, bool on);
     void process (float* l, float* r, int n, double pos16, double bpm, bool playing);
-    int latency () const;
+    int latency() const;
 
-    double loopLen () const { return clips[(size_t) variant]; }
+    double loopLen() const { return clips[(size_t) variant]; }
 
 private:
     struct Unit
@@ -115,17 +96,4 @@ private:
     float velocity = 0.8f, fade = 0;
 };
 
-// Rend une variante en boucle (ou la transition entre deux variantes). Appele hors du calcul temps reel.
-struct RenderRequest
-{
-    std::unique_ptr<Construction> c;
-    SeqContext context;
-    bool fill = false;
-    int track = 0, variant = 0, from = -1, glideBars = 0, atBar = 0;
-    double bpm = 128, sr = 48000;
-    juce::uint64 key = 0;
-};
-
-AssetPtr renderAsset (const RenderRequest&, const std::atomic<bool>& cancel);
-float levelTarget (const String& role);
 } // namespace proteon

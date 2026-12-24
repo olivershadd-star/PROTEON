@@ -16,13 +16,13 @@ struct C9 final : Part
 
     juce::Rectangle<int> row (int i) const { return { 8, 40 + i * 21, 250, 20 }; }
 
-    void rebuild () override
+    void rebuild() override
     {
         first = juce::jlimit (0, std::max (0, (int) lab.project.sections.size() - 6), first);
         repaint();
     }
 
-    void tick () override
+    void tick() override
     {
         int p = -1;
         if (lab.core.arrangement && lab.core.playing)

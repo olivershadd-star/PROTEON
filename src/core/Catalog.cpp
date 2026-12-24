@@ -25,7 +25,7 @@ String ParamInfo::text (float v) const
     return unit.isEmpty() ? s : s + " " + unit;
 }
 
-const std::vector<ModuleInfo>& catalog ()
+const std::vector<ModuleInfo>& catalog()
 {
     static const std::vector<ModuleInfo> all = []
     {

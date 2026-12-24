@@ -1,12 +1,11 @@
 // PROTEON - ANKS Labs
-// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources, valeurs de KINETAKT.
+// Le seul fichier qui connait le code de MODULAR 1.16.8 : modules du rack, sources, master.
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "ModularBridge.h"
 #include "../core/Sequence.h"
 
-#include "Engine.h"           // MODULAR
-#include "KinetaktSequence.h" // MODULAR
-#include "MasterDynamics.h"   // MODULAR
+#include "Engine.h"         // MODULAR
+#include "MasterDynamics.h" // MODULAR
 #include "../../third_party/modular/third_party/rmc/Engine/ToneEngine.h"
 #include "../../third_party/modular/third_party/rmc/ZcrPresets.h"
 
@@ -17,10 +16,11 @@ namespace
 using anks::RackField;
 using anks::RackParameters;
 
+// 0 = rackFields, 1 = lightFields, 2 = lifeFields, 3 = FX Rack
 struct FieldRef
 {
     int table = 0, index = 0;
-}; // 0 = rackFields, 1 = lightFields, 2 = lifeFields, 3 = FX Rack
+};
 
 struct TypeDef
 {
@@ -174,7 +174,7 @@ struct Layout
     std::vector<FieldRef> refs;
 };
 
-const std::vector<Layout>& layouts ()
+const std::vector<Layout>& layouts()
 {
     static const std::vector<Layout> all = []
     {
@@ -307,7 +307,7 @@ public:
         dirty = true;
     }
 
-    int latency () const override { return anks::nativeLatency (rp) + anks::surgeLatency (rp.type); }
+    int latency() const override { return anks::nativeLatency (rp) + anks::surgeLatency (rp.type); }
 
     void process (float* l, float* r, int n, const BlockCtx& c) override
     {
@@ -361,7 +361,7 @@ private:
             fxValues[(size_t) ref.index] = v;
     }
 
-    void rebuild ()
+    void rebuild()
     {
         RackParameters p;
         p.type = layout.type;
@@ -490,7 +490,7 @@ void setOscType (std::vector<float>& values, int slot, int type)
         values[(size_t) (kOscCommon + slot * 16 + k)] = (float) d[(size_t) k];
 }
 
-int zcrCount ()
+int zcrCount()
 {
     return mcr7::zcrPresetCount;
 }
@@ -505,7 +505,7 @@ String zcrPresetCategory (int i)
     return mcr7::zcrCategory (i);
 }
 
-const std::vector<ParamInfo>& zcrInfos ()
+const std::vector<ParamInfo>& zcrInfos()
 {
     static const std::vector<ParamInfo> v = []
     {
@@ -519,7 +519,7 @@ const std::vector<ParamInfo>& zcrInfos ()
     return v;
 }
 
-const std::vector<ParamInfo>& waveInfos ()
+const std::vector<ParamInfo>& waveInfos()
 {
     static const std::vector<ParamInfo> v { makeInfo ("Début", 0, 1, 0), makeInfo ("Fin", 0, 1, 1),
         makeInfo ("Note d'origine", 0, 127, 48, 1), makeInfo ("Accord", -24, 24, 0, 0, 1, "dt"),
@@ -545,7 +545,7 @@ struct ModularSource::Impl
     juce::uint64 serial = 0;
     float lastL = 0, lastR = 0, tailL = 0, tailR = 0, tailCoef = 0;
 
-    void read ()
+    void read()
     {
         auto get = [this] (int i) { return (double) (i < (int) v.size() ? v[(size_t) i] : 0.0f); };
         params.rack.enabled = true;
@@ -656,7 +656,7 @@ ModularSource::ModularSource (const Construction& c, double sr) : impl (std::mak
     s.read();
 }
 
-ModularSource::~ModularSource () = default;
+ModularSource::~ModularSource() = default;
 
 void ModularSource::setParam (int i, float value)
 {
@@ -667,7 +667,7 @@ void ModularSource::setParam (int i, float value)
     }
 }
 
-bool ModularSource::sounding () const
+bool ModularSource::sounding() const
 {
     return impl->voice ? impl->voice->active : ! impl->tone.isSilent();
 }
@@ -763,16 +763,16 @@ struct MasterFx::Impl
     float red = 0;
 };
 
-MasterFx::MasterFx () : impl (std::make_unique<Impl>()) {}
+MasterFx::MasterFx() : impl (std::make_unique<Impl>()) {}
 
-MasterFx::~MasterFx () = default;
+MasterFx::~MasterFx() = default;
 
 void MasterFx::prepare (double sr)
 {
     impl->dsp.prepare (sr, {});
 }
 
-float MasterFx::reductionDb () const
+float MasterFx::reductionDb() const
 {
     return impl->red;
 }
@@ -791,123 +791,4 @@ void MasterFx::process (float* l, float* r, int n, bool limiter)
     impl->red = (float) impl->dsp.limiterReduction();
 }
 
-// ====================================================================== KINETAKT : noms, valeurs et lecteur de reference
-double speedFactor (int speed)
-{
-    return lab::trigSpeedFactor (speed);
-}
-
-double arpSteps (int speed)
-{
-    return lab::arpSpeedSteps (speed);
-}
-
-double lfoSteps (int cycle)
-{
-    return lab::trigLfoCycleSteps (cycle);
-}
-
-bool conditionCycle (int code, int& a, int& b)
-{
-    return lab::trigConditionCycle (code, a, b);
-}
-
-static_assert ((int) condCycles == (int) lab::TrigCondCycleFirst && (int) condNotNei == (int) lab::TrigCondNotNei
-               && kMaxLocks == lab::TrigLocksPerStep);
-
-template <class F>
-static juce::StringArray namesOf (int n, F f)
-{
-    juce::StringArray a;
-    for (int i = 0; i < n; ++i)
-        a.add (U8 (std::string (f (i)).c_str()));
-    return a;
-}
-
-juce::StringArray conditionNames ()
-{
-    return namesOf (lab::trigConditionCount(), lab::trigConditionName);
-}
-
-juce::StringArray conditionHelp ()
-{
-    return { U8 ("joue toujours"), U8 ("seulement quand FILL est enfoncé"), U8 ("sauf quand FILL est enfoncé"),
-        U8 ("si le dernier pas à condition a joué"), U8 ("si le dernier pas à condition n'a pas joué"),
-        U8 ("si le dernier pas à condition de la piste voisine a joué"),
-        U8 ("si celui de la piste voisine n'a pas joué"), U8 ("au premier tour de la boucle"),
-        U8 ("à tous les tours sauf le premier"), U8 ("2:4 = au 2e tour sur 4") };
-}
-
-juce::StringArray arpModes ()
-{
-    return namesOf (lab::ArpModes, lab::arpModeName);
-}
-
-juce::StringArray arpSpeeds ()
-{
-    return namesOf (lab::ArpSpeeds, lab::arpSpeedName);
-}
-
-juce::StringArray lfoWaves ()
-{
-    return namesOf (lab::LfoWaves, lab::trigLfoWaveName);
-}
-
-juce::StringArray lfoCycles ()
-{
-    return namesOf (lab::TrigLfoSpeeds, lab::trigLfoSpeedName);
-}
-
-juce::StringArray lfoModes ()
-{
-    return namesOf (lab::LfoModes, lab::trigLfoModeName);
-}
-
-juce::StringArray speedNames ()
-{
-    return namesOf (lab::TrigSpeeds, lab::trigSpeedName);
-}
-
-std::vector<std::pair<double, int>> kinetaktReference (const Pattern& p, double len16)
-{
-    constexpr int T = anks::kinetakt::synthTrack;
-    auto project = std::make_unique<anks::kinetakt::Project>();
-    auto player = std::make_unique<anks::kinetakt::Player>();
-    project->enabled = true;
-    auto& pat = project->patterns[0];
-    pat.swing = p.swing;
-    auto& tr = pat.tracks[(size_t) T];
-    tr.length = (uint8_t) p.length;
-    tr.speed = (uint8_t) p.speed;
-    tr.arpMode = (uint8_t) p.arp.mode;
-    tr.arpSpeed = (uint8_t) p.arp.speed;
-    tr.arpOctaves = (uint8_t) p.arp.octaves;
-    tr.arpGate = (uint8_t) p.arp.gate;
-    for (size_t k = 0; k < 3; ++k)
-        if (p.arp.notes[k] != kNoChord)
-            tr.extra[(size_t) (lab::TrigNote2 + (int) k - lab::TrigExtraFirst)] =
-                (int16_t) std::lround ((p.arp.notes[k] + 25) / 49.0 * 1000);
-    for (size_t i = 0; i < p.steps.size(); ++i)
-    {
-        const auto& a = p.steps[i];
-        auto& b = tr.steps[i];
-        b.trig = a.on;
-        b.note = (int8_t) a.note;
-        b.velocity = (uint8_t) a.vel;
-        b.length = (uint8_t) a.len;
-        b.condition = (uint8_t) a.cond;
-        b.micro = (int8_t) a.micro;
-        b.retrig = (uint8_t) a.retrig;
-    }
-    std::vector<std::pair<double, int>> out;
-    const double per = 120 / (15.0 * 48000);
-    for (juce::int64 at = 0; at * per < len16; at += 256)
-        player->process (*project, 256, 48000, 120, true, 48,
-            [&] (const anks::kinetakt::Event& e)
-            {
-                if (e.kind == anks::kinetakt::Kind::On && e.track == T)
-                    out.emplace_back ((double) (at + e.offset) * per, e.note);
-            });
-    return out;
-}
 } // namespace proteon

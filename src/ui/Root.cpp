@@ -28,13 +28,13 @@ Root::Root (Lab& l) : st (l), lab (l)
     startTimerHz (25);
 }
 
-Root::~Root ()
+Root::~Root()
 {
     stopTimer();
     lab.removeChangeListener (this);
 }
 
-void Root::refresh ()
+void Root::refresh()
 {
     if (st.heldFor != std::make_pair (lab.selected, lab.variant()) || ! lab.current())
         st.held.clear();
@@ -48,7 +48,7 @@ void Root::refresh ()
         p->rebuild();
 }
 
-void Root::tickAll ()
+void Root::tickAll()
 {
     for (auto& p : parts)
         p->tick();
@@ -136,19 +136,19 @@ ProteonEditor::ProteonEditor (ProteonProcessor& p) : AudioProcessorEditor (p), r
     setSize ((int) (1600 * s), (int) (900 * s));
 }
 
-ProteonEditor::~ProteonEditor ()
+ProteonEditor::~ProteonEditor()
 {
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     setLookAndFeel (nullptr);
 }
 
-void ProteonEditor::resized ()
+void ProteonEditor::resized()
 {
     root.setTransform (juce::AffineTransform::scale ((float) getWidth() / 1600.0f));
     root.setTopLeftPosition (0, 0);
 }
 
-juce::AudioProcessorEditor* ProteonProcessor::createEditor ()
+juce::AudioProcessorEditor* ProteonProcessor::createEditor()
 {
     return new ProteonEditor (*this);
 }

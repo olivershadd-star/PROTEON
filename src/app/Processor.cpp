@@ -1,7 +1,7 @@
 #include "Processor.h"
 #include "French.h"
 
-ProteonProcessor::ProteonProcessor ()
+ProteonProcessor::ProteonProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Sortie", juce::AudioChannelSet::stereo(), true))
 {
     installFrench();
@@ -50,7 +50,7 @@ void ProteonProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuff
         b.clear (c, 0, b.getNumSamples());
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter ()
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new ProteonProcessor();
 }

@@ -45,15 +45,15 @@ struct BlockBox final : juce::Component
         addAndMakeVisible (more);
     }
 
-    int columns () const
+    int columns() const
     {
         return all ? std::max (4, ((int) params.size() + 2) / 3)
                    : (params.size() > 4 ? 4 : std::max (3, (int) params.size()));
     }
 
-    int width () const { return columns() * kW + 12; }
+    int width() const { return columns() * kW + 12; }
 
-    void resized () override
+    void resized() override
     {
         power.setBounds (8, 8, 13, 13);
         more.setBounds (getWidth() - 32, 4, 28, 20);
@@ -62,13 +62,13 @@ struct BlockBox final : juce::Component
             knobs[i]->setBounds (6 + (int) i % columns() * kW, 30 + (int) i / columns() * h, kW, h - 6);
     }
 
-    void tick ()
+    void tick()
     {
         for (size_t i = 0; i < knobs.size(); ++i)
             st.sync (*knobs[i], { b.id, params[i] });
     }
 
-    void menu ()
+    void menu()
     {
         juce::PopupMenu m;
         const bool inst = b.id >= kFirstInst;

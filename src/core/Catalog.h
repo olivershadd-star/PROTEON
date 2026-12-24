@@ -87,16 +87,16 @@ struct BlockCtx
 // Un traitement audio stereo, quelle que soit sa famille
 struct AudioModule
 {
-    virtual ~AudioModule () = default;
+    virtual ~AudioModule() = default;
     virtual void prepare (double sr) = 0;
     virtual void setParam (int index, float value) = 0;
     virtual void setOn (bool) = 0;
     virtual void process (float* l, float* r, int n, const BlockCtx&) = 0; // n <= kBlock
 
-    virtual int latency () const { return 0; }
+    virtual int latency() const { return 0; }
 };
 
-const std::vector<ModuleInfo>& catalog ();
+const std::vector<ModuleInfo>& catalog();
 const ModuleInfo* findInfo (const String& type);
 std::unique_ptr<AudioModule> createModule (const String& type, const std::vector<float>& params);
 String originName (Origin);

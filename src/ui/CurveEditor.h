@@ -39,7 +39,7 @@ struct Curve final : juce::Component, juce::SettableTooltipClient
         }
     }
 
-    juce::Rectangle<float> area () const
+    juce::Rectangle<float> area() const
     {
         return getLocalBounds()
             .toFloat()
@@ -49,14 +49,14 @@ struct Curve final : juce::Component, juce::SettableTooltipClient
             .withTrimmedRight (6);
     }
 
-    void resized () override
+    void resized() override
     {
         target.setBounds (90, 2, getWidth() - 226, 24);
         free.setBounds (getWidth() - 132, 2, 62, 24);
         clear.setBounds (getWidth() - 66, 2, 64, 24);
     }
 
-    void pick ()
+    void pick()
     {
         juce::PopupMenu m;
         int id = 1;
@@ -91,7 +91,7 @@ struct Curve final : juce::Component, juce::SettableTooltipClient
             });
     }
 
-    void rebuild ()
+    void rebuild()
     {
         auto* c = lab.current();
         bool ok = false;
@@ -203,7 +203,7 @@ struct Curve final : juce::Component, juce::SettableTooltipClient
         drag = -1;
     }
 
-    void commit ()
+    void commit()
     {
         lab.remember ("courbe");
         lab.setLane (st.lane, pts);
@@ -211,7 +211,7 @@ struct Curve final : juce::Component, juce::SettableTooltipClient
 
     float head = -1;
 
-    void tick ()
+    void tick()
     {
         float h = -1;
         if (auto* c = lab.current(); c && lab.core.playing)

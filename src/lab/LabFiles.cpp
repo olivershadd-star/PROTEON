@@ -29,7 +29,7 @@ void Lab::remember (const String& tag)
     }
 }
 
-void Lab::undo ()
+void Lab::undo()
 {
     if (past.empty())
         return;
@@ -41,7 +41,7 @@ void Lab::undo ()
     replaced();
 }
 
-void Lab::redo ()
+void Lab::redo()
 {
     if (future.empty())
         return;
@@ -53,7 +53,7 @@ void Lab::redo ()
     replaced();
 }
 
-void Lab::newProject ()
+void Lab::newProject()
 {
     remember ("nouveau");
     project = Project();

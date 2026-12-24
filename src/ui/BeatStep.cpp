@@ -59,7 +59,7 @@ struct BeatStep final : Part
         addAndMakeVisible (page);
     }
 
-    void resized () override
+    void resized() override
     {
         for (int i = 0; i < 4; ++i)
             k[(size_t) i].setBounds (16 + i * 84, 38, 66, 60);
@@ -72,13 +72,13 @@ struct BeatStep final : Part
         return { 9 + (float) i * w, 124, w - 3, (float) getHeight() - 134 };
     }
 
-    Pattern* pat () const
+    Pattern* pat() const
     {
         auto* c = lab.current();
         return c && c->driven ? &c->patterns[(size_t) lab.variant()] : nullptr;
     }
 
-    void rebuild () override
+    void rebuild() override
     {
         auto* p = pat();
         for (auto& x : k)
@@ -95,7 +95,7 @@ struct BeatStep final : Part
         repaint();
     }
 
-    void tick () override
+    void tick() override
     {
         int h = -1;
         if (auto* p = pat(); p && lab.core.playing && (lab.core.sounding[(size_t) lab.selected] == lab.variant()))

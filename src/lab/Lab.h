@@ -12,7 +12,7 @@
 
 namespace proteon
 {
-inline juce::uint32 now ()
+inline juce::uint32 now()
 {
     return juce::Time::getMillisecondCounter();
 }
@@ -20,8 +20,8 @@ inline juce::uint32 now ()
 class Lab : private juce::Timer, private juce::Thread, public juce::ChangeBroadcaster
 {
 public:
-    Lab ();
-    ~Lab () override;
+    Lab();
+    ~Lab() override;
     void prepare (double sr);
 
     Project project;
@@ -31,20 +31,20 @@ public:
     int selected = 0;
 
     // ---- recherche
-    void random ();
-    void redrawSelected ();
+    void random();
+    void redrawSelected();
     void addTrack (const String& role);
-    void addManual (); // construction manuelle, oscillateurs de MODULAR
+    void addManual(); // construction manuelle, oscillateurs de MODULAR
     void removeTrack (int);
-    void badDraw ();
-    void structure ();
+    void badDraw();
+    void structure();
 
     // ---- edition de la construction selectionnee
-    Construction* current () { return project.tracks[(size_t) selected].c.get(); }
+    Construction* current() { return project.tracks[(size_t) selected].c.get(); }
 
-    Track& track () { return project.tracks[(size_t) selected]; }
+    Track& track() { return project.tracks[(size_t) selected]; }
 
-    int variant () { return track().variant; }
+    int variant() { return track().variant; }
 
     void select (int track);
     void selectVariant (int v);
@@ -75,23 +75,23 @@ public:
     // ---- console, arrangement
     void launch (int track, int variant); // pad ou case : joue ou arrete
     void launchRow (int variant);
-    void stopAll ();
+    void stopAll();
     void setMix (int track, std::function<void (Track&)>);
     void setMaster (float db);
     void setBpm (double);
     void paintBlock (int track, int bar, int len, int slot); // slot -1 : efface
     void toggleTransition (int track, int bar);
     void setLength (int bars);
-    void syncMix ();
+    void syncMix();
 
     // ---- transport, direct
     void play (bool);
     void setArrangement (bool);
     void setDirect (bool latched);
 
-    bool directLatched () const { return latched; }
+    bool directLatched() const { return latched; }
 
-    bool liveActive () const { return live; }
+    bool liveActive() const { return live; }
 
     void key (int note, float vel, bool on);
     std::atomic<bool> midiSeen { false };
@@ -107,45 +107,45 @@ public:
     };
     Cell cell (int track, int variant) const;
 
-    bool rendering () const { return busy; }
+    bool rendering() const { return busy; }
 
-    int waiting () const { return waitingCount; }
+    int waiting() const { return waitingCount; }
 
-    String status () const;
+    String status() const;
     double lastRenderSeconds = 0, lastRenderAudio = 0;
 
     // ---- historique, fichiers
     void remember (const String& tag);
-    void undo ();
-    void redo ();
+    void undo();
+    void redo();
 
-    bool canUndo () const { return ! past.empty(); }
+    bool canUndo() const { return ! past.empty(); }
 
-    bool canRedo () const { return ! future.empty(); }
+    bool canRedo() const { return ! future.empty(); }
 
-    void newProject ();
+    void newProject();
     juce::Result save (const juce::File&);
     juce::Result open (const juce::File&);
     juce::Result exportMix (const juce::File& wav);
     juce::Result exportLoops (const juce::File& folder, int& count);
     juce::File file;
-    static juce::File folder ();
+    static juce::File folder();
     String message; // dernier evenement a montrer
     juce::uint32 messageTime = 0;
     void say (const String&);
 
-    void forceTick () { timerCallback(); }
+    void forceTick() { timerCallback(); }
 
-    bool allReady ();
+    bool allReady();
 
 private:
-    void timerCallback () override;
-    void run () override;
+    void timerCallback() override;
+    void run() override;
     void edited (bool structural);
-    void publishPlan ();
-    void publishBuses ();
-    void startLive ();
-    void stopLive ();
+    void publishPlan();
+    void publishBuses();
+    void startLive();
+    void stopLive();
     bool nextRequest (RenderRequest&, bool countOnly = false);
     void store (RenderRequest&, AssetPtr);
     juce::uint64 transitionKey (int t, int from, int to, int len, int bar) const;
@@ -155,8 +155,8 @@ private:
         return (juce::uint32) (from | (to << 4) | (len << 8) | ((bar % 16) << 20));
     }
 
-    void replaced ();
-    void drainPlayed ();
+    void replaced();
+    void drainPlayed();
     static void forget (Construction&, int block); // plus de lock ni de LFO vers un module retire
     void loadWaveAudio (Construction&);
 

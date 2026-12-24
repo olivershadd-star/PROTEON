@@ -54,7 +54,7 @@ Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jam
 
 ## Tests
 Un fichier par sujet dans `tests/`. `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX
-d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`.
+d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur la page SEQUENCE).
 
 `proteon_tests empreinte DOSSIER` reduit motifs, sons, lecture, ecrans et editions a des nombres : a faire avant et apres un
 rangement, puis comparer les deux `empreinte.txt`. Il faut une horloge figee. ELECTRO et ELECTRO_INDUS varient d'un calcul a

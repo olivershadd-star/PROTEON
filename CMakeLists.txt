@@ -71,10 +71,10 @@ set(MD_SOURCES
     ${MD}/third_party/rmc/Core/Params.cpp ${MD}/third_party/rmc/Engine/ToneEngine.cpp
     ${MD}/third_party/rmc/DSP/Wavetables.cpp ${MD}/third_party/rmc/TonePresets.cpp ${MD}/third_party/rmc/ZcrPresets.cpp)
 set(MD_INCLUDES "${MD}/src;${MD}/third_party/rmc;${MD}/third_party/surge/include")
-set_source_files_properties(${MD_SOURCES} src/ModularBridge.cpp PROPERTIES INCLUDE_DIRECTORIES "${MD_INCLUDES}")
+set_source_files_properties(${MD_SOURCES} src/engines/ModularBridge.cpp PROPERTIES INCLUDE_DIRECTORIES "${MD_INCLUDES}")
 
 # ------------------------------------------------------------------ PROTEON
-file(GLOB PROTEON_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
+file(GLOB_RECURSE PROTEON_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
 target_sources(PROTEON PRIVATE ${PROTEON_SOURCES} ${RX_MS1} ${RX_RMC7} ${RX_ENGINES} ${RX_PLAITS}
     ${RX}/Source/Engines/PlaitsModule.cpp ${MD_SOURCES})
 target_compile_definitions(PROTEON PUBLIC
@@ -87,7 +87,8 @@ target_link_libraries(PROTEON PRIVATE ProteonStyles ProteonFonts ANKSFactory
 
 if(PROTEON_TESTS)
     enable_testing()
-    add_executable(proteon_tests tests/Tests.cpp)
+    file(GLOB PROTEON_TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp tests/*.h)
+    add_executable(proteon_tests ${PROTEON_TEST_SOURCES})
     target_include_directories(proteon_tests PRIVATE src)
     target_compile_definitions(proteon_tests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="PROTEON")
     target_link_libraries(proteon_tests PRIVATE PROTEON juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp juce::juce_recommended_config_flags)

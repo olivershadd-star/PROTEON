@@ -1,0 +1,47 @@
+# Mise en page du code de PROTEON (jamais appliquee a third_party)
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+AccessModifierOffset: -4
+BreakBeforeBraces: Allman
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterFunctionDefinitionName: true
+  AfterFunctionDeclarationName: true
+  AfterOverloadedOperator: true
+  BeforeNonEmptyParentheses: true
+SpaceAfterLogicalNot: true
+SpaceBeforeCpp11BracedList: true
+Cpp11BracedListStyle: false
+SpaceAfterTemplateKeyword: true
+SpaceAfterCStyleCast: true
+PointerAlignment: Left
+NamespaceIndentation: None
+FixNamespaceComments: true
+CompactNamespaces: false
+IndentCaseLabels: true
+SortIncludes: Never
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: true
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeBinaryOperators: NonAssignment
+BreakConstructorInitializers: BeforeColon
+AlignAfterOpenBracket: DontAlign
+AlignOperands: Align
+AlignTrailingComments: true
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+ReflowComments: false
+BinPackArguments: true
+BinPackParameters: true

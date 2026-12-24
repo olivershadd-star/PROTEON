@@ -411,9 +411,9 @@ void fuzz (int steps)
     lab.setDirect (false);
     lab.play (false);
     pump (200);
-    CHECK (settle (lab, 400000), "les calculs ne finissent pas apres l'essai");
     quit = true;
-    audio.join();
+    audio.join(); // settle fait avancer le son lui-meme : jamais deux fils a la fois
+    CHECK (settle (lab, 400000), "les calculs ne finissent pas apres l'essai");
     CHECK (! bad, "son invalide pendant l'essai");
     CHECK (worst < 1.01f, "le limiteur laisse passer " << worst);
     std::cout << "Essai de resistance : " << steps << " actions, " << blocks << " blocs, crete " << worst << std::endl;

@@ -71,7 +71,7 @@ jobs:
           body: |
             **PROTEON : prototype du laboratoire generatif modulaire (ANKS Labs).**
 
-            Nouveau dans la 0.3.0 : une **TABLE DE MIXAGE** en grand (volumes precis, filtres par piste, retours, limiteur), un son plus propre (niveau automatique et limiteur refaits) et un potard **SALETE** pour doser les modules sales du tirage.
+            Nouveau dans la 0.3.1 : plantage corrige, le programme pouvait se fermer d'un coup en deplacant ou en retirant un module depuis son menu.
 
             1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
             2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.

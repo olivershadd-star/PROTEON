@@ -1,5 +1,6 @@
 // La page SEQUENCE a la souris : chaque geste doit faire ce que dit le mode d'emploi.
 #include "Outils.h"
+#include "../src/ui/BlockBox.h"
 
 namespace
 {
@@ -151,4 +152,52 @@ void testMouse()
     CHECK (lab.project.tracks[(size_t) t].gainDb == 0, "remise a plat");
     mouse.click (1500, 79);
     CHECK (! st.mixing, "la table se ferme");
+}
+
+// Le menu d'un module reste valable quand la chaine est redessinee pendant qu'il est ouvert (plantage de la 0.3.0)
+void testModuleMenu()
+{
+    ProteonProcessor proc;
+    proc.lab.prepare (48000);
+    std::unique_ptr<ProteonEditor> ed (dynamic_cast<ProteonEditor*> (proc.createEditor()));
+    ed->setSize (1600, 900);
+    auto& lab = proc.lab;
+    auto& st = ed->root.st;
+    lab.draw.styleId = "INDUS_TECHNO";
+    lab.random();
+    for (int t = 0; t < kTracks; ++t)
+        if (lab.project.tracks[(size_t) t].c)
+            lab.select (t);
+    lab.current()->chain.clear();
+    lab.addModule ("modular.filter");
+    lab.addModule ("modular.comb");
+    st.tab = 1;
+    ed->root.refresh();
+    const int id = lab.current()->chain[0].id;
+
+    std::function<ui::BlockBox*(juce::Component&)> find = [&] (juce::Component& c) -> ui::BlockBox*
+    {
+        if (auto* b = dynamic_cast<ui::BlockBox*> (&c); b && b->b.id == id)
+            return b;
+        for (auto* k : c.getChildren())
+            if (auto* b = find (*k))
+                return b;
+        return nullptr;
+    };
+    auto* box = find (*ed);
+    CHECK (box != nullptr, "le module n'est pas a l'ecran");
+    if (! box)
+        return;
+    const auto choice = box->choice();
+    const juce::Component::SafePointer<juce::Component> old (box);
+    ed->root.refresh();
+    CHECK (old == nullptr, "la chaine n'a pas ete redessinee");
+    choice (0);
+    choice (3);
+    CHECK (lab.current()->chain[1].id == id, "deplacer a droite");
+    choice (2);
+    CHECK (lab.current()->chain[0].id == id, "deplacer a gauche");
+    choice (4);
+    CHECK (lab.current()->chain.size() == 1, "retirer");
+    choice (3); // le module n'existe plus : rien ne se passe
 }

@@ -83,26 +83,30 @@ struct BlockBox final : juce::Component
             m.addItem (3, U8 ("Déplacer à droite"));
             m.addItem (4, "Retirer");
         }
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&more),
-            [this] (int r)
+        // pose sur l'ecran, pas sur ce module : la chaine peut etre redessinee pendant que le menu est ouvert
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea (more.getScreenBounds()), choice());
+    }
+
+    // Ce que fait le menu. Ne garde rien de ce composant, qui peut avoir disparu entre-temps
+    std::function<void (int)> choice() const
+    {
+        return [&s = st, id = b.id] (int r)
+        {
+            if (r == 1)
             {
-                const int id = b.id;
-                auto& s = st;
-                if (r == 1)
-                {
-                    if (s.open.count (id))
-                        s.open.erase (id);
-                    else
-                        s.open.insert (id);
-                    juce::MessageManager::callAsync ([&s] { s.refresh(); });
-                }
-                if (r == 2)
-                    s.lab.moveModule (id, -1);
-                if (r == 3)
-                    s.lab.moveModule (id, 1);
-                if (r == 4)
-                    s.lab.removeModule (id);
-            });
+                if (s.open.count (id))
+                    s.open.erase (id);
+                else
+                    s.open.insert (id);
+                juce::MessageManager::callAsync ([&s] { s.refresh(); });
+            }
+            if (r == 2)
+                s.lab.moveModule (id, -1);
+            if (r == 3)
+                s.lab.moveModule (id, 1);
+            if (r == 4)
+                s.lab.removeModule (id);
+        };
     }
 
     void paint (juce::Graphics& g) override

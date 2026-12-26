@@ -59,6 +59,9 @@ Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jam
 - `autoLevel` borne la crete, pas seulement la moyenne : sans cela, les sons courts depassaient 0 dB et le limiteur salissait
   tout (mesure sur 34 morceaux). Modules sales du tirage : aucun par defaut, `HybridOptions::dirt` (potard SALETE) les ajoute.
 
+- Le menu d'un composant recree par `rebuild()` (ex. `BlockBox`) ne capture jamais ce composant : seulement `State` et l'identifiant.
+  Sinon le programme se ferme si l'ecran est redessine pendant que le menu est ouvert (`testModuleMenu`).
+
 ## Tests
 Un fichier par sujet dans `tests/`. `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX
 d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur la page SEQUENCE et la table), `proteon_tests table`.

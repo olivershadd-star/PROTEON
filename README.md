@@ -1,16 +1,19 @@
-# PROTEON 0.3.0 (prototype)
+# PROTEON 0.3.1 (prototype)
 
 Laboratoire generatif modulaire d'ANKS Labs : les recettes, le tirage et l'arrangement de RANDOMIZER X,
 les sources et les modules de MODULAR, le sequenceur de KINETAKT, dans un seul programme.
 
-## [⬇ TÉLÉCHARGER PROTEON 0.3.0 (Windows)](../../releases/download/v0.3.0/PROTEON-Windows-x64-0.3.0.zip)
+## [⬇ TÉLÉCHARGER PROTEON 0.3.1 (Windows)](../../releases/download/v0.3.1/PROTEON-Windows-x64-0.3.1.zip)
 
 Prends le zip, extrais-le, lance `PROTEON.exe`.
 Le mode d'emploi est dans le zip (`MODE_EMPLOI.txt`).
 
 ![La page SEQUENCE](docs/apercu-sequence.png)
 
-## Nouveau dans la 0.3.0
+## Nouveau dans la 0.3.1
+- **Plantage corrigé** : le programme pouvait se fermer d'un coup en déplaçant ou en retirant un module depuis son menu.
+
+## Dans la 0.3.0
 - **TABLE DE MIXAGE** en plein écran : longs volumes précis au dixième de dB, chiffre à taper, crête, gain, coupe-bas et trois bandes par piste, retours de réverbe et de delay réglables.
 - **Son plus propre** : le niveau automatique tient compte des coups, et un nouveau limiteur baisse en douceur au lieu de raboter.
 - **SALETÉ** : à zéro au départ, le tirage n'ajoute aucun module qui salit ; tu montes pour en avoir.

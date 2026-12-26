@@ -35,6 +35,7 @@ void testVary (int seeds);
 void testDraws (int seeds);
 void testLab();
 void testMouse();
+void testModuleMenu();
 void testConsole();
 void fuzz (int steps);
 void screenshots (const juce::File& folder);

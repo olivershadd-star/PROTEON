@@ -25,7 +25,10 @@ int main (int argc, char** argv)
     if (argc > 1 && (String (argv[1]) == "souris" || String (argv[1]) == "table"))
     {
         if (String (argv[1]) == "souris")
+        {
             testMouse();
+            testModuleMenu();
+        }
         else
             testConsole();
         std::cout << (failures ? "ECHECS" : "TOUT EST BON") << std::endl;
@@ -43,6 +46,7 @@ int main (int argc, char** argv)
     testVary (std::max (1, seeds));
     testLab();
     testMouse();
+    testModuleMenu();
     if (seeds > 0)
         testDraws (seeds);
     std::cout << (failures ? "ECHECS : " + std::to_string (failures) : std::string ("TOUT EST BON")) << std::endl;

@@ -64,7 +64,7 @@ void Lab::newProject()
     replaced();
 }
 
-static juce::Result writeWav (const juce::File& f, const juce::AudioBuffer<float>& b, double rate, int bits)
+juce::Result Lab::writeWav (const juce::File& f, const juce::AudioBuffer<float>& b, double rate, int bits)
 {
     f.deleteFile();
     std::unique_ptr<juce::OutputStream> os (f.createOutputStream().release());

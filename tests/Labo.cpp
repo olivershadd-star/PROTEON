@@ -201,6 +201,60 @@ void testLab()
 
 // Actions au hasard pendant que le son tourne sur son propre fil, interface ouverte
 
+// macros, Vie, transposition, ordre des modules : ce que la 0.4.0 ajoute
+static void fuzzMotion (Lab& lab, juce::Random& r, const std::vector<BlockView>& bl)
+{
+    const auto* c = lab.current();
+    if (! c || r.nextInt (3) != 0)
+        return;
+    const int m = r.nextInt (kMacros);
+    if (! bl.empty() && r.nextBool())
+        lab.assignMacro (m, { bl[(size_t) r.nextInt ((int) bl.size())].id, 0 });
+    lab.setMacro (m, "essai",
+        [&r] (Macro& x)
+        {
+            x.value = r.nextFloat();
+            x.move = (Move) r.nextInt (4);
+            x.wave = r.nextInt (6);
+            x.cycle = r.nextInt (macroCycles().size());
+            x.depth = r.nextFloat();
+            x.drawing.shape = r.nextInt (3);
+            x.drawing.wave (r.nextInt (6), 1 + r.nextInt (8));
+            x.drawing.setBars (1 << r.nextInt (5));
+            x.drawing.vary (0.3f, r);
+        });
+    if (r.nextInt (6) == 0)
+        lab.recordGesture (m);
+    if (r.nextInt (6) == 0)
+        lab.setLife (
+            [&r] (Life& x)
+            {
+                x = { r.nextBool(), r.nextInt (lifeCharacters().size()), r.nextFloat(), 1 + r.nextFloat() * 15,
+                    r.nextFloat(), r.nextFloat() };
+            });
+    if (r.nextInt (6) == 0)
+        lab.setTune (r.nextFloat() * 24 - 12);
+    if (const auto n = (int) c->chain.size(); n > 1 && r.nextInt (3) == 0)
+        lab.placeModule (c->chain[(size_t) r.nextInt (n)].id, r.nextInt (n + 1));
+}
+
+// n'importe quelle page, n'importe quand
+static void fuzzScreen (ui::State& st, juce::Random& r)
+{
+    st.side = r.nextInt (3);
+    st.view = (ui::View) r.nextInt (4);
+    st.drawMacro = r.nextInt (kMacros + 1);
+    st.pageA = r.nextInt (ui::paModule);
+    st.pageB = r.nextInt (ui::pbMore);
+    st.pageM = r.nextInt (4);
+    st.firstTrack = r.nextBool() ? 8 : 0;
+    st.choosing = false;
+    if (! st.blocks.empty() && r.nextInt (3) == 0)
+        st.showModule (st.blocks[(size_t) r.nextInt ((int) st.blocks.size())].id);
+    if (r.nextInt (5) == 0)
+        st.choose (0, -1, r.nextInt (4));
+}
+
 void fuzz (int steps)
 {
     ProteonProcessor proc;
@@ -399,10 +453,8 @@ void fuzz (int steps)
             if (r.nextInt (4) == 0)
                 lab.levelAll();
         }
-        st.side = r.nextInt (4);
-        st.tab = r.nextInt (5);
-        st.gridArrange = r.nextBool();
-        st.bank = r.nextBool() ? 8 : 0;
+        fuzzMotion (lab, r, bl);
+        fuzzScreen (st, r);
         ed->root.refresh();
         if (i % 9 == 0)
             ed->createComponentSnapshot (ed->getLocalBounds(), true, 0.6f);
@@ -418,5 +470,3 @@ void fuzz (int steps)
     CHECK (worst < 1.01f, "le limiteur laisse passer " << worst);
     std::cout << "Essai de resistance : " << steps << " actions, " << blocks << " blocs, crete " << worst << std::endl;
 }
-
-// Images de l'interface, pour controler la mise en page

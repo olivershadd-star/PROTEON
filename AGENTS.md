@@ -17,6 +17,8 @@ Chaque dossier ne connait que ceux qui sont au-dessus de lui dans ce tableau.
 | Dossier | Fichiers | Role |
 |---|---|---|
 | `core/` | `Catalog` | contrat commun des modules : reglages, unites, provenance (`modular.*`, `rx.*`) |
+| | `Names` | noms francais et famille de chaque module et reglage (le nom d'origine sert aux recettes, `label` et `title` a l'ecran) |
+| | `Motion` | ce qui bouge seul : LFO, dessin et geste des macros, Vie. Aucun son calcule ici |
 | | `Pattern` | un motif : pas, locks, LFO, arpege, conditions, et **le** calcul de duree d'une boucle (`clipLength`) |
 | | `Project` | toutes les donnees d'un morceau et la sauvegarde (`.proteon`, JSON) |
 | | `Sequence` | le sequenceur KINETAKT de PROTEON : trigs, conditions, hasard, roulements, arpege |
@@ -26,18 +28,22 @@ Chaque dossier ne connait que ceux qui sont au-dessus de lui dans ce tableau.
 | | `KinetaktBridge` | noms, valeurs et lecteur d'origine de KINETAKT (pour la comparaison) |
 | | `RxBridge` | seul fichier qui voit RANDOMIZER X : tirage, isolement d'une partie, motifs, voix, structure |
 | `audio/` | `Voice`, `Render`, `Audio` | construction en marche ; rendu d'une boucle ; horloge, clips, bus |
-| | `Console` | table de mixage : filtres d'une tranche, limiteur, niveau de depart (`autoLevel`) |
-| `lab/` | `Lab` et un fichier par metier | arbitre, rendus (`LabRender`), tirage (`LabDraw`), motifs (`LabPattern`), reglages (`LabEdit`), session et arrangement (`LabSession`), fichiers (`LabFiles`) |
-| `ui/` | un fichier par panneau | `Root` place tout ; `State` est partage ; `Ui` = boutons, potards, couleurs |
-| | `SeqPage` | place `VaryPanel`, `StepPanel`, `SidePanel` ; `SeqModel` est ce qu'ils partagent |
-| | `Mixer`, `Fader` | la table de mixage en grand ; un volume avec sa mesure et son chiffre |
+| | `Console` | table de mixage : filtres d'une tranche, colle, limiteur, niveau de depart (`autoLevel`) |
+| `lab/` | `Lab` et un fichier par metier | arbitre, rendus (`LabRender`), tirage (`LabDraw`), motifs (`LabPattern`), reglages (`LabEdit`), macros, geste et MIDI (`LabMotion`), sons, WAV et figer (`LabLibrary`), session et arrangement (`LabSession`), fichiers (`LabFiles`) |
+| `ui/` | `Root`, `State`, `Ui` | `Root` place les panneaux (1880 x 960) ; `State` : ce qu'on regarde ; `Ui` : couleurs, polices, boutons, potards |
+| | `Brand`, `Core`, `Tracks`, `Nav`, `Strip`, `Macros` | la marque et les potards directs, TIRER, les pistes, les onglets et la chaine, transport et 16 pas, les 8 macros |
+| | `Screen`, `Rows`, `Pages`, `Library` | un ecran ambre ; ses lignes ; ce que montre chaque onglet |
+| | `Rack`, `Chooser`, `Art` | les six emplacements ; le menu des modules ; le petit dessin d'un module |
+| | `Kinetakt*`, `Draw*`, `Song` | les trois autres vues ; `Mouse` et `Paint` quand le fichier serait trop long ; `SeqModel` est partage avec `Strip` |
+| | `Mixer`, `MixStrips`, `Spectrum`, `Fader` | la table de mixage en grand |
+| | `Menus`, `FileMenu` | les menus partages |
 | `app/` | `Processor` | entree du programme, carte son, MIDI |
 
 Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jamais dans leur `.h`.
 
 ## Ecriture
-- Un fichier par sujet, 600 lignes environ au plus ; une fonction fait une chose. Exceptions connues : `RxBridge.cpp` et
-  `ModularBridge.cpp`, longs mais isoles.
+- Un fichier par sujet, 600 lignes environ au plus ; une fonction fait une chose. Exceptions connues : `RxBridge.cpp`,
+  `ModularBridge.cpp`, longs mais isoles, `Project.cpp` et `Audio.cpp`.
 - Mise en page : `.clang-format` (120 colonnes). `clang-format -i $(find src tests -name '*.cpp' -o -name '*.h')`.
 
 ## Points etablis
@@ -59,12 +65,19 @@ Seule entorse : `Blocks` et `Hybrid` appellent les moteurs dans leur `.cpp`, jam
 - `autoLevel` borne la crete, pas seulement la moyenne : sans cela, les sons courts depassaient 0 dB et le limiteur salissait
   tout (mesure sur 34 morceaux). Modules sales du tirage : aucun par defaut, `HybridOptions::dirt` (potard SALETE) les ajoute.
 
-- Le menu d'un composant recree par `rebuild()` (ex. `BlockBox`) ne capture jamais ce composant : seulement `State` et l'identifiant.
-  Sinon le programme se ferme si l'ecran est redessine pendant que le menu est ouvert (`testModuleMenu`).
+- Un menu ne capture jamais un composant de l'ecran : seulement `State` et un identifiant (`moduleMenu`). L'ecran peut etre refait
+  pendant que le menu est ouvert (`testModuleMenu`).
+- Rouge = MODULAR, ambre = RANDOMIZER X, partout (`col::of`).
+- Un macro a sa valeur a la main et un mouvement (`Macro::move`). Le mouvement part du debut de la boucle calculee (`clipLen16`),
+  qui s'allonge pour finir sur un tour entier. Les automations de macro de la 0.3.1 deviennent des dessins (`adoptMacroLanes`).
+- `Scale` : les modules Surge comptent durees et vitesses en doublements, et les frequences en demi-tons autour de 440 Hz. Seul l'affichage convertit.
+- Potards MIDI : appris un par un (`Lab::learn`). Aucun numero de CC invente ni devine.
+- Les reglages hors projet (dossiers de la bibliotheque, potards appris) sont dans `Reglages.json`.
 
 ## Tests
 Un fichier par sujet dans `tests/`. `proteon_tests 0` (rapide), `proteon_tests 2` (17 styles compares au moteur RX
-d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur la page SEQUENCE et la table), `proteon_tests table`.
+d'origine), `proteon_tests fuzz 300`, `proteon_tests images DOSSIER`, `proteon_tests souris` (gestes sur toutes les vues), `proteon_tests table`,
+`proteon_tests mouvement` (macros, Vie, figer, bibliotheque).
 
 `proteon_tests empreinte DOSSIER` reduit motifs, sons, lecture, ecrans et editions a des nombres : a faire avant et apres un
 rangement, puis comparer les deux `empreinte.txt`. Il faut une horloge figee. ELECTRO et ELECTRO_INDUS varient d'un calcul a

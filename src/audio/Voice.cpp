@@ -24,28 +24,10 @@ SeqContext contextOf (const Project& p, int track)
     return s;
 }
 
-float lfoWave (int wave, double turns)
-{
-    const double x = turns - std::floor (turns);
-    switch (wave)
-    {
-        case 1: return (float) (1 - 4 * std::abs (x - 0.5));
-        case 2: return (float) (x * 2 - 1);
-        case 3: return (float) (1 - x * 2);
-        case 4: return x < 0.5 ? 1.0f : -1.0f;
-        case 5:
-        {
-            const double r = std::sin (std::floor (turns) * 127.1 + 311.7) * 43758.5453;
-            return (float) ((r - std::floor (r)) * 2 - 1);
-        }
-        default: return (float) std::sin (x * juce::MathConstants<double>::twoPi);
-    }
-}
-
 // ====================================================================== moteur de la construction
 ConstructionEngine::ConstructionEngine (const Construction& c, SeqContext ctx, double rate, int v, bool fill)
     : kind (c.source), sr (rate), context (std::move (ctx)), patterns (c.patterns), transpose (c.transpose),
-      driven (c.driven || c.source != SourceKind::Rx), variant (v)
+      tune (c.tune), life (c.life), driven (c.driven || c.source != SourceKind::Rx), variant (v)
 {
     const auto views = blocksOf (c);
     if (kind == SourceKind::Rx)
@@ -77,15 +59,22 @@ ConstructionEngine::ConstructionEngine (const Construction& c, SeqContext ctx, d
     for (auto& l : c.lanes)
         if (const auto* i = paramInfo (views, l.target); i && ! l.points.empty() && l.target.block != kOutBlock)
             lanes.push_back ({ l.target, *i, l.points });
-    for (size_t k = 0; k < 4; ++k)
+    for (size_t k = 0; k < kMacros; ++k)
+    {
+        macros[k].motion = c.macros[k];
         for (auto& t : c.macros[k].targets)
             if (const auto* i = paramInfo (views, t.t))
                 macros[k].targets.emplace_back (t, *i);
-    auto follow = [&] (Target t) // tout ce qu'un pas ou un LFO peut bouger, macros d'abord
+    }
+    // tout ce qu'un pas, un LFO ou la Vie peut bouger, macros d'abord
+    auto follow = [&] (Target t, float drifting = 0)
     {
         for (auto& x : locks)
             if (x.t == t)
+            {
+                x.life = std::max (x.life, drifting);
                 return;
+            }
         const auto* i = paramInfo (views, t);
         if (! i || ! lockable (*i, t))
             return;
@@ -96,6 +85,8 @@ ConstructionEngine::ConstructionEngine (const Construction& c, SeqContext ctx, d
         for (int k = 0; k < kVariants; ++k)
             x.base[(size_t) k] = getParam (c, t, k);
         x.last = x.base[(size_t) v];
+        x.life = drifting;
+        x.seed = (juce::uint32) (t.block * 131 + t.param) * 2654435761u;
         locks.insert (t.block == kMacroBlock ? locks.begin() : locks.end(), std::move (x));
     };
     for (auto& p : patterns)
@@ -106,6 +97,18 @@ ConstructionEngine::ConstructionEngine (const Construction& c, SeqContext ctx, d
         if (p.lfo.active())
             follow (p.lfo.dest);
     }
+    if (life.active())
+        for (auto& b : views)
+        {
+            if (b.id == kOutBlock || b.isRack || b.title == "SORTIE RX")
+                continue;
+            if (const auto* m = findInfo (b.type); m && m->category == U8 ("Séquenceur"))
+                continue;
+            const float reach = 0.16f * life.amount * (b.isSource ? life.source : life.modules);
+            for (int k : b.face)
+                if (const float w = reach * lifeWeight (b.params[(size_t) k]); w > 0)
+                    follow ({ b.id, k }, w);
+        }
     for (int k = 0; k < kVariants; ++k)
     {
         loops[(size_t) k] = c.loopLen16 (k);
@@ -119,7 +122,7 @@ ConstructionEngine::ConstructionEngine (const Construction& c, SeqContext ctx, d
     sequence.setPattern (patterns[(size_t) v], clips[(size_t) v], &context.above[(size_t) v]);
     setFill (fill);
     loop16 = loops[(size_t) v];
-    for (int k = 0; k < 4; ++k)
+    for (int k = 0; k < kMacros; ++k)
         if (c.macros[(size_t) k].value > 0)
             apply ({ kMacroBlock, k }, c.macros[(size_t) k].value);
 }
@@ -237,14 +240,15 @@ void ConstructionEngine::overlay (double pos16)
     {
         const bool moved = p.lfo.active() && p.lfo.dest == x.t;
         float want = x.base[(size_t) variant];
-        if (x.locked || moved)
+        if (x.locked || moved || x.life > 0)
         {
             float n = x.locked ? x.value : x.info.toNorm (want);
             if (x.sliding)
                 n = x.from
                     + (x.to - x.from)
                           * (float) juce::jlimit (0.0, 1.0, (pos16 - x.begin) / std::max (1e-6, x.end - x.begin));
-            want = x.info.fromNorm (n + (moved ? wave : 0.0f));
+            // un reglage pose a zero reste a zero : la Vie n'allume rien
+            want = x.info.fromNorm (n + (moved ? wave : 0.0f) + (n > 0 ? x.drift : 0.0f));
         }
         if (want != x.last)
         {
@@ -254,11 +258,38 @@ void ConstructionEngine::overlay (double pos16)
     }
 }
 
+// La Vie avance par pas de quatre blocs : ses mouvements durent des secondes
+void ConstructionEngine::drift (double pos16, double bpm)
+{
+    if (! life.active() || lifeTick++ % 4 != 0)
+        return;
+    const double clip = clips[(size_t) variant], x = inClip (pos16) / clip;
+    const int turns = std::max (2, (int) std::lround (clip * 15 / bpm / life.seconds));
+    for (auto& l : locks)
+        if (l.life > 0)
+            l.drift = l.life * (float) lifeValue (life.character, l.seed, x, turns);
+}
+
+void ConstructionEngine::moveMacros (double pos16, bool playing)
+{
+    for (int k = 0; k < kMacros; ++k)
+    {
+        auto& m = macros[(size_t) k];
+        if (m.targets.empty() || ! m.motion.moves())
+            continue;
+        if (playing)
+            apply ({ kMacroBlock, k }, m.motion.at (inClip (pos16)));
+        else if (m.moving)
+            apply ({ kMacroBlock, k }, m.motion.value); // a l'arret, elle reprend son potard
+        m.moving = playing;
+    }
+}
+
 void ConstructionEngine::send (Target t, float value)
 {
     if (t.block == kMacroBlock)
     {
-        if (t.param < 0 || t.param > 3)
+        if (t.param < 0 || t.param >= kMacros)
             return;
         for (auto& [m, info] : macros[(size_t) t.param].targets)
             if (m.t.block != kMacroBlock)
@@ -295,6 +326,14 @@ void ConstructionEngine::send (Target t, float value)
 
 void ConstructionEngine::setParam (Target t, float value)
 {
+    if (t.block == kMacroBlock && t.param >= 0 && t.param < kMacros)
+    {
+        // le potard d'un macro qui bouge : milieu de son LFO, ou valeur retrouvee a l'arret
+        auto& m = macros[(size_t) t.param];
+        m.motion.value = value;
+        if (m.motion.moves() && m.moving)
+            return;
+    }
     apply (t, value);
 }
 
@@ -321,6 +360,7 @@ void ConstructionEngine::playNote (NoteEv e)
 
 void ConstructionEngine::keyboard (int note, float vel, bool on)
 {
+    note = juce::jlimit (0, 127, note + tune);
     // derniere note prioritaire ; la note d'avant reprend si elle est encore tenue
     int at = -1;
     for (int i = 0; i < numKeys; ++i)
@@ -379,6 +419,7 @@ void ConstructionEngine::block (float* l, float* r, int n, double pos16, double 
             apply (a.t, a.info.fromNorm (y));
         }
     }
+    moveMacros (pos16, playing);
     strike = false;
     NoteEv ev[24];
     for (size_t h = 0; h < helperSeq.size(); ++h)
@@ -398,14 +439,17 @@ void ConstructionEngine::block (float* l, float* r, int n, double pos16, double 
         for (int i = 0; i < fired; ++i)
             onStep (hits[i]);
         if (playing)
+        {
+            drift (pos16, bpm);
             overlay (pos16);
+        }
     }
-    if (! transpose.empty() && count > 0)
+    if ((! transpose.empty() || tune != 0) && count > 0)
     {
         // une note garde sa hauteur jusqu'a sa fin : on transpose le depart et on retrouve la fin
         const int bar = (int) std::floor (pos16 / 16.0 + 1e-6);
-        const int semis =
-            transpose[(size_t) (((bar % (int) transpose.size()) + (int) transpose.size()) % (int) transpose.size())];
+        const int many = (int) transpose.size();
+        const int semis = tune + (many ? transpose[(size_t) (((bar % many) + many) % many)] : 0);
         for (int i = 0; i < count; ++i)
             if (ev[i].on)
                 ev[i].note = juce::jlimit (0, 127, ev[i].note + semis);

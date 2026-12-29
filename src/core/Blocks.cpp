@@ -49,6 +49,14 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
             b.origin = Origin::RandomizerX;
             b.isSource = true;
             b.title = r.name == "OUT" ? String ("SORTIE RX") : r.name;
+            if (r.info && r.name != "OUT")
+            {
+                // deux briques pareilles gardent leur numero : VCO 2 > Oscillateur 2
+                const auto number = r.name.getTrailingIntValue();
+                b.title = r.info->title;
+                if (number > 1 && r.info->type.getTrailingIntValue() != number)
+                    b.title += " " + String (number);
+            }
             if (r.info)
                 b.params = r.info->params;
             b.face = firstEight (b.params);
@@ -62,7 +70,7 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
         BlockView b;
         b.id = m.id;
         b.type = m.type;
-        b.title = upper (info->name);
+        b.title = info->title;
         b.origin = info->origin;
         b.params = info->params;
         b.on = m.on;
@@ -86,7 +94,7 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
         BlockView b;
         b.id = m.id;
         b.type = m.type;
-        b.title = upper (m.name);
+        b.title = m.name;
         b.origin = Origin::RandomizerX;
         b.on = m.on;
         b.isRack = true;
@@ -95,6 +103,7 @@ std::vector<BlockView> blocksOf (const Construction& c, bool openRacks)
                 if (const auto* info = findInfo (m.kids[(size_t) f.first].type))
                 {
                     auto p = info->params[(size_t) f.second];
+                    p.label = String (f.first + 1) + " " + p.shown();
                     p.name = String (f.first + 1) + U8 ("·") + p.name;
                     b.face.push_back ((int) b.params.size());
                     b.params.push_back (p);
@@ -142,7 +151,7 @@ float getParam (const Construction& c, Target t, int variant)
     if (t.block == kOutBlock)
         return c.trimDb;
     if (t.block == kMacroBlock)
-        return t.param >= 0 && t.param < 4 ? c.macros[(size_t) t.param].value : 0;
+        return t.param >= 0 && t.param < kMacros ? c.macros[(size_t) t.param].value : 0;
     if (t.block >= kRxBlock && t.block < kFirstInst)
         return rxGet (c, t.block, t.param, variant);
     int p = 0;
@@ -177,7 +186,7 @@ void setParam (Construction& c, Target t, float value, int variant)
         c.trimDb = value;
     else if (t.block == kMacroBlock)
     {
-        if (t.param >= 0 && t.param < 4)
+        if (t.param >= 0 && t.param < kMacros)
             c.macros[(size_t) t.param].value = value;
     }
     else if (t.block >= kRxBlock && t.block < kFirstInst)

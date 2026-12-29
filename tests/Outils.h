@@ -37,5 +37,6 @@ void testLab();
 void testMouse();
 void testModuleMenu();
 void testConsole();
+void testMotion();
 void fuzz (int steps);
 void screenshots (const juce::File& folder);

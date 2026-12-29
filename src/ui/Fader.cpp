@@ -5,17 +5,10 @@ namespace proteon::ui
 namespace
 {
 constexpr float kTop = 6, kKnee = -12, kBottom = -60, kUpper = 0.52f;
-constexpr int kHead = 8, kFoot = 48; // marge en haut ; chiffre et crete en bas
+constexpr int kHead = 16, kFoot = 52; // marge en haut ; chiffre et crete en bas
 } // namespace
 
-String decibels (float db)
-{
-    if (db <= kBottom + 0.1f)
-        return U8 ("-∞");
-    return (db > 0.04f ? "+" : "") + String (std::abs (db) < 0.05f ? 0.0f : db, 1).replaceCharacter ('.', ',');
-}
-
-Fader::Fader()
+Fader::Fader (bool l) : large (l)
 {
     setTooltip (U8 ("Glisser : volume. Maj : très fin. Molette : 0,5 dB. Double-clic : 0 dB. Clique le chiffre pour le "
                     "taper, la crête pour l'effacer."));
@@ -47,18 +40,36 @@ void Fader::meter (float left, float right, float highest)
     if (std::abs (left - level[0]) > 0.0005f || std::abs (right - level[1]) > 0.0005f)
     {
         level = { left, right };
-        repaint (0, 0, 24, getHeight() - kFoot + 6);
+        repaint (meters().expanded (2).toNearestInt());
     }
     if (std::abs (highest - peak) > 0.0005f)
     {
         peak = highest;
-        repaint (0, getHeight() - 15, getWidth(), 15);
+        repaint (foot());
     }
 }
 
 juce::Rectangle<float> Fader::track() const
 {
-    return { (float) getWidth() / 2 - 5, (float) kHead, 3, (float) (getHeight() - kHead - kFoot) };
+    return { large ? 33.0f : 21.0f, (float) kHead, 5, (float) (getHeight() - kHead - kFoot) };
+}
+
+juce::Rectangle<float> Fader::meters() const
+{
+    const auto t = track();
+    return large ? juce::Rectangle<float> ((float) getWidth() - 54, t.getY() - 6, 44, t.getHeight() + 12)
+                 : juce::Rectangle<float> ((float) getWidth() - 22, t.getY() - 6, 17, t.getHeight() + 12);
+}
+
+juce::Rectangle<int> Fader::box() const
+{
+    return { 4, getHeight() - 38, (large ? 76 : getWidth() - 8), 21 };
+}
+
+juce::Rectangle<int> Fader::foot() const
+{
+    return large ? juce::Rectangle<int> (getWidth() - 100, getHeight() - 38, 96, 21)
+                 : juce::Rectangle<int> (2, getHeight() - 15, getWidth() - 4, 14);
 }
 
 void Fader::resized()
@@ -86,7 +97,7 @@ void Fader::mouseDown (const juce::MouseEvent& e)
         type();
         return;
     }
-    if (e.y > box().getBottom())
+    if (foot().expanded (0, 2).contains (e.getPosition()))
     {
         if (onClearPeak)
             onClearPeak();
@@ -134,7 +145,7 @@ void Fader::type()
 {
     typing = true;
     editor = std::make_unique<juce::TextEditor>();
-    editor->setFont (font (12.5f, true));
+    editor->setFont (title (12.5f));
     editor->setJustification (juce::Justification::centred);
     editor->setText (decibels (value).replace (U8 ("-∞"), "-60"), false);
     editor->setBounds (box());
@@ -168,78 +179,67 @@ void Fader::type()
 // ---------------------------------------------------------------------- dessin
 void Fader::paint (juce::Graphics& g)
 {
-    paintMeter (g);
-    paintScale (g);
-    const auto r = track();
-    const float y = r.getY() + placeOf (value) * r.getHeight();
-    const auto cap = juce::Rectangle<float> (24, 18).withCentre ({ r.getCentreX(), y });
-    g.setGradientFill (
-        { juce::Colour (0xff77777e), 0, cap.getY(), juce::Colour (0xff3c3c42), 0, cap.getBottom(), false });
-    g.fillRoundedRectangle (cap, 2);
-    g.setColour (col::back);
-    g.drawRoundedRectangle (cap, 2, 1);
-    g.setColour (col::redHi);
-    g.fillRect (cap.withSizeKeepingCentre (22, 2));
-
-    frame (g, box().toFloat(), col::back, col::lineHi);
-    g.setColour (col::text);
-    g.setFont (font (12.5f, true));
-    g.drawText (decibels (value), box(), juce::Justification::centred);
-
-    const float top = juce::Decibels::gainToDecibels (peak, -60.0f);
-    const juce::Rectangle<int> foot (2, getHeight() - 13, getWidth() - 4, 13);
-    const bool hot = top > -0.95f;
-    if (hot)
+    const auto t = track(), m = meters();
+    g.setColour (juce::Colour (0xff08080a));
+    g.fillRect (t);
+    g.setColour (juce::Colour (0xff3a343a));
+    g.drawRect (t, 1);
+    for (int db : { 6, 3, 0, -3, -6, -9, -12, -18, -24, -36, -48, -60 })
     {
-        g.setColour (col::red);
-        g.fillRoundedRectangle (foot.toFloat(), 3);
+        const float y = t.getY() + placeOf ((float) db) * t.getHeight();
+        const bool big = db == 0 || db == 6 || db == -6 || db == -12 || db == -24 || db == -48;
+        g.setColour (db == 0 ? col::text : juce::Colour (0xff5a525a));
+        g.fillRect (t.getX() - (big ? 9.0f : 6.0f), y - 0.5f, big ? 6.0f : 3.0f, 1.0f);
+        g.fillRect (t.getRight() + 3, y - 0.5f, big ? 6.0f : 3.0f, 1.0f);
+        if (large && big)
+        {
+            g.setColour (db == 0 ? col::text : col::dim);
+            g.setFont (title (11.5f, Weight::Medium));
+            g.drawText (String (db), (int) t.getRight() + 30, (int) y - 8, 30, 16, juce::Justification::centredLeft);
+        }
     }
-    g.setColour (hot ? col::text : col::dim);
-    g.setFont (font (9.5f));
-    g.drawText (U8 ("crête ") + decibels (top), foot, juce::Justification::centred);
-}
-
-void Fader::paintMeter (juce::Graphics& g) const
-{
-    const auto r = track();
-    const int count = (int) r.getHeight() / 6;
+    const float half = (m.getWidth() - 3) / 2;
     for (int side = 0; side < 2; ++side)
     {
         const float heard = juce::Decibels::gainToDecibels (level[(size_t) side], -90.0f);
-        for (int i = 0; i < count; ++i)
-        {
-            const float y = r.getBottom() - 5 - (float) i * 6, db = dbAt ((y + 2 - r.getY()) / r.getHeight());
-            auto c = col::raised;
-            if (db <= heard)
-                c = db > -1 ? col::redHi : (db > -6 ? col::amber : col::amber.withMultipliedBrightness (0.82f));
-            g.setColour (c);
-            g.fillRect (3.0f + (float) side * 9, y, 8.0f, 4.0f);
-        }
+        segments (g, { m.getX() + (float) side * (half + 3), m.getY(), half, m.getHeight() },
+            heard <= -60 ? 0.0f : 1 - placeOf (heard), (int) m.getHeight() / 5,
+            accent == col::red && ! large ? col::red : col::amber, true);
     }
-}
+    const float y = t.getY() + placeOf (value) * t.getHeight(), x = t.getCentreX();
+    g.setColour (accent);
+    g.fillRect (x - 1.5f, y, 3.0f, t.getBottom() - y);
+    const float w = large ? 27.0f : 18.0f, h = large ? 17.0f : 12.0f;
+    juce::Path cap;
+    cap.startNewSubPath (x - w + h * 0.47f, y - h);
+    cap.lineTo (x + w, y - h);
+    cap.lineTo (x + w - h * 0.47f, y + h);
+    cap.lineTo (x - w, y + h);
+    cap.closeSubPath();
+    g.setColour (large ? juce::Colour (0xff33262b) : juce::Colour (0xff2a262d));
+    g.fillPath (cap);
+    g.setColour (large ? col::redText : juce::Colour (0xff8a7f88));
+    g.strokePath (cap, juce::PathStrokeType (1));
+    g.setColour (col::hot);
+    g.fillRect (x - w + 3, y - 1, w * 2 - 6, 2.0f);
 
-void Fader::paintScale (juce::Graphics& g) const
-{
-    const auto r = track();
-    g.setColour (col::back);
-    g.fillRoundedRectangle (r, 1.5f);
+    g.setColour (col::well);
+    g.fillRect (box());
     g.setColour (col::line);
-    g.drawRoundedRectangle (r, 1.5f, 1);
-    const int x = (int) r.getRight() + 2;
-    auto line = [&] (float db, int width, juce::Colour c)
+    g.drawRect (box(), 1);
+    g.setColour (col::text);
+    g.setFont (title (large ? 14.0f : 12.5f, large ? Weight::Bold : Weight::Semi));
+    g.drawFittedText (decibels (value) + " dB", box().reduced (2, 0), juce::Justification::centred, 1, 0.7f);
+    const float top = juce::Decibels::gainToDecibels (peak, -100.0f);
+    const bool hot = top > -0.95f;
+    if (hot)
     {
-        g.setColour (c);
-        g.fillRect ((float) x, r.getY() + placeOf (db) * r.getHeight() - 0.5f, (float) width, 1.0f);
-    };
-    for (int db = 5; db > -12; --db)
-        line ((float) db, 3, col::line);
-    g.setFont (font (9.5f));
-    for (int db : { 6, 3, 0, -3, -6, -9, -12, -18, -24, -36, -48, -60 })
-    {
-        line ((float) db, 6, db == 0 ? col::text : col::lineHi);
-        g.setColour (db == 0 ? col::text : col::dim);
-        g.drawText ((db > 0 ? "+" : "") + String (db), x + 11,
-            (int) (r.getY() + placeOf ((float) db) * r.getHeight()) - 6, 26, 12, juce::Justification::left);
+        g.setColour (col::redFill);
+        g.fillRect (foot());
     }
+    g.setColour (hot ? juce::Colours::white : (large ? col::amberText : col::dim));
+    g.setFont (large ? title (12.5f) : body (11));
+    g.drawText (top < -60 ? U8 ("pic —") : "pic " + decibels (top), foot(),
+        large ? juce::Justification::centredRight : juce::Justification::centred);
 }
 } // namespace proteon::ui

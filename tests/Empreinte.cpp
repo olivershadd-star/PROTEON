@@ -202,19 +202,17 @@ void playbackAndScreen (std::ofstream& out, const juce::File& dir)
     for (int t : { 0, 1, 2 })
     {
         lab.select (t);
-        st.side = t;
-        for (int tab = 0; tab < 5; ++tab)
+        for (int view = 0; view < 4; ++view)
         {
-            st.tab = tab;
-            shot ("piste" + String (t) + "_onglet" + String (tab));
+            st.show ((ui::View) view);
+            shot ("piste" + String (t) + "_vue" + String (view));
         }
     }
     lab.selectVariant (0);
     lab.varySteps (true, 0.5f);
     witness();
     rest();
-    st.tab = 2;
-    st.side = 3;
+    st.show (ui::View::Kinetakt);
     shot ("varier");
     Hash all;
     for (auto& tr : lab.project.tracks)
@@ -237,8 +235,7 @@ void playbackAndScreen (std::ofstream& out, const juce::File& dir)
     lab.play (true);
     sound ("arrangement", 9);
     rest();
-    st.tab = 4;
-    st.gridArrange = true;
+    st.show (ui::View::Song);
     shot ("arrangement");
     for (auto& tr : lab.project.tracks)
         if (tr.c)

@@ -51,6 +51,7 @@ jobs:
           Copy-Item third_party/modular/THIRD_PARTY_NOTICES.md "$dir/Licences/MODULAR-NOTICES.md"
           Copy-Item third_party/randomizer-x/External/SOURCES.md "$dir/Licences/RANDOMIZER-X-SOURCES.md"
           Copy-Item third_party/randomizer-x/External/plaits/LICENSE-plaits "$dir/Licences/PLAITS-LICENSE.txt"
+          Copy-Item assets/fonts/OFL-*.txt "$dir/Licences/"
           Copy-Item third_party/modular/third_party/surge/licenses "$dir/Licences/surge" -Recurse
           Compress-Archive -Path $dir -DestinationPath "livraison/$name.zip" -Force
       - uses: actions/upload-artifact@v4
@@ -71,11 +72,11 @@ jobs:
           body: |
             **PROTEON : prototype du laboratoire generatif modulaire (ANKS Labs).**
 
-            Nouveau dans la 0.3.1 : plantage corrige, le programme pouvait se fermer d'un coup en deplacant ou en retirant un module depuis son menu.
+            Nouveau dans la 0.4.0 : une nouvelle interface sur le plan de MODULAR (rack au centre, ecrans ambre, 16 pas en bas), le menu des 81 modules, les modules qu'on deplace a la souris, 8 macros par piste (geste, LFO, dessin, MIDI), Vie, Figer, Bibliotheque. Les morceaux faits avec une version d'avant s'ouvrent.
 
             1. Telecharge `PROTEON-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*).
             2. Clic droit, **Extraire tout**, puis lance `PROTEON.exe`. Rien a installer.
-            3. Roue dentee en haut a droite : choisis ta carte son et tes claviers MIDI.
-            4. Choisis un style, puis **TIRER UN MORCEAU**.
+            3. Roue dentee en haut a gauche : choisis ta carte son et tes claviers MIDI.
+            4. Choisis un style dans le bouton rouge, puis **TIRER**.
 
             Windows peut afficher « Windows a protege votre ordinateur » : Informations complementaires, puis Executer quand meme.

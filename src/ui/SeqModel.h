@@ -1,5 +1,5 @@
 // PROTEON - ANKS Labs
-// Ce que les trois panneaux de la page SEQUENCE partagent : le motif affiche, les pas vises, le reglage montre.
+// Ce que la vue KINETAKT et le bandeau des pas partagent : le motif affiche, les pas vises, le reglage montre.
 #pragma once
 #include "Editor.h"
 
@@ -7,14 +7,13 @@ namespace proteon::ui
 {
 struct SeqModel
 {
-    static constexpr int kRows = 9; // hauteurs visibles dans la grille
+    static constexpr int kRows = 13; // hauteurs visibles dans la grille
 
     explicit SeqModel (State& s) : st (s), lab (s.lab) {}
 
     State& st;
     Lab& lab;
-    int low = 44;                  // note du bas de la grille
-    std::function<void()> rebuild; // rafraichit les trois panneaux
+    int low = 42; // note du bas de la grille
 
     Pattern* pat() const; // le motif affiche, nul si la piste est vide
     bool driven() const;  // cette piste joue des notes
@@ -37,10 +36,29 @@ struct SeqModel
 };
 
 String noteName (int note);
+String tagOf (const Step&); // condition, roulement ou hasard d'un pas, en court
 ParamInfo makeInfo (const char* name, float lo, float hi, float def, juce::StringArray choices = {},
     const char* unit = "", float step = 1);
+void setTrig (Step&, int knob, float value); // les huit reglages d'un pas
+float getTrig (const Step&, int knob);
+std::array<ParamInfo, 8> trigInfos();
 
-std::unique_ptr<Page> makeVaryPanel (SeqModel&); // a gauche : variantes, VARIER
-std::unique_ptr<Page> makeStepPanel (SeqModel&); // au centre : notes, velocites, ligne LOCK, 16 touches
-std::unique_ptr<Page> makeSidePanel (SeqModel&); // a droite : TRIG, LOCKS, LFO, ARP
+enum Trig
+{
+    trNote,
+    trVelocity,
+    trLength,
+    trChance,
+    trCondition,
+    trMicro,
+    trRepeat,
+    trSlide
+};
+
+constexpr float kStepLeft = 13; // les 16 colonnes, dans la grille comme dans le bandeau
+
+inline float stepWidth (int width)
+{
+    return ((float) width - 26) / 16;
+}
 } // namespace proteon::ui

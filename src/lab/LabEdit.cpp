@@ -1,5 +1,5 @@
 // PROTEON - ANKS Labs
-// Les editions du son : reglages, modules, sources, macros, automations.
+// Les editions du son : reglages, modules, sources, Vie, automations.
 #include "Lab.h"
 
 namespace proteon
@@ -41,31 +41,96 @@ void Lab::set (Target t, float v, bool rebuild)
         core.liveParam (t, v);
 }
 
-void Lab::addModule (const String& type)
+void Lab::insert (ModuleInst m, int at)
 {
     if (! current())
         return;
-    if (current()->chain.size() >= 10)
+    auto& ch = current()->chain;
+    if (ch.size() >= 10)
     {
         say (U8 ("10 modules dans la chaîne : retire-en un d'abord."));
         return;
     }
-    remember ("module+");
-    current()->chain.push_back (makeInst (project, type));
+    remember ("module+" + String (m.id));
+    at = at < 0 ? (int) ch.size() : juce::jlimit (0, (int) ch.size(), at);
+    ch.insert (ch.begin() + at, std::move (m));
     edited (true);
 }
 
-void Lab::addRack (int i)
+void Lab::addModule (const String& type, int at)
+{
+    if (current())
+        insert (makeInst (project, type), at);
+}
+
+void Lab::addRack (int i, int at)
+{
+    if (current())
+        insert (makeNamedRack (project, i), at);
+}
+
+void Lab::swapInst (int id, ModuleInst fresh)
+{
+    auto& ch = current()->chain;
+    for (auto& m : ch)
+        if (m.id == id)
+        {
+            remember ("module=" + String (fresh.id));
+            for (auto& k : m.kids)
+                forget (*current(), k.id);
+            forget (*current(), id);
+            m = std::move (fresh);
+            edited (true);
+            return;
+        }
+}
+
+void Lab::swapModule (int id, const String& type)
+{
+    if (current())
+        swapInst (id, makeInst (project, type));
+}
+
+void Lab::swapForRack (int id, int i)
+{
+    if (current())
+        swapInst (id, makeNamedRack (project, i));
+}
+
+void Lab::placeModule (int id, int to)
 {
     if (! current())
         return;
-    if (current()->chain.size() >= 10)
+    auto& ch = current()->chain;
+    for (int i = 0; i < (int) ch.size(); ++i)
     {
-        say (U8 ("10 modules dans la chaîne : retire-en un d'abord."));
+        if (ch[(size_t) i].id != id)
+            continue;
+        to = juce::jlimit (0, (int) ch.size() - 1, to);
+        if (to == i)
+            return;
+        remember ("ordre" + String (juce::Time::getMillisecondCounter()));
+        auto m = std::move (ch[(size_t) i]);
+        ch.erase (ch.begin() + i);
+        ch.insert (ch.begin() + to, std::move (m));
+        edited (true);
         return;
     }
-    remember ("module+");
-    current()->chain.push_back (makeNamedRack (project, i));
+}
+
+void Lab::setTune (int semis)
+{
+    if (! current() || current()->tune == semis)
+        return;
+    current()->tune = juce::jlimit (-24, 24, semis);
+    edited (true);
+}
+
+void Lab::setLife (const std::function<void (Life&)>& f)
+{
+    if (! current())
+        return;
+    f (current()->life);
     edited (true);
 }
 
@@ -204,34 +269,6 @@ void Lab::setLane (Target t, std::vector<juce::Point<float>> pts)
     else
         c->lanes.push_back ({ t, std::move (pts) });
     edited (true);
-}
-
-void Lab::assignMacro (int m, Target t)
-{
-    auto* c = current();
-    if (! c || t.block == kMacroBlock || t.block == kOutBlock)
-        return;
-    remember ("macro");
-    auto& v = c->macros[(size_t) m].targets;
-    v.erase (std::remove_if (v.begin(), v.end(), [t] (auto& x) { return x.t == t; }), v.end());
-    // de la valeur actuelle jusqu'au bout de la course
-    const auto blocks = blocksOf (*c);
-    const auto* i = paramInfo (blocks, t);
-    v.push_back ({ t, i ? i->toNorm (get (t)) : 0.0f, 1.0f });
-    if (i)
-        say ("Macro " + String (m + 1) + " > " + i->name);
-    edited (true);
-}
-
-void Lab::clearMacro (int m)
-{
-    if (auto* c = current())
-    {
-        remember ("macro");
-        c->macros[(size_t) m].targets.clear();
-        c->macros[(size_t) m].value = 0;
-        edited (true);
-    }
 }
 
 void Lab::copySoundTo (int t)

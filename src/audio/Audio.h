@@ -97,6 +97,13 @@ struct BusSet
     std::array<std::unique_ptr<AudioModule>, 2> fx;
 };
 
+struct Preview // un son de la bibliotheque, joue tel quel
+{
+    std::shared_ptr<const juce::AudioBuffer<float>> audio;
+    double rate = 48000;
+    float gain = 1;
+};
+
 class AudioCore
 {
 public:
@@ -125,6 +132,8 @@ public:
 
     std::array<Mix, kTracks> mix;
     std::array<Mix, 2> returns;          // reverbe et delay
+    Mix whole;                           // filtres du mix entier
+    std::atomic<float> glue { 0 };       // COLLE
     void copyConsole (const AudioCore&); // memes reglages de table (export)
 
     int latency() const { return master.latency(); } // avance de lecture du limiteur
@@ -140,6 +149,7 @@ public:
     void setLive (std::unique_ptr<ConstructionEngine> e, int track, int variant); // e nul : fin de l'ecoute directe
     void livePattern (int variant, const Pattern&);
     void liveParam (Target, float value);
+    void setPreview (std::unique_ptr<Preview>); // nul : silence
     void uiKey (int note, float vel, bool on);
     void collect();
 
@@ -152,6 +162,21 @@ public:
     };
 
     bool popPlayed (Played&); // notes jouees pendant LIVE REC
+
+    void controller (int cc, int channel, float value); // fil audio (MIDI)
+
+    struct Turned
+    {
+        int cc = 0, channel = 1;
+        float value = 0;
+    };
+
+    bool popTurned (Turned&); // potards tournes sur un controleur
+
+    // les derniers echantillons sortis, pour l'analyseur de l'ecran
+    static constexpr int kScope = 8192;
+    std::array<std::atomic<float>, kScope> scope;
+    std::atomic<int> scopeAt { 0 };
 
     // ---- etat lu par l'interface
     std::atomic<double> pos16 { 0 };
@@ -167,7 +192,8 @@ public:
     std::atomic<float> masterHold { 0 };
     void clearHolds();
     std::atomic<float> livePeak { 0 }; // crete du direct avant tout reglage
-    std::atomic<float> cpu { 0 }, cpuMax { 0 }, reduction { 0 };
+    std::atomic<float> cpu { 0 }, cpuMax { 0 }, reduction { 0 }, glued { 0 };
+    std::atomic<bool> previewing { false };
     AudioCore();
 
 private:
@@ -201,6 +227,7 @@ private:
     void mixLiveTail (float* l, float* r, int n);
     void mixBuses (float* l, float* r, int n);
     void click (float* l, float* r, int n);
+    void playPreview (float* l, float* r, int n);
     void barChange (juce::int64 bar);
     const AudioAsset* clipOf (int track, int variant) const;
     void played (int note, float vel, bool on);
@@ -225,6 +252,14 @@ private:
     float mg = 0, liveTailL = 0, liveTailR = 0, liveLastL = 0, liveLastR = 0, clickEnv = 0, clickPhase = 0,
           clickHz = 1000;
     Limiter master;
+    ToneFilter wholeTone;
+    Glue glueFx;
+    Handoff<Preview> preview;
+    std::atomic<bool> stopPreview { false };
+    double previewAt = 0;
+    float previewFade = 0;
+    juce::AbstractFifo ccFifo { 256 };
+    std::array<Turned, 256> ccs;
     juce::AbstractFifo fifo { 1024 };
     std::array<Cmd, 1024> cmds;
     juce::AbstractFifo recFifo { 256 };

@@ -7,6 +7,8 @@ namespace proteon
 Lab::Lab() : juce::Thread ("PROTEON rendu")
 {
     draw.styleId = project.styleId;
+    macroCc.fill (-1);
+    readSettings();
     loadBadDraws (folder().getChildFile ("MauvaisTirages.json"));
     syncMix();
     startThread (juce::Thread::Priority::low);
@@ -75,6 +77,8 @@ String Lab::status() const
     if (live)
         return U8 ("ÉCOUTE DIRECTE : ") + name (selected)
                + (waitingCount > 0 ? U8 ("  ·  ") + String (waitingCount) + U8 (" rendu(s) en attente") : String());
+    if (busy && jobTrack < 0)
+        return U8 ("CALCUL : son figé");
     if (busy)
         return "CALCUL : " + name (std::max (0, jobTrack)) + " "
                + String::charToString ((juce::juce_wchar) kVariantNames[std::max (0, jobVariant)])

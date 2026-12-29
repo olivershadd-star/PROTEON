@@ -15,7 +15,6 @@ struct SeqContext // ce que la sequence entend des autres pistes
 };
 
 SeqContext contextOf (const Project&, int track);
-float lfoWave (int wave, double turns); // -1 a 1
 
 class ConstructionEngine
 {
@@ -56,6 +55,8 @@ private:
         bool locked = false, sliding = false;
         float value = 0, from = 0, to = 0;
         double begin = 0, end = 1;
+        float life = 0, drift = 0; // la Vie : ampleur, ecart du moment
+        juce::uint32 seed = 0;
     };
 
     struct RackRt
@@ -67,13 +68,24 @@ private:
     struct MacroRt
     {
         std::vector<std::pair<MacroTarget, ParamInfo>> targets;
+        Macro motion;
+        bool moving = false;
     };
 
     void block (float* l, float* r, int n, double pos16, double bpm, bool playing);
     void apply (Target, float value); // valeur de fond : reglage, macro, automation
     void send (Target, float value);  // vers le module
     void onStep (const StepEv&);
-    void overlay (double pos16); // locks et LFO par-dessus la valeur de fond
+    void overlay (double pos16); // locks, LFO et Vie par-dessus la valeur de fond
+    void drift (double pos16, double bpm);
+    void moveMacros (double pos16, bool playing);
+
+    double inClip (double pos16) const // depuis le debut de la boucle calculee
+    {
+        const double clip = clips[(size_t) variant];
+        return pos16 - std::floor (pos16 / clip) * clip;
+    }
+
     void playNote (NoteEv);
     SourceKind kind;
     double sr, loop16 = 64;
@@ -81,7 +93,7 @@ private:
     std::unique_ptr<RxSource> rx;
     std::vector<Unit> units;
     std::vector<LaneRt> lanes;
-    std::array<MacroRt, 4> macros;
+    std::array<MacroRt, kMacros> macros;
     std::vector<LockRt> locks;
     std::vector<RackRt> racks;
     double lfoStart = 0;
@@ -89,6 +101,8 @@ private:
     std::array<Pattern, kVariants> patterns;
     std::array<double, kVariants> loops {}, clips {};
     std::vector<int> transpose;
+    int tune = 0, lifeTick = 0;
+    Life life;
     SequencePlayer sequence;
     std::vector<std::unique_ptr<SequencePlayer>> helperSeq;
     bool driven = true, gate = false, strike = false;

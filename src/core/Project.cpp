@@ -71,6 +71,33 @@ double Construction::loopLen16 (int variant) const
     return std::min (256.0, len);
 }
 
+double Construction::clipLen16 (int variant, const Neighbours* above) const
+{
+    const double clip = clipLength (patterns[(size_t) variant], loopLen16 (variant), above);
+    bool moving = life.active();
+    for (auto& m : macros)
+        moving |= m.moves() && ! m.targets.empty();
+    if (! moving)
+        return clip;
+    // assez longue pour que chaque mouvement fasse des tours entiers, 16 mesures au plus
+    const double least = life.active() ? 128 : 0;
+    double best = clip;
+    for (double len = clip; len <= 256 + 1e-6; len += clip)
+    {
+        best = len;
+        bool ok = len >= least - 1e-6;
+        for (auto& m : macros)
+            if (m.moves() && ! m.targets.empty())
+            {
+                const double turns = len / m.period16();
+                ok = ok && std::abs (turns - std::round (turns)) < 1e-6;
+            }
+        if (ok)
+            break;
+    }
+    return best;
+}
+
 Track::Track (const Track& o)
 {
     *this = o;
@@ -173,7 +200,7 @@ juce::uint64 Project::assetKey (int track, int variant, double sr, bool fill) co
             // NEI : le motif de la voisine, et la duree de sa boucle qui depend aussi de son harmonie
             const auto& n = tracks[(size_t) o];
             mix (n.patternRevision[(size_t) variant] + 13);
-            mix ((juce::uint64) std::llround (n.c->loopLen16 (variant) * 1000));
+            mix ((juce::uint64) std::llround (n.c->clipLen16 (variant) * 1000));
         }
     if (fill)
         mix (99991);
@@ -362,6 +389,84 @@ Pattern loadPattern (const var& v)
     return p;
 }
 
+var saveDrawing (const Drawing& d)
+{
+    return Obj().set ("mesures", d.bars).set ("forme", d.shape).set ("v", floats (d.v));
+}
+
+Drawing loadDrawing (const var& v)
+{
+    Drawing d;
+    if (! v.isObject())
+        return d;
+    d.bars = juce::jlimit (1, Drawing::kMaxBars, (int) v["mesures"]);
+    d.shape = juce::jlimit (0, 2, (int) v["forme"]);
+    d.v = toFloats (v["v"]);
+    if (! d.v.empty())
+        d.v.resize ((size_t) (d.bars * Drawing::kPerBar), 0.0f);
+    for (auto& y : d.v)
+        y = juce::jlimit (0.0f, 1.0f, y);
+    return d;
+}
+
+var saveMacro (const Macro& m)
+{
+    juce::Array<var> t;
+    for (auto& x : m.targets)
+    {
+        juce::Array<var> a { x.t.block, x.t.param, x.lo, x.hi };
+        t.add (a);
+    }
+    Obj o;
+    o.set ("nom", m.name).set ("valeur", m.value).set ("cibles", t).set ("mouvement", (int) m.move);
+    o.set ("onde", m.wave).set ("cycle", m.cycle).set ("amplitude", m.depth);
+    if (! m.drawing.empty())
+        o.set ("dessin", saveDrawing (m.drawing));
+    if (! m.gesture.empty())
+        o.set ("geste", saveDrawing (m.gesture));
+    return o;
+}
+
+Macro loadMacro (const var& v)
+{
+    Macro m;
+    m.name = v["nom"].toString();
+    m.value = juce::jlimit (0.0f, 1.0f, (float) (double) v["valeur"]);
+    if (auto* t = v["cibles"].getArray())
+        for (auto& x : *t)
+            m.targets.push_back ({ { (int) x[0], (int) x[1] }, (float) (double) x[2], (float) (double) x[3] });
+    if (! v.hasProperty ("mouvement"))
+        return m; // projet d'avant la 0.4.0
+    m.move = (Move) juce::jlimit (0, 3, (int) v["mouvement"]);
+    m.wave = juce::jlimit (0, 5, (int) v["onde"]);
+    m.cycle = juce::jlimit (0, 6, (int) v["cycle"]);
+    m.depth = juce::jlimit (0.0f, 1.0f, (float) (double) v["amplitude"]);
+    m.drawing = loadDrawing (v["dessin"]);
+    m.gesture = loadDrawing (v["geste"]);
+    return m;
+}
+
+// Avant la 0.4.0, un macro se dessinait comme une automation : c'est maintenant son dessin
+void adoptMacroLanes (Construction& c)
+{
+    const double bars = c.loopLen16 (0) / 16;
+    bool same = std::abs (bars - std::round (bars)) < 1e-6 && bars <= Drawing::kMaxBars;
+    for (int v = 1; v < kVariants; ++v)
+        same = same && c.loopLen16 (v) == c.loopLen16 (0);
+    if (! same)
+        return; // sa duree change avec les variantes : l'ancienne courbe continue telle quelle
+    for (size_t i = c.lanes.size(); i-- > 0;)
+    {
+        const auto t = c.lanes[i].target;
+        if (t.block != kMacroBlock || t.param < 0 || t.param >= kMacros)
+            continue;
+        auto& m = c.macros[(size_t) t.param];
+        m.drawing = drawingFrom (c.lanes[i].points, (int) std::lround (bars));
+        m.move = m.drawing.empty() ? Move::Hand : Move::Drawing;
+        c.lanes.erase (c.lanes.begin() + (long) i);
+    }
+}
+
 var saveConstruction (const Construction& c)
 {
     const auto& s = c.sheet;
@@ -375,15 +480,8 @@ var saveConstruction (const Construction& c)
     for (int t : c.transpose)
         trans.add (t);
     for (auto& m : c.macros)
-    {
-        juce::Array<var> t;
-        for (auto& x : m.targets)
-        {
-            juce::Array<var> a { x.t.block, x.t.param, x.lo, x.hi };
-            t.add (a);
-        }
-        macros.add (Obj().set ("nom", m.name).set ("valeur", m.value).set ("cibles", t));
-    }
+        macros.add (saveMacro (m));
+    juce::Array<var> life { c.life.on, c.life.character, c.life.amount, c.life.seconds, c.life.source, c.life.modules };
     for (auto& l : c.lanes)
     {
         std::vector<float> xy;
@@ -419,6 +517,8 @@ var saveConstruction (const Construction& c)
         .set ("automations", lanes)
         .set ("niveau", c.trimDb)
         .set ("pilote", c.driven)
+        .set ("transposition", c.tune)
+        .set ("vie", life)
         .set ("transpositions", trans)
         .set ("mesuresHarmonie", c.harmonyBars);
 }
@@ -463,15 +563,8 @@ std::unique_ptr<Construction> loadConstruction (const var& v, String& error)
         for (int i = 0; i < std::min (kVariants, a->size()); ++i)
             c->patterns[(size_t) i] = loadPattern ((*a)[i]);
     if (auto* a = v["macros"].getArray())
-        for (int i = 0; i < std::min (4, a->size()); ++i)
-        {
-            auto& m = c->macros[(size_t) i];
-            m.name = (*a)[i]["nom"].toString();
-            m.value = (float) (double) (*a)[i]["valeur"];
-            if (auto* t = (*a)[i]["cibles"].getArray())
-                for (auto& x : *t)
-                    m.targets.push_back ({ { (int) x[0], (int) x[1] }, (float) (double) x[2], (float) (double) x[3] });
-        }
+        for (int i = 0; i < std::min (kMacros, a->size()); ++i)
+            c->macros[(size_t) i] = loadMacro ((*a)[i]);
     if (auto* a = v["automations"].getArray())
         for (auto& x : *a)
         {
@@ -488,6 +581,12 @@ std::unique_ptr<Construction> loadConstruction (const var& v, String& error)
     if (auto* a = v["transpositions"].getArray())
         for (auto& t : *a)
             c->transpose.push_back ((int) t);
+    c->tune = juce::jlimit (-24, 24, (int) v["transposition"]);
+    if (const auto& l = v["vie"]; l.size() == 6)
+        c->life = { (bool) l[0], juce::jlimit (0, 2, (int) l[1]), juce::jlimit (0.0f, 1.0f, (float) (double) l[2]),
+            juce::jlimit (0.5f, 30.0f, (float) (double) l[3]), juce::jlimit (0.0f, 1.0f, (float) (double) l[4]),
+            juce::jlimit (0.0f, 1.0f, (float) (double) l[5]) };
+    adoptMacroLanes (*c);
     return c;
 }
 
@@ -506,6 +605,22 @@ Tone loadTone (const var& v) // absent des projets d'avant la 0.3.0 : a plat
         in (4, -15, 15) };
 }
 } // namespace
+
+var Project::soundToVar (const Construction& c, const String& name)
+{
+    return Obj().set ("format", "son PROTEON").set ("nom", name).set ("construction", saveConstruction (c));
+}
+
+std::unique_ptr<Construction> Project::soundFromVar (const var& v, String& name, String& error)
+{
+    if (v["format"].toString() != "son PROTEON")
+    {
+        error = U8 ("Ce fichier n'est pas un son PROTEON.");
+        return nullptr;
+    }
+    name = v["nom"].toString();
+    return loadConstruction (v["construction"], error);
+}
 
 var Project::toVar() const
 {
@@ -565,6 +680,8 @@ var Project::toVar() const
         .set ("bus", bs)
         .set ("liens", ls)
         .set ("master", masterDb)
+        .set ("filtresMaster", saveTone (masterTone))
+        .set ("colle", glue)
         .set ("limiteur", limiter)
         .set ("limiteurFort", limiterLoud)
         .set ("plafond", ceilingDb)
@@ -588,6 +705,8 @@ bool Project::fromVar (const var& v, String& error)
     p.scale = v["gamme"];
     p.length = juce::jlimit (4, 512, (int) v["mesures"]);
     p.masterDb = (float) (double) v["master"];
+    p.masterTone = loadTone (v["filtresMaster"]);
+    p.glue = juce::jlimit (0.0f, 1.0f, (float) (double) v["colle"]);
     p.limiter = v["limiteur"];
     p.limiterLoud = v["limiteurFort"];
     if (v.hasProperty ("plafond"))

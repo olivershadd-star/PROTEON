@@ -118,6 +118,11 @@ ParamInfo infoOf (const rr::ParamDesc& d)
     p.max = d.max;
     p.def = d.def;
     p.unit = U8 (d.unit);
+    // les durees, vitesses et frequences de Surge ne sont pas en secondes ni en hertz
+    if (d.min < 0 && (p.unit == "s" || (p.unit == "Hz" && d.min >= -8)))
+        p.scale = Scale::Doubling;
+    else if (d.min < 0 && p.unit == "Hz")
+        p.scale = Scale::Semitones;
     for (auto* c : d.choices)
         p.choices.add (U8 (c));
     if (d.steps > 1)
@@ -329,7 +334,7 @@ const std::vector<StyleInfo>& styles()
         {
             StyleInfo s;
             s.id = String (r.id());
-            s.name = U8 (r.name().c_str());
+            s.name = accented (U8 (r.name().c_str()));
             s.family = U8 (r.family().c_str());
             s.description = U8 (r.description().c_str());
             s.colour = juce::Colour::fromString ("ff" + String (r.colour()).substring (1));
@@ -765,7 +770,7 @@ std::unique_ptr<Construction> makeConstruction (const rr::Model& m, int pi, cons
     c->rx = isolate (m, pi, partTrack);
     auto& s = c->sheet;
     s.style = String (m.styleId);
-    s.styleName = U8 (m.styleName.c_str());
+    s.styleName = accented (U8 (m.styleName.c_str()));
     s.variante = U8 (m.variante.c_str());
     s.ouverture = m.ouverture;
     s.seed = m.seed;
@@ -776,6 +781,8 @@ std::unique_ptr<Construction> makeConstruction (const rr::Model& m, int pi, cons
     static const char* const names[4] = { "DENSITÉ", "ÉVOLUTION", "ESPACE", "MIX" };
     for (int i = 0; i < 4; ++i)
         c->macros[(size_t) i].name = U8 (names[i]);
+    for (int i = 4; i < kMacros; ++i)
+        c->macros[(size_t) i].name = "MACRO " + String (i + 1);
     return c;
 }
 

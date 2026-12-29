@@ -29,6 +29,8 @@ void Lab::syncMix()
         m.audible = ! tr.mute && (! solo || tr.solo);
     }
     core.masterGain = juce::Decibels::decibelsToGain (project.masterDb, -59.9f);
+    core.whole.setTone (project.masterTone);
+    core.glue = project.glue;
     core.limiter = project.limiter;
     core.limiterLoud = project.limiterLoud;
     core.ceilingDb = project.ceilingDb;
@@ -44,6 +46,15 @@ void Lab::setBus (int k, std::function<void (BusState&)> f)
 {
     f (project.buses[(size_t) k]);
     syncMix();
+}
+
+void Lab::setBusParam (int k, int param, float value)
+{
+    auto& b = project.buses[(size_t) k];
+    if (param < 0 || param >= (int) b.p.size())
+        return;
+    b.p[(size_t) param] = value;
+    publishBuses();
 }
 
 void Lab::setMasterSettings (std::function<void (Project&)> f)

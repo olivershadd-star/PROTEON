@@ -1,35 +1,45 @@
-# PROTEON 0.3.1 (prototype)
+# PROTEON 0.4.0 (prototype)
 
-Laboratoire generatif modulaire d'ANKS Labs : les recettes, le tirage et l'arrangement de RANDOMIZER X,
-les sources et les modules de MODULAR, le sequenceur de KINETAKT, dans un seul programme.
+Le rack de MODULAR, avec les recettes et les modules de RANDOMIZER X et le séquenceur de KINETAKT.
+Un bouton tire un morceau entier ; chaque piste a son rack complet, comme dans MODULAR.
 
-## [⬇ TÉLÉCHARGER PROTEON 0.3.1 (Windows)](../../releases/download/v0.3.1/PROTEON-Windows-x64-0.3.1.zip)
+## [⬇ TÉLÉCHARGER PROTEON 0.4.0 (Windows)](../../releases/download/v0.4.0/PROTEON-Windows-x64-0.4.0.zip)
 
-Prends le zip, extrais-le, lance `PROTEON.exe`.
-Le mode d'emploi est dans le zip (`MODE_EMPLOI.txt`).
+1. Prends le zip, clic droit, **Extraire tout**.
+2. Lance `PROTEON.exe`. Rien à installer.
+3. Choisis un style dans le bouton rouge, puis **TIRER**.
 
-![La page SEQUENCE](docs/apercu-sequence.png)
+Le mode d'emploi est dans le zip (`MODE_EMPLOI.txt`). Les morceaux faits avec une version d'avant s'ouvrent.
 
-## Nouveau dans la 0.3.1
-- **Plantage corrigé** : le programme pouvait se fermer d'un coup en déplaçant ou en retirant un module depuis son menu.
+![Le rack](docs/apercu-rack.png)
 
-## Dans la 0.3.0
-- **TABLE DE MIXAGE** en plein écran : longs volumes précis au dixième de dB, chiffre à taper, crête, gain, coupe-bas et trois bandes par piste, retours de réverbe et de delay réglables.
-- **Son plus propre** : le niveau automatique tient compte des coups, et un nouveau limiteur baisse en douceur au lieu de raboter.
-- **SALETÉ** : à zéro au départ, le tirage n'ajoute aucun module qui salit ; tu montes pour en avoir.
+## Nouveau dans la 0.4.0
+- **Une nouvelle interface**, sur le plan de MODULAR : pistes à gauche, rack au centre, écrans ambre en haut, 16 pas en bas, macros à droite. Rouge = MODULAR, ambre = RANDOMIZER X.
+- **Le rack** : six modules visibles à la fois, tous leurs potards devant toi. On déplace un module en le glissant.
+- **Le menu des modules** : 81 choix classés par famille, avec une recherche. « Écouter en place » essaie un module sans fermer le menu.
+- **8 macros par piste** : à la main, LFO, dessin à la souris, geste enregistré, ou potard de ton contrôleur MIDI.
+- **Vie** : les réglages d'un son flottent un peu, chacun à sa façon.
+- **Figer** : un son devient un WAV, rangé dans la bibliothèque ou remis sur une piste avec un rack neuf.
+- **Bibliothèque** : tes sons, tes sons figés et tes dossiers de WAV, avec pré-écoute.
+- **Mixage** : le spectre de chaque piste, l'égaliseur du master, la colle.
 
-![La table de mixage](docs/apercu-table.png)
+![Les modules](docs/apercu-modules.png)
+![Kinetakt](docs/apercu-kinetakt.png)
+![Dessin](docs/apercu-dessin.png)
+![Morceau](docs/apercu-morceau.png)
+![Mixage](docs/apercu-mixage.png)
 
 ## Avant
-- **NEI** corrigé (0.2.1) : la condition qui écoute la piste voisine reste juste même quand sa boucle est très longue.
-- **VARIER** : fabrique les autres variantes a partir de celle que tu aimes, pour une piste ou tout le morceau.
-- **KINETAKT** : locks par pas sur tous les modules, conditions, FILL, probabilites vivantes, LFO de piste, arpegiateur, GENERER, LIVE REC.
+- **0.3.1** : plantage corrigé en déplaçant un module depuis son menu.
+- **0.3.0** : table de mixage en grand, son plus propre, potard Saleté (à zéro au départ).
+- **0.2.1** : la condition NEI, qui écoute la piste voisine, reste juste avec les longues boucles.
+- **0.2.0** : KINETAKT au complet (locks, conditions, FILL, LFO, arpège), VARIER, GÉNÉRER.
 
-## Regle centrale
-Une seule construction sonore est calculee a la fois. Les autres pistes jouent leur son deja calcule,
-et chaque son garde sa fiche et sa construction, toujours modifiables.
+## La règle centrale
+Une seule construction sonore est calculée à la fois. Les autres pistes jouent leur son déjà calculé,
+et chaque son garde sa fiche et son rack, toujours modifiables.
 
 ## Documents
-- `docs/plan/` : cadrage, etudes et plan d'origine
-- `AGENTS.md` : carte du code et regles pour tout assistant
+- `docs/plan/` : cadrage, études et plan d'origine
+- `AGENTS.md` : carte du code et règles pour tout assistant
 - `SOURCES.md` : provenance et licences

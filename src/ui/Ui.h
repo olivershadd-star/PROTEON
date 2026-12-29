@@ -1,5 +1,5 @@
 // PROTEON - ANKS Labs
-// Pieces communes de l'interface : couleurs, potard, bouton, panneau.
+// Pieces communes de l'ecran : couleurs, polices, potard, case de valeur, bouton, panneau a coins coupes.
 #pragma once
 #include "../lab/Lab.h"
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -9,25 +9,76 @@ namespace proteon::ui
 {
 namespace col
 {
-const juce::Colour back { 0xff0a0a0c }, panel { 0xff121215 }, well { 0xff0d0d10 }, raised { 0xff1b1b1f },
-    line { 0xff2c2c31 }, lineHi { 0xff45454c }, red { 0xffc5272f }, redHi { 0xffe8434a }, redDim { 0xff5a191d },
-    amber { 0xfff2b04b }, amberDim { 0xff6b4f26 }, text { 0xffece9e3 }, dim { 0xff9a9892 }, faint { 0xff5f5e5b };
-}
+const juce::Colour back { 0xff0a0a0d }, panel { 0xff121217 }, well { 0xff0d0d11 }, raised { 0xff1b1b22 },
+    edge { 0xff322c33 }, line { 0xff3d353c }, lineHi { 0xff574b54 }, text { 0xffece5d9 }, dim { 0xffaaa09b },
+    faint { 0xff7d747a }, hot { 0xfffff3df };
+const juce::Colour red { 0xffe33d49 }, redText { 0xffff6670 }, redFill { 0xffb32a35 }, redDark { 0xff24141a };
+const juce::Colour amber { 0xffffb347 }, amberText { 0xffffc470 }, glass { 0xff150f07 }, glassLine { 0xff6a4a1a },
+    glassRow { 0xff3b2a10 }, glassTab { 0xffd89a43 };
 
-juce::Font font (float size, bool bold = false);
-juce::Font titleFont (float size);
+juce::Colour of (Origin);     // rouge = MODULAR, ambre = RANDOMIZER X
+juce::Colour textOf (Origin); // la meme, lisible en petit
+juce::Colour variant (int);   // une couleur par variante A a H
+} // namespace col
 
+enum class Weight
+{
+    Medium,
+    Semi,
+    Bold
+};
+
+juce::Font body (float size, bool semi = false);      // libelles
+juce::Font title (float size, Weight = Weight::Semi); // titres, chiffres, boutons
+juce::Font mono (float size);                         // ecrans ambre
+float widthOf (const juce::Font&, const String&);
+
+juce::Path cut (juce::Rectangle<float>, float corner = 18); // coins coupes a la pente du logo ANKS
+juce::Path logo (float x, float y, float height);
+void frame (juce::Graphics&, juce::Rectangle<float>, float corner, juce::Colour fill, juce::Colour edge);
+void accents (juce::Graphics&, juce::Rectangle<float>, float corner, juce::Colour, float length = 46);
+void glass (juce::Graphics&, juce::Rectangle<float>); // un ecran ambre
+void segments (juce::Graphics&, juce::Rectangle<float>, float amount, int count, juce::Colour, bool vertical = false,
+    bool hotTop = true);
+String letter (int variant);
+String decibels (float db); // "-3,5", "-∞"
+
+enum class Icon
+{
+    None,
+    Play,
+    Stop,
+    Up,
+    Down,
+    Left,
+    Right,
+    Lock,
+    Undo,
+    Redo,
+    Folder,
+    Gear,
+    More,
+    Pen,
+    Close,
+    Plus,
+    Caret,
+    Metronome,
+    Help
+};
+void icon (juce::Graphics&, Icon, juce::Rectangle<float>, juce::Colour);
+
+// Un potard : anneau de segments, nom au-dessus, valeur en dessous
 struct Knob : juce::Component, juce::SettableTooltipClient
 {
     ParamInfo info;
     float value = 0;
-    bool compact = false, showValue = false, automated = false;
-    bool locked = false; // valeur propre au pas tenu
-    bool centre = false;
-    bool written = false;              // la valeur est toujours ecrite, au-dessus du nom (table de mixage)
+    float radius = 21;
+    bool named = true, valued = true;  // le nom et la valeur sont ecrits
+    bool automated = false;            // une courbe le bouge
+    bool locked = false;               // valeur propre au pas tenu
+    float ghost = -1;                  // position du moment d'un reglage qui bouge tout seul, 0 a 1
     std::function<String (float)> say; // facon d'ecrire la valeur, sinon celle du reglage
-    String tag;                        // valeur ecrite au milieu, lettre du potard (page sequence)
-    juce::Colour accent = col::redHi;
+    juce::Colour accent = col::red;
     std::function<void()> onStart;
     std::function<void (float)> onChange;
     std::function<void (juce::PopupMenu&)> extendMenu; // identifiants >= 100
@@ -35,50 +86,38 @@ struct Knob : juce::Component, juce::SettableTooltipClient
 
     String textOf (float v) const { return say ? say (v) : info.text (v); }
 
-    void set (const ParamInfo& i, float v)
-    {
-        info = i;
-        value = v;
-        setTooltip (i.name + " : " + textOf (v));
-        repaint();
-    }
+    bool empty() const { return info.name.isEmpty(); }
 
-    void update (float v)
-    {
-        if (v != value)
-        {
-            value = v;
-            setTooltip (info.name + " : " + textOf (v));
-            repaint();
-        }
-    }
-
+    void set (const ParamInfo& i, float v);
+    void update (float v);
+    void setGhost (float);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
-
-    void mouseEnter (const juce::MouseEvent&) override
-    {
-        hover = true;
-        repaint();
-    }
-
-    void mouseExit (const juce::MouseEvent&) override
-    {
-        hover = false;
-        repaint();
-    }
-
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
-private:
+    void mouseEnter (const juce::MouseEvent&) override { over (true); }
+
+    void mouseExit (const juce::MouseEvent&) override { over (false); }
+
+protected:
     void change (float v);
+    void over (bool);
+    void choose(); // menu des choix d'un reglage a crans nommes
     void menu();
     bool hover = false, dragging = false;
     float startNorm = 0;
     juce::uint32 lastWheel = 0;
+};
+
+// Les memes gestes qu'un potard, dans une petite case
+struct ValueBox final : Knob
+{
+    void paint (juce::Graphics&) override;
+    float size = 12.5f;
+    bool strong = false; // le tempo
 };
 
 struct Btn : juce::Component, juce::SettableTooltipClient
@@ -90,74 +129,57 @@ struct Btn : juce::Component, juce::SettableTooltipClient
         setTooltip (tip);
     }
 
+    Btn (Icon i, std::function<void()> f, const String& tip = {}) : icon (i), onClick (std::move (f))
+    {
+        setTooltip (tip);
+    }
+
     String text;
-    juce::Path icon;
+    Icon icon = Icon::None;
     std::function<void()> onClick, onRight;
-    bool on = false, flat = false, menu = false;
-    juce::Colour onColour = col::red;
-    float size = 13;
+    bool on = false, menu = false; // menu : une fleche a droite
+    bool slanted = false;          // onglet penche
+    juce::Colour colour = col::red;
+    juce::Colour under; // trait de couleur sous le bouton
+    float size = 11.5f;
 
-    void setOn (bool b)
-    {
-        if (b != on)
-        {
-            on = b;
-            repaint();
-        }
-    }
-
-    void setText (const String& t)
-    {
-        if (t != text)
-        {
-            text = t;
-            repaint();
-        }
-    }
-
+    void setOn (bool);
+    void setText (const String&);
     void paint (juce::Graphics&) override;
+    void mouseUp (const juce::MouseEvent&) override;
 
     void mouseDown (const juce::MouseEvent&) override { repaint(); }
-
-    void mouseUp (const juce::MouseEvent& e) override
-    {
-        repaint();
-        if (! getLocalBounds().contains (e.getPosition()))
-            return;
-        if (e.mods.isPopupMenu())
-        {
-            if (onRight)
-                onRight();
-        }
-        else if (onClick)
-            onClick();
-    }
 
     void mouseEnter (const juce::MouseEvent&) override { repaint(); }
 
     void mouseExit (const juce::MouseEvent&) override { repaint(); }
+
+    void enablementChanged() override { repaint(); }
 };
 
-struct Panel : juce::Component
+// Un petit interrupteur avec son nom
+struct Switch final : Btn
 {
-    String title, subtitle;
-    int header = 36;
+    using Btn::Btn;
     void paint (juce::Graphics&) override;
-};
 
-void frame (juce::Graphics&, juce::Rectangle<float>, juce::Colour fill, juce::Colour edge);
-juce::String letter (int v);
+    int wanted() const { return 30 + (int) std::ceil (widthOf (title (11), text)); }
+};
 
 struct Look : juce::LookAndFeel_V4
 {
     Look();
 
-    juce::Font getPopupMenuFont() override { return font (15); }
+    juce::Font getPopupMenuFont() override { return body (15); }
 
-    juce::Font getTextButtonFont (juce::TextButton&, int) override { return font (14); }
+    juce::Font getTextButtonFont (juce::TextButton&, int) override { return title (13); }
 
-    juce::Font getAlertWindowMessageFont() override { return font (15); }
+    juce::Font getAlertWindowMessageFont() override { return body (16); }
 
-    juce::Font getAlertWindowTitleFont() override { return font (17, true); }
+    juce::Font getAlertWindowTitleFont() override { return title (18); }
+
+    juce::Font getLabelFont (juce::Label& l) override { return l.getFont(); }
 };
+
+void ask (const String& title, const String& message, const String& now, std::function<void (String)>); // taper un nom
 } // namespace proteon::ui

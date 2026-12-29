@@ -14,6 +14,8 @@ AudioCore::AudioCore()
         p = 0.0f;
     for (auto& p : returnPeaks)
         p = 0.0f;
+    for (auto& x : scope)
+        x = 0.0f;
     clearHolds();
     armed.fill (-1);
 }
@@ -22,6 +24,8 @@ void AudioCore::prepare (double s)
 {
     sr = s;
     master.prepare (s);
+    wholeTone.prepare (s);
+    glueFx.prepare (s);
     for (auto& t : tones)
         t.prepare (s);
     for (auto& t : returnTones)
@@ -60,6 +64,8 @@ void AudioCore::copyConsole (const AudioCore& o)
         mix[t].copy (o.mix[t]);
     for (size_t k = 0; k < 2; ++k)
         returns[k].copy (o.returns[k]);
+    whole.copy (o.whole);
+    glue = o.glue.load();
     masterGain = o.masterGain.load();
     limiter = o.limiter.load();
     limiterLoud = o.limiterLoud.load();
@@ -116,6 +122,30 @@ void AudioCore::collect()
     plan.collect();
     buses.collect();
     live.collect();
+    preview.collect();
+}
+
+void AudioCore::setPreview (std::unique_ptr<Preview> p)
+{
+    stopPreview = p == nullptr;
+    if (p)
+        preview.publish (p.release());
+}
+
+void AudioCore::controller (int cc, int channel, float value)
+{
+    const auto s = ccFifo.write (1);
+    if (s.blockSize1 > 0)
+        ccs[(size_t) s.startIndex1] = { cc, channel, value };
+}
+
+bool AudioCore::popTurned (Turned& x)
+{
+    const auto s = ccFifo.read (1);
+    if (s.blockSize1 == 0)
+        return false;
+    x = ccs[(size_t) s.startIndex1];
+    return true;
 }
 
 // ---------------------------------------------------------------------- fil audio
@@ -449,6 +479,10 @@ void AudioCore::chunk (float* l, float* r, int n)
     mixLiveTail (l, r, n);
     mixBuses (l, r, n);
 
+    wholeTone.process (l, r, n, whole.tone());
+    glueFx.process (l, r, n, glue);
+    glued = glueFx.reductionDb();
+    playPreview (l, r, n);
     const float want = (float) masterGain.load();
     for (int i = 0; i < n; ++i)
     {
@@ -462,11 +496,15 @@ void AudioCore::chunk (float* l, float* r, int n)
         click (l, r, n);
 
     float pl = 0, pr = 0;
+    int at = scopeAt.load (std::memory_order_relaxed);
     for (int i = 0; i < n; ++i)
     {
         pl = std::max (pl, std::abs (l[i]));
         pr = std::max (pr, std::abs (r[i]));
+        scope[(size_t) at].store (0.5f * (l[i] + r[i]), std::memory_order_relaxed);
+        at = (at + 1) % kScope;
     }
+    scopeAt.store (at, std::memory_order_release);
     const float fall = std::exp (-(float) n / (0.25f * (float) sr));
     masterPeak[0] = std::max (pl, masterPeak[0].load() * fall);
     masterPeak[1] = std::max (pr, masterPeak[1].load() * fall);
@@ -598,6 +636,45 @@ void AudioCore::mixBuses (float* l, float* r, int n)
         returnPeaks[q * 2 + 1] = std::max (pr, returnPeaks[q * 2 + 1].load() * fall);
         returnHold[q] = std::max (returnHold[q].load(), std::max (pl, pr));
     }
+}
+
+// Pre-ecoute de la bibliotheque : elle passe par le volume general et le limiteur, jamais par une piste
+void AudioCore::playPreview (float* l, float* r, int n)
+{
+    if (preview.poll())
+    {
+        previewAt = 0;
+        previewFade = 0;
+    }
+    const auto* p = preview.current();
+    if (! p || ! p->audio || p->audio->getNumSamples() < 2)
+    {
+        previewing = false;
+        return;
+    }
+    const auto& a = *p->audio;
+    const int last = a.getNumSamples() - 1;
+    const float *x = a.getReadPointer (0), *y = a.getReadPointer (a.getNumChannels() > 1 ? 1 : 0);
+    const double step = p->rate / sr;
+    const float slide = 1.0f / (0.005f * (float) sr);
+    const bool stop = stopPreview.load();
+    bool playing = false;
+    for (int i = 0; i < n && previewAt < last; ++i)
+    {
+        previewFade = juce::jlimit (0.0f, 1.0f, previewFade + (stop ? -slide : slide));
+        if (stop && previewFade <= 0)
+        {
+            previewAt = last;
+            break;
+        }
+        const int k = (int) previewAt;
+        const float f = (float) (previewAt - k), g = previewFade * p->gain;
+        l[i] += g * (x[k] + (x[k + 1] - x[k]) * f);
+        r[i] += g * (y[k] + (y[k + 1] - y[k]) * f);
+        previewAt += step;
+        playing = true;
+    }
+    previewing = playing;
 }
 
 void AudioCore::click (float* l, float* r, int n)

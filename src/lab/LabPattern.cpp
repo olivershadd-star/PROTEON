@@ -182,6 +182,13 @@ void Lab::forget (Construction& c, int block)
         if (p.lfo.dest.block == block)
             p.lfo.dest = {};
     }
+    for (auto& m : c.macros)
+        m.targets.erase (
+            std::remove_if (m.targets.begin(), m.targets.end(), [block] (auto& x) { return x.t.block == block; }),
+            m.targets.end());
+    c.lanes.erase (
+        std::remove_if (c.lanes.begin(), c.lanes.end(), [block] (auto& l) { return l.target.block == block; }),
+        c.lanes.end());
 }
 
 void Lab::setRecording (bool on)

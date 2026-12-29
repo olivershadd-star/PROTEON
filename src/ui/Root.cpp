@@ -6,24 +6,37 @@ namespace proteon::ui
 {
 Root::Root (Lab& l) : st (l), lab (l)
 {
-    setSize (1600, 900);
-    st.refresh = [this] { refresh(); };
-    auto add = [this] (std::unique_ptr<Part> p, int x, int y, int w, int h)
+    setSize (kWidth, kHeight);
+    setOpaque (true);
+    st.refresh = [safe = juce::Component::SafePointer<Root> (this)]
+    {
+        if (safe != nullptr) // appele aussi un peu plus tard, quand la fenetre a pu se fermer
+            safe->refresh();
+    };
+    auto add = [this] (PartPtr p, int x, int y, int w, int h, std::function<bool()> visible = nullptr)
     {
         addAndMakeVisible (*p);
         p->setBounds (x, y, w, h);
-        parts.push_back (std::move (p));
+        parts.push_back ({ std::move (p), std::move (visible) });
     };
-    add (makeTop (st), 0, 0, 1600, 53);
-    add (makeMidiMix (st), 6, 60, 392, 314);
-    add (makeC9 (st), 6, 380, 392, 172);
-    add (makeSession (st), 404, 60, 828, 492);
-    add (makeGrid (st), 1238, 60, 356, 304);
-    add (makeBeatStep (st), 1238, 370, 356, 182);
-    add (makeBottom (st), 6, 558, 1588, 302);
-    add (makeStatus (st), 6, 866, 1588, 30);
-    add (makeMixer (st), 6, 60, 1588, 800);
-    mixer = parts.back().get();
+    const auto rackSide = [this] { return ! st.mixing; };
+    const auto when = [this] (View v) { return [this, v] { return ! st.mixing && ! st.choosing && st.view == v; }; };
+    add (makeBrand (st), 10, 10, 380, 170);
+    add (makeScreen (st, 2), 1490, 10, 380, 170);
+    add (makeScreen (st, 0), 400, 10, 410, 298, rackSide);
+    add (makeScreen (st, 1), 1070, 10, 410, 298, rackSide);
+    add (makeCore (st), 816, 10, 248, 298, rackSide);
+    add (makeTracks (st), 10, 190, 380, 760, rackSide);
+    add (makeNav (st), 400, 318, 1080, 24, rackSide);
+    add (makeRack (st), 400, 348, 1080, 484, when (View::Rack));
+    add (makeKinetakt (st), 400, 348, 1080, 484, when (View::Kinetakt));
+    add (makeDraw (st), 400, 348, 1080, 484, when (View::Draw));
+    add (makeSong (st), 400, 348, 1080, 484, when (View::Song));
+    add (makeChooser (st), 400, 348, 1080, 484, [this] { return ! st.mixing && st.choosing; });
+    add (makeMacros (st), 1490, 190, 380, 760, rackSide);
+    add (makeMixer (st), 10, 10, 1860, 822, [this] { return st.mixing; });
+    add (makeStrip (st), 400, 840, 1080, 110);
+    strip = parts.back().part.get();
     setWantsKeyboardFocus (true);
     lab.addChangeListener (this);
     refresh();
@@ -36,92 +49,113 @@ Root::~Root()
     lab.removeChangeListener (this);
 }
 
+void Root::paint (juce::Graphics& g)
+{
+    g.fillAll (col::back);
+    g.setColour (juce::Colour (0xff1b181d));
+    for (int y = 0; y < kHeight; y += 24)
+        for (int x = 0; x < kWidth; x += 24)
+        {
+            g.fillRect (x, y, 3, 1);
+            g.fillRect (x, y, 1, 3);
+        }
+}
+
 void Root::refresh()
 {
+    pending = false;
     if (st.heldFor != std::make_pair (lab.selected, lab.variant()) || ! lab.current())
         st.held.clear();
     st.blocks.clear();
-    if (auto* c = lab.current())
-        for (auto& b : blocksOf (*c))
-            if (b.parent == 0 || st.open.count (b.parent))
-                st.blocks.push_back (b);
-    st.firstBlock = juce::jlimit (0, std::max (0, (int) st.blocks.size() - 3), st.firstBlock);
-    if (mixer->isVisible() != st.mixing)
-    {
-        mixer->setVisible (st.mixing);
-        if (isShowing())
-            grabKeyboardFocus();
-    }
+    if (const auto* c = lab.current())
+        st.blocks = blocksOf (*c);
+    else
+        st.choosing = false;
+    if (st.choosing && st.chooseId != 0 && st.block (st.chooseId) == nullptr)
+        st.choosing = false;
+    st.firstTrack = juce::jlimit (0, kTracks - 8, st.firstTrack);
+    const auto wide = juce::Rectangle<int> (10, 840, 1860, 110), narrow = juce::Rectangle<int> (400, 840, 1080, 110);
+    strip->setBounds (st.mixing ? wide : narrow);
+    bool changed = false;
     for (auto& p : parts)
-        p->rebuild();
+    {
+        const bool v = ! p.visible || p.visible();
+        changed |= v != p.part->isVisible();
+        p.part->setVisible (v);
+    }
+    if (changed && isShowing() && ! st.choosing)
+        grabKeyboardFocus();
+    for (auto& p : parts)
+        if (p.part->isVisible())
+            p.part->rebuild();
 }
 
 void Root::tickAll()
 {
     for (auto& p : parts)
-        p->tick();
+        if (p.part->isVisible())
+            p.part->tick();
 }
 
 bool Root::keyPressed (const juce::KeyPress& k)
 {
-    if (k == juce::KeyPress::spaceKey)
+    using K = juce::KeyPress;
+    const auto ctrl = juce::ModifierKeys::commandModifier;
+    if (k == K::spaceKey)
     {
         lab.play (! lab.core.playing);
         return true;
     }
-    if (k == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0))
+    if (k == K ('z', ctrl, 0))
     {
         lab.undo();
         return true;
     }
-    if (k == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0))
+    if (k == K ('y', ctrl, 0))
     {
         lab.redo();
         return true;
     }
-    if (k == juce::KeyPress::escapeKey && st.mixing)
+    if (k == K ('s', ctrl, 0))
     {
-        st.showMixer (false);
+        saveFile (st, this);
         return true;
     }
-    if (k == juce::KeyPress::escapeKey && ! st.held.empty())
+    if (k == K::escapeKey)
     {
-        st.held.clear();
-        refresh();
-        return true;
-    }
-    auto* c = st.tab == 2 && ! st.mixing ? lab.current() : nullptr;
-    const bool side = k == juce::KeyPress::leftKey || k == juce::KeyPress::rightKey,
-               up = k == juce::KeyPress::upKey || k == juce::KeyPress::downKey, del = k == juce::KeyPress::deleteKey;
-    if (c && (side || up || del))
-    {
-        // comme sur KINETAKT : fleches = decalage et roulement du pas choisi, Suppr = ses locks
-        auto p = c->patterns[(size_t) lab.variant()];
-        const auto steps = st.held.empty() ? std::set<int> { st.step } : st.held;
-        for (int i : steps)
-        {
-            auto& s = p.steps[(size_t) i];
-            if (side)
-                s.micro = juce::jlimit (-23, 23, s.micro + (k == juce::KeyPress::rightKey ? 1 : -1));
-            if (up)
-                s.retrig = juce::jlimit (1, 8, s.retrig + (k == juce::KeyPress::upKey ? 1 : -1));
-            if (del)
-                s.clearLocks();
-        }
-        lab.remember ("touche");
-        lab.setPattern (p);
-        refresh();
-        return true;
-    }
-    if (k == juce::KeyPress ('s', juce::ModifierKeys::commandModifier, 0))
-    {
-        if (lab.file != juce::File())
-            lab.save (lab.file);
+        if (st.choosing)
+            st.choosing = false;
+        else if (! st.held.empty())
+            st.held.clear();
+        else if (st.mixing)
+            st.mixing = false;
         else
-            fileMenu (st, this);
+            return false;
+        refresh();
         return true;
     }
-    return false;
+    auto* c = st.view == View::Kinetakt && ! st.mixing && ! st.choosing ? lab.current() : nullptr;
+    const bool side = k == K::leftKey || k == K::rightKey, up = k == K::upKey || k == K::downKey,
+               del = k == K::deleteKey;
+    if (! c || ! (side || up || del))
+        return false;
+    // comme sur KINETAKT : fleches = decalage et roulement du pas choisi, Suppr = ses locks
+    auto p = c->patterns[(size_t) lab.variant()];
+    const auto steps = st.held.empty() ? std::set<int> { st.step } : st.held;
+    for (int i : steps)
+    {
+        auto& s = p.steps[(size_t) i];
+        if (side)
+            s.micro = juce::jlimit (-23, 23, s.micro + (k == K::rightKey ? 1 : -1));
+        if (up)
+            s.retrig = juce::jlimit (1, 8, s.retrig + (k == K::upKey ? 1 : -1));
+        if (del)
+            s.clearLocks();
+    }
+    lab.remember ("touche");
+    lab.setPattern (p);
+    refresh();
+    return true;
 }
 
 bool Root::keyStateChanged (bool)
@@ -137,16 +171,18 @@ bool Root::keyStateChanged (bool)
 
 ProteonEditor::ProteonEditor (ProteonProcessor& p) : AudioProcessorEditor (p), root (p.lab), tips (this, 600)
 {
+    using proteon::ui::Root;
     setLookAndFeel (&look);
     juce::LookAndFeel::setDefaultLookAndFeel (&look);
     addAndMakeVisible (root);
     setResizable (true, true);
-    setResizeLimits (960, 540, 3200, 1800);
-    getConstrainer()->setFixedAspectRatio (1600.0 / 900.0);
+    setResizeLimits (Root::kWidth / 2, Root::kHeight / 2, Root::kWidth * 2, Root::kHeight * 2);
+    getConstrainer()->setFixedAspectRatio ((double) Root::kWidth / Root::kHeight);
     double s = 1;
     if (const auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
-        s = std::min ({ 1.25, d->userArea.getWidth() * 0.97 / 1600.0, (d->userArea.getHeight() - 50) * 0.97 / 900.0 });
-    setSize ((int) (1600 * s), (int) (900 * s));
+        s = std::min ({ 1.0, d->userArea.getWidth() * 0.99 / Root::kWidth,
+            (d->userArea.getHeight() - 40) * 0.99 / Root::kHeight });
+    setSize ((int) (Root::kWidth * s), (int) (Root::kHeight * s));
 }
 
 ProteonEditor::~ProteonEditor()
@@ -157,7 +193,7 @@ ProteonEditor::~ProteonEditor()
 
 void ProteonEditor::resized()
 {
-    root.setTransform (juce::AffineTransform::scale ((float) getWidth() / 1600.0f));
+    root.setTransform (juce::AffineTransform::scale ((float) getWidth() / (float) proteon::ui::Root::kWidth));
     root.setTopLeftPosition (0, 0);
 }
 

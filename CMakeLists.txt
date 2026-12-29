@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PROTEON VERSION 0.3.1 LANGUAGES C CXX)
+project(PROTEON VERSION 0.4.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,8 +40,9 @@ file(GLOB RX_STYLES "${RX}/Styles/*.json" "${RX}/Styles/Fragments/*.json")
 file(GLOB RX_EXCITATIONS "${RX}/External/modular/Excitations/*.wav")
 juce_add_binary_data(ProteonStyles NAMESPACE StylesData HEADER_NAME StylesData.h SOURCES ${RX_STYLES})
 juce_add_binary_data(ANKSFactory NAMESPACE ANKSFactory HEADER_NAME FactoryBinary.h SOURCES ${RX_EXCITATIONS})
+file(GLOB PROTEON_FONTS assets/fonts/*.ttf)
 juce_add_binary_data(ProteonFonts NAMESPACE FontData HEADER_NAME FontData.h SOURCES
-    ${RX}/Assets/Fonts/Inter-Regular.ttf ${RX}/Assets/Fonts/Inter-SemiBold.ttf ${RX}/Assets/Fonts/SpaceGrotesk-Bold.ttf)
+    ${PROTEON_FONTS})
 
 file(GLOB RX_MS1 "${RX}/External/ms1/*.cpp")
 set(RX_RMC7 ${RX}/External/rmc7/Core/Params.cpp ${RX}/External/rmc7/Core/Project.cpp ${RX}/External/rmc7/Core/Presets.cpp

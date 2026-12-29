@@ -2,7 +2,7 @@
 // Les donnees du projet : fiches, constructions, sequences, arrangement. Rien ici ne calcule de son.
 #pragma once
 
-#include "Pattern.h"
+#include "Motion.h"
 #include <array>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_graphics/juce_graphics.h>
@@ -52,19 +52,6 @@ struct Lane // automation dessinee sur la duree de la boucle, 0..1 = toute la pl
     float at (float x) const;
 };
 
-struct MacroTarget
-{
-    Target t;
-    float lo = 0, hi = 1;
-};
-
-struct Macro
-{
-    String name;
-    float value = 0;
-    std::vector<MacroTarget> targets;
-};
-
 struct Sheet // la fiche de recherche : d'ou vient ce son
 {
     String style, styleName, variante, surprise, description;
@@ -96,22 +83,22 @@ struct Construction
     double waveRate = 48000;
     std::vector<ModuleInst> chain;
     std::array<Pattern, kVariants> patterns;
-    std::array<Macro, 4> macros;
+    std::array<Macro, kMacros> macros;
     std::vector<Lane> lanes;
     float trimDb = 0;
     std::vector<int> transpose; // progression harmonique : demi-tons par mesure (vide = aucune)
     int harmonyBars = 0;        // duree de la progression suivie par le son
     bool driven = true;         // le sequenceur commun joue les notes (sinon : son tenu par le module d'origine)
+    int tune = 0;               // transposition des notes jouees, en demi-tons
+    Life life;
 
     ModuleInst* find (int id);
     const ModuleInst* find (int id) const;
     // duree du motif et de son harmonie, en doubles-croches (base des automations)
     double loopLen16 (int variant) const;
 
-    double clipLen16 (int variant, const Neighbours* above = nullptr) const
-    {
-        return clipLength (patterns[(size_t) variant], loopLen16 (variant), above);
-    }
+    // duree de la boucle calculee : conditions, hasard, puis mouvements des macros et Vie
+    double clipLen16 (int variant, const Neighbours* above = nullptr) const;
 };
 
 juce::uint64 nextRevision(); // toujours croissant, jamais reutilise (meme apres une annulation)
@@ -201,6 +188,8 @@ struct Project
     std::array<BusState, 2> buses;
     std::vector<RackLink> links;
     float masterDb = kMasterDb;
+    Tone masterTone;
+    float glue = 0; // compresseur du mix entier, 0 = retire
     bool limiter = true, limiterLoud = false;
     float ceilingDb = -1, pushDb = 0;
     int nextId = kFirstInst;
@@ -217,6 +206,10 @@ struct Project
     {
         tracks[(size_t) track].patternRevision[(size_t) variant] = nextRevision();
     }
+
+    // un son entier (voix, modules, motifs, macros) pour la bibliotheque
+    static juce::var soundToVar (const Construction&, const String& name);
+    static std::unique_ptr<Construction> soundFromVar (const juce::var&, String& name, String& error);
 
     bool transitionAt (int track, int blockIndex, int& fromVariant) const;
     int blockAt (int track, int bar) const;

@@ -16,9 +16,62 @@ ParamInfo makeInfo (const char* n, float lo, float hi, float d, juce::StringArra
     p.max = hi;
     p.def = d;
     p.step = step;
+    for (auto& n : c)
+        n = n.length() > 4 ? calm (n) : n; // ALLER-RETOUR, SINUS... mais pas FILL
     p.choices = std::move (c);
     p.unit = u;
     return p;
+}
+
+String tagOf (const Step& s)
+{
+    if (s.cond)
+        return conditionNames()[s.cond];
+    if (s.retrig > 1)
+        return U8 ("×") + String (s.retrig);
+    if (s.prob < 100)
+        return String (s.prob) + " %";
+    return "v" + String (s.vel);
+}
+
+// ====================================================================== les huit reglages d'un pas
+std::array<ParamInfo, 8> trigInfos()
+{
+    juce::StringArray notes;
+    for (int i = 0; i < 128; ++i)
+        notes.add (noteName (i));
+    auto duration = makeInfo ("Durée", 0.05f, 64, 1, {}, "pas", 0);
+    duration.skew = 0.35f;
+    const auto conditions = conditionNames();
+    return { makeInfo ("Note", 0, 127, 48, notes), makeInfo ("Vélocité", 1, 127, 100), duration,
+        makeInfo ("Chance", 0, 100, 100, {}, "%"),
+        makeInfo ("Condition", 0, (float) conditions.size() - 1, 0, conditions), makeInfo ("Décalage", -23, 23, 0),
+        makeInfo ("Répéter", 1, 8, 1), makeInfo ("Glisser", 0, 1, 0, { "non", "oui" }) };
+}
+
+void setTrig (Step& s, int knob, float v)
+{
+    switch (knob)
+    {
+        case trNote: s.note = (int) v; break;
+        case trVelocity: s.vel = (int) v; break;
+        case trLength:
+            s.len = juce::jlimit (1, 64, (int) std::ceil (v - 1e-4f));
+            s.gate = juce::jlimit (5, 100, juce::roundToInt (v / (float) s.len * 100));
+            break;
+        case trChance: s.prob = (int) v; break;
+        case trCondition: s.cond = (int) v; break;
+        case trMicro: s.micro = (int) v; break;
+        case trRepeat: s.retrig = (int) v; break;
+        default: s.slide = v > 0.5f;
+    }
+}
+
+float getTrig (const Step& s, int knob)
+{
+    const float v[] = { (float) s.note, (float) s.vel, (float) s.len * (float) s.gate / 100, (float) s.prob,
+        (float) s.cond, (float) s.micro, (float) s.retrig, s.slide ? 1.0f : 0.0f };
+    return v[knob];
 }
 
 Pattern* SeqModel::pat() const
@@ -85,24 +138,7 @@ void SeqModel::edit (const std::function<void (Step&)>& f, bool wake)
 
 const ParamInfo* SeqModel::paramOf (Target t) const
 {
-    static const ParamInfo macro = []
-    {
-        ParamInfo p;
-        p.name = "Macro";
-        return p;
-    }();
-    if (t.block < 0)
-        return nullptr;
-    for (auto& b : st.blocks)
-        if (b.id == t.block && t.param >= 0 && t.param < (int) b.params.size())
-            return &b.params[(size_t) t.param];
-    if (t.block == kMacroBlock)
-        return &macro;
-    // une brique d'un sous-rack ferme
-    const auto* c = lab.current();
-    const auto* m = c ? c->find (t.block) : nullptr;
-    const auto* i = m ? findInfo (m->type) : nullptr;
-    return i && t.param >= 0 && t.param < (int) i->params.size() ? &i->params[(size_t) t.param] : nullptr;
+    return t.block < 0 ? nullptr : paramInfo (st.blocks, t);
 }
 
 String SeqModel::nameOf (Target t, const String& none) const
@@ -111,11 +147,9 @@ String SeqModel::nameOf (Target t, const String& none) const
     if (! i)
         return none;
     if (t.block == kMacroBlock)
-        return "MACRO " + String (t.param + 1);
-    for (auto& b : st.blocks)
-        if (b.id == t.block)
-            return b.title + " : " + i->name;
-    return i->name;
+        return "Macro " + String (t.param + 1);
+    const auto* b = st.block (t.block);
+    return b ? b->title + " : " + i->shown() : i->shown();
 }
 
 void SeqModel::chooseLock (juce::Component* at)

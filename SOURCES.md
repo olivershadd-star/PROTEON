@@ -17,3 +17,6 @@ Les regles du sequenceur viennent de KINETAKT 0.10.0 (https://github.com/olivers
 Briques tierces et licences : `third_party/modular/THIRD_PARTY_NOTICES.md`,
 `third_party/randomizer-x/External/SOURCES.md` (Surge XT en GPL-3, Plaits en MIT, Airwindows en MIT, RMC7 en AGPL-3).
 JUCE 8.0.17 est utilise sous AGPL-3.
+
+Polices de l'ecran, prises sur Google Fonts sans changement (`assets/fonts`, licence SIL OFL 1.1, textes a cote) :
+Barlow Semi Condensed, Chakra Petch, Share Tech Mono.

@@ -1,99 +1,109 @@
-PROTEON 0.3.1 - prototype - ANKS Labs
+PROTEON 0.4.0 - prototype - ANKS Labs
 =====================================
 
 DEMARRER
 1. Lance PROTEON.exe (rien a installer).
-2. Roue dentee (en haut a droite) : carte son et claviers MIDI.
-3. Onglet RECHERCHE : choisis un style, puis TIRER UN MORCEAU.
+2. Roue dentee, en haut a gauche : carte son et claviers MIDI.
+3. Au centre en haut : le nom du style est dans le bouton rouge. Clique-le
+   pour en changer, puis clique TIRER. Un morceau entier arrive.
    Chaque piste entre des que son son est calcule.
 
-CE QUE TU VOIS
-- Case avec des notes : son pas encore calcule. Avec une onde : pret.
-- Trait ambre sous une case : calcul en cours. Point ambre : son a refaire
-  apres une modification (il se refait tout seul).
-- Case rouge : elle joue.
+LE PLAN DE L'ECRAN (celui de MODULAR)
+- Rouge = ce qui vient de MODULAR. Ambre = ce qui vient de RANDOMIZER X.
+- A gauche : les 16 pistes. Clique une piste : tout l'ecran la montre.
+  A a H : ses variantes. Cadenas = la garder, TIRER n'y touche plus.
+- Au centre : quatre vues, RACK, KINETAKT, DESSIN, MORCEAU.
+- En haut : deux ecrans ambre, et Voix & Master a droite.
+- A droite : les 8 macros. En bas : la lecture et les 16 pas.
 
-TIRAGE
-- OUVERTURE et SURPRISES : celles de RANDOMIZER X. Auto = la recette decide.
-- + MODULAR : combien de modules de MODULAR sont ajoutes a la fin du son.
-- + SOUS-RACKS : petits racks de 2 ou 3 briques RANDOMIZER X.
-- SOURCES MOD. : chance de remplacer la voix RX par ZCR ou par les
-  oscillateurs de MODULAR. Tout a zero = du RANDOMIZER X pur.
-- A droite, la FICHE dit d'ou vient le son et ce qui a ete ajoute.
+LES ECRANS AMBRE
+- Clic sur une ligne pour la choisir. Molette ou glisser pour la regler.
+  Les fleches et OK font pareil. Clic droit : valeur de depart, taper une valeur.
+- Ecran A : Tirage, Voix RX, Osc, ZCR, Wave, Biblio, Projets.
+- Ecran B : Fiche (d'ou vient le son), Melange, Enveloppe, Hauteur, Vie, Figer.
 
-- SALETE : a zero au depart, le tirage n'ajoute aucun module qui salit
-  (saturation, bitcrusher, ring mod...). Plus tu montes, plus il peut en sortir.
+TIRAGE (ecran A)
+- Ouverture et Surprises : celles de RANDOMIZER X. Auto = la recette decide.
+- Modules MODULAR, Sous-racks, Sources MODULAR : combien le tirage en ajoute.
+  Tout a zero = du RANDOMIZER X pur.
+- Salete : a zero au depart, le tirage n'ajoute aucun module qui salit.
+- Refaire la piste : une autre version de la piste choisie.
+- Mauvais tirage : ce melange sortira moins souvent.
 
-TABLE DE MIXAGE
-- Bouton TABLE DE MIXAGE en haut de la SESSION. Echap pour revenir.
-- Volume : glisser. Maj = tres fin. Molette = 0,5 dB. Double-clic = 0 dB.
-  Clique le chiffre pour le taper.
-- CRETE : le coup le plus fort depuis le debut. Rouge = trop fort. Clique
-  dessus pour l'effacer.
-- GAIN : niveau du son avant les filtres, regle tout seul au premier calcul.
-- COUPE-BAS, GRAVES, MEDIUM, AIGUS : les filtres de la piste.
-- REVERBE et DELAY ont leur tranche : volume, coupe-bas, coupe-haut.
-- LIMITEUR : PROPRE ne touche a rien sous le plafond. FORT pousse de 4 dB et
-  serre plus. COUPE = aucune protection.
-- REMETTRE LES NIVEAUX A PLAT : tous les volumes a 0, chaque son a son niveau.
-
-CONSTRUCTION
-- Clique une piste : sa chaine s'ouvre en bas. Molette : la parcourir.
-- + : ajouter un module. Bouton a trois points : tous les reglages, ouvrir un
-  sous-rack, deplacer, retirer.
-- SOURCE : voix RX, oscillateurs, ZCR (200 presets) ou un WAV a toi.
+LE RACK
+- Le signal passe de A a J. Six modules visibles, fleches ou molette pour la suite.
+- Emplacement libre : Module MODULAR, Module RANDOMIZER X, Sous-rack RX.
+- Le nom du module ouvre le menu : 81 modules ranges par famille, avec une
+  recherche. « Ecouter en place » l'essaie sans fermer le menu.
+- Glisse un module par le haut de sa boite pour le changer de place.
+- Bouton a trois points : tous ses reglages sur les ecrans, deplacer, retirer.
 - Potard : glisser ou molette. Maj = fin. Double-clic = valeur de depart.
-  Clic droit = macro, automation, taper une valeur.
-- Des que tu touches un reglage pendant la lecture, la piste passe en DIRECT.
-  Quelques secondes apres ta derniere retouche, elle redevient un son calcule.
-- ECOUTE DIRECTE (en bas) : reste en direct, clavier MIDI compris.
+  Clic droit = macro, automation, lock, taper une valeur.
+- Des que tu touches un reglage pendant la lecture, la piste passe en direct.
+  Quelques secondes apres, elle redevient un son calcule.
 
-SEQUENCE : LE SEQUENCEUR DE KINETAKT
-- 16 touches de pas en bas : clic = poser et choisir le pas ; reclic = retirer.
-- TRIG : note, velocite, duree, probabilite, condition, decalage, roulement,
-  glisse du pas choisi. Fleches du clavier : decalage et roulement.
+LES MACROS (8 par piste)
+- Clic droit sur un potard du rack, « Relier au macro ».
+- Rec : tourne le potard pendant un tour de boucle, ton geste est garde.
+- Crayon : dessiner son mouvement. Trois points : LFO, duree, cibles, nom.
+- MIDI : clique, puis tourne un potard de ton controleur. Maj + clic : oublier.
+- Effacer : le mouvement s'arrete, le potard reprend la main.
+
+DESSIN
+- Un onglet par macro. Main, LFO, Dessin, Geste.
+- Paliers, Courbe ou Main levee, de 1 a 16 mesures. Les traits rouges
+  au-dessus montrent les notes : tu dessines en face des coups.
+- Formes : une forme toute faite. Lisser, Varier, Inverser, Copier, Coller.
+- « Un reglage » : l'automation d'un seul potard, avec des points.
+
+KINETAKT
+- 16 touches en bas : clic = poser et choisir le pas ; reclic = retirer.
 - Dans la grille : clic = poser ou retirer, glisser = hauteur et duree.
-- Conditions : 1:4 = au 1er tour sur 4. FILL = seulement avec FILL enfonce.
+- Conditions : 1:4 = au 1er tour sur 4. FILL = seulement avec Fill enfonce.
   PRE = si le dernier pas a condition a joue. NEI = pareil, mais sur la piste
   juste avant. 1ST = au premier tour de la boucle.
-- FILL : maintenir le bouton ou la touche F. Clic droit : rester enfonce.
-- La boucle s'allonge toute seule (16 mesures au plus) pour que les conditions
-  et le hasard aient le temps de changer.
+- Fill : maintenir le bouton ou la touche F. Clic droit : rester enfonce.
+- Fleches du clavier : decalage et repetition du pas choisi.
+- LOCKS : clic droit sur un pas, il est tenu. Tourne n'importe quel potard :
+  il ne change que sur ce pas. Echap = relacher.
+- Ligne LOCK : dessine un reglage sur tous les pas. Clic droit pour effacer.
+- LFO, Arpege, Sequence (swing, porte, chance) : en bas a droite.
+- Varier : les sept autres variantes sont fabriquees a partir de celle-ci.
+  Clic droit sur une lettre : la garder ou la copier.
+- Generer : euclidien, hasard, muter, velocites, accidents, fill...
+- Live rec : joue sur ton clavier MIDI, les notes se posent sur les pas.
 
-LOCKS : UN REGLAGE POUR UN SEUL PAS
-- Clic droit sur un ou plusieurs pas : ils sont tenus (contour blanc).
-- Tourne n'importe quel potard : il ne change que sur ces pas. Echap = relacher.
-- La ligne LOCK montre un reglage sur tous les pas : dessine a la souris, clic
-  droit pour effacer. Clic sur son nom pour choisir un autre reglage.
-- Un lock sur un pas vide change le son sans jouer de note (lock seul).
-- GLISSER VERS LE SUIVANT : la valeur glisse jusqu'au prochain lock.
+VIE, FIGER, BIBLIOTHEQUE
+- Vie : les reglages flottent un peu, chacun a sa facon.
+- Figer dans la bibliotheque : le son devient un WAV.
+- Figer et charger : la boucle arrive sur une piste neuve, avec un rack neuf.
+- Biblio : tes sons enregistres, tes sons figes, tes dossiers de WAV.
+  Clic = ecouter. OK ou double-clic = charger sur la piste.
 
-LFO, ARP
-- LFO : choisis une destination, ce potard bouge tout seul en mesure.
-- ARP : l'accord est joue note par note (une voix par piste).
-  TENIR : l'arpege court jusqu'a la note suivante.
+MORCEAU
+- Choisis une lettre et peins. Gomme pour effacer, Fondu pour glisser d'une
+  variante a l'autre. Clic droit sur un bloc : les memes choix.
+- Clique une section (INTRO, DROP...) pour la jouer en boucle, reclique pour
+  la liberer. Structure auto : une nouvelle structure.
+- « Jouer le morceau » allume : la lecture suit ce plan.
 
-VARIER
-- Choisis la variante que tu aimes (A par exemple), regle de leger a mechant,
-  puis VARIER : les sept autres sont fabriquees a partir d'elle.
-  B frappe et timbre, C notes qui bougent, D relance de fin, E allege,
-  F plus dense, G deplace, H break.
-- PISTE ou MORCEAU. Le kick techno et les pistes verrouillees ne bougent pas.
-- Clic droit sur une lettre : la verrouiller ou la copier.
-- GENERER : euclidien, hasard, muter, velocites, accidents, locks, hauteurs,
-  fill, decaler, inverser, sur la variante affichee.
-- LIVE REC : joue sur ton clavier MIDI, les notes se posent sur les pas.
-
-ARRANGEMENT
-- Pinceau A a H, clic droit = transition.
-- C9 : clique une section pour la jouer en boucle, reclique pour la retirer.
+MIXAGE (bouton en haut a droite, Echap pour revenir)
+- Volume : glisser. Maj = tres fin. Molette = 0,5 dB. Double-clic = 0 dB.
+  Clique le chiffre pour le taper.
+- Pic rouge = trop fort. Clique dessus pour l'effacer.
+- Gain : niveau du son avant les filtres, regle tout seul au premier calcul.
+- Limiteur : Propre ne touche a rien sous le plafond. Fort pousse de 4 dB.
+- Colle : un compresseur doux sur tout le mix. A zero, le son n'est pas touche.
+- Niveaux a plat : tous les volumes a 0, chaque son a son niveau.
 
 FICHIERS
-- Bouton dossier : enregistrer, exporter les boucles, exporter le morceau.
+- Bouton dossier : ouvrir, enregistrer, exporter les boucles ou le morceau.
   Tout va dans Documents / ANKS Labs / PROTEON.
+- Les morceaux des versions 0.1 a 0.3 s'ouvrent.
+- Espace : lecture. Ctrl+Z / Ctrl+Y : annuler, refaire. Ctrl+S : enregistrer.
 
 PAS ENCORE DANS CE PROTOTYPE
-- L'affectation des controleurs (MIDI Mix, pads, BeatStep, EasyControl).
-  Seules les notes d'un clavier MIDI sont recues.
-- La courbe MOUVEMENT et le bouton LIBERTE de RANDOMIZER X.
+- Les pads et les faders des controleurs (MIDI Mix, BeatStep, EasyControl) :
+  seules les notes et les potards des macros sont recus.
+- Le bouton LIBERTE de RANDOMIZER X.
 - Le VST3 : programme autonome seulement.

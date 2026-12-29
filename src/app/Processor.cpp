@@ -38,6 +38,8 @@ void ProteonProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuff
             lab.midiSeen = true;
             lab.core.keyboard (msg.getNoteNumber(), msg.getFloatVelocity(), msg.isNoteOn());
         }
+        else if (msg.isController())
+            lab.core.controller (msg.getControllerNumber(), msg.getChannel(), (float) msg.getControllerValue() / 127);
     }
     midi.clear();
     if (b.getNumChannels() < 2)

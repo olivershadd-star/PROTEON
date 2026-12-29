@@ -210,6 +210,48 @@ void Limiter::process (float* l, float* r, int n, const LimiterSettings& s)
     shown = std::max (red < 0.05f ? 0.0f : red, shown * std::exp (-(float) n / (0.3f * (float) sr)));
 }
 
+// ====================================================================== colle
+void Glue::prepare (double s)
+{
+    sr = s;
+    held = 0;
+    dose = shown = 0;
+}
+
+void Glue::process (float* l, float* r, int n, float amount)
+{
+    if (amount < 0.005f && dose < 0.0005f)
+    {
+        held = 0;
+        dose = shown = 0;
+        return;
+    }
+    const double attack = 1 - std::exp (-1 / (0.012 * sr)), release = 1 - std::exp (-1 / (0.18 * sr));
+    const float slide = 1 - std::exp (-1 / (0.02f * (float) sr));
+    double most = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        dose += slide * (amount - dose);
+        // plus de colle : un seuil plus bas et une pente plus raide, avec un genou de 8 dB
+        const double threshold = -9 - 13 * dose, slope = 0.35 + 0.3 * dose, knee = 8;
+        const double level = 20 * std::log10 (std::max ({ std::abs (l[i]), std::abs (r[i]), 1e-6f }));
+        const double over = level - threshold;
+        double want = 0;
+        if (over > knee / 2)
+            want = over * slope;
+        else if (over > -knee / 2)
+            want = slope * (over + knee / 2) * (over + knee / 2) / (2 * knee);
+        held += (want > held ? attack : release) * (want - held);
+        most = std::max (most, held);
+        // le niveau moyen est rendu, et la dose fondue : a zero il ne reste rien
+        const float gain = (float) std::exp ((dose * 4.5 - held) * 0.11512925464970229);
+        const float wet = std::min (1.0f, dose * 8);
+        l[i] += wet * (l[i] * gain - l[i]);
+        r[i] += wet * (r[i] * gain - r[i]);
+    }
+    shown = std::max ((float) most, shown * std::exp (-(float) n / (0.3f * (float) sr)));
+}
+
 // ====================================================================== niveau de depart
 float autoLevel (const String& role, float rmsDb, float peakDb)
 {

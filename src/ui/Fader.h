@@ -5,12 +5,11 @@
 
 namespace proteon::ui
 {
-String decibels (float db); // "-3,5", "-∞"
-
 class Fader final : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    Fader();
+    explicit Fader (bool large = false); // large : le master
+    juce::Colour accent = col::red;
     void update (float db);                              // valeur venue du projet
     void meter (float left, float right, float highest); // niveaux entendus, plus forte crete
 
@@ -31,14 +30,13 @@ public:
 
 private:
     juce::Rectangle<float> track() const;
-
-    juce::Rectangle<int> box() const { return { 2, getHeight() - 36, getWidth() - 4, 21 }; }
-
+    juce::Rectangle<int> box() const;  // le chiffre
+    juce::Rectangle<int> foot() const; // la crete
+    juce::Rectangle<float> meters() const;
     void change (float db);
     void type();
-    void paintMeter (juce::Graphics&) const;
-    void paintScale (juce::Graphics&) const;
 
+    const bool large;
     float value = 0, place = 0; // place : precise, pendant un geste
     int lastY = 0;
     bool dragging = false, typing = false;

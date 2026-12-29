@@ -102,6 +102,20 @@ private:
     float shown = 0;
 };
 
+// COLLE : un compresseur doux sur le mix entier. A zero, le son passe sans etre touche
+class Glue
+{
+public:
+    void prepare (double sr);
+    void process (float* l, float* r, int n, float amount); // 0 a 1
+
+    float reductionDb() const { return shown; }
+
+private:
+    double sr = 48000, held = 0; // held : ce qu'il retient, en dB
+    float dose = 0, shown = 0;
+};
+
 // Niveau de depart d'un son tire : volume moyen de son role, sans que ses coups depassent la reserve
 float autoLevel (const String& role, float rmsDb, float peakDb);
 } // namespace proteon

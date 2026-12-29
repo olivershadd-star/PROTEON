@@ -16,21 +16,33 @@ inline String U8 (const char* s)
     return String::fromUTF8 (s);
 }
 
-String upper (String); // majuscules avec accents, identiques sur tous les systemes
+String upper (String);    // majuscules avec accents, identiques sur tous les systemes
+String accented (String); // les noms de styles, avec leurs accents
+String calm (String);     // « RÉSONANCE » s'affiche « Résonance » ; un nom deja en minuscules ne change pas
 
 constexpr int kBlock = 32;    // sous-bloc de calcul
 constexpr int kVariants = 8;  // A a H
 constexpr int kTracks = 16;   // pistes d'organisation et de lecture audio
 constexpr int kMaxSteps = 64; // sequenceur Kinetakt
 
+enum class Scale // comment lire la valeur d'un reglage
+{
+    Plain,
+    Doubling, // les modules Surge comptent les durees et vitesses en doublements : -4 = 1/16 de seconde
+    Semitones // et les frequences en demi-tons autour de 440 Hz
+};
+
 struct ParamInfo
 {
-    String name;
+    String name;     // nom d'origine : les recettes s'en servent
+    String label {}; // nom montre a l'ecran, vide = le meme
     float min = 0, max = 1, def = 0;
     float step = 0; // 0 = continu
     float skew = 1; // course du potard (comme juce::NormalisableRange)
     String unit;
     juce::StringArray choices;
+    String rest; // ce qui s'affiche a la valeur de depart : « non » pour un filtre ouvert
+    Scale scale = Scale::Plain;
     bool hidden = false;
     bool rebuild = false; // le module doit etre reconstruit quand ce reglage change
 
@@ -58,6 +70,13 @@ struct ParamInfo
     }
 
     String text (float v) const;
+    float real (float v) const; // la valeur en vraies secondes ou en vrais hertz
+
+    bool asPercent() const { return unit.isEmpty() && step == 0 && choices.isEmpty() && min >= -1 && max == 1; }
+
+    float parse (const String&) const; // une valeur tapee au clavier
+
+    const String& shown() const { return label.isEmpty() ? name : label; }
 };
 
 enum class Origin
@@ -71,6 +90,7 @@ struct ModuleInfo
 {
     String type; // identifiant stable avec provenance : "modular.granular", "rx.DELAY"
     String name, category, help;
+    String title, family; // montres a l'ecran, en francais (Names.cpp)
     Origin origin = Origin::Modular;
     std::vector<ParamInfo> params;
     bool insertable = true; // traitement audio utilisable dans la chaine
@@ -100,6 +120,8 @@ const std::vector<ModuleInfo>& catalog();
 const ModuleInfo* findInfo (const String& type);
 std::unique_ptr<AudioModule> createModule (const String& type, const std::vector<float>& params);
 String originName (Origin);
+void nameInFrench (std::vector<ModuleInfo>&);
+const juce::StringArray& moduleFamilies(); // ordre du menu des modules
 
 // Inscriptions faites par les deux ponts
 void registerModularCatalog (std::vector<ModuleInfo>&);

@@ -29,6 +29,45 @@ bool Lab::nextRequest (RenderRequest& q, bool countOnly)
 {
     int count = 0;
     bool found = false;
+    if (freezing.wanted && project.tracks[(size_t) freezing.track].c)
+    {
+        // un son a figer passe devant ; il ne remplace le rendu d'aucune piste
+        ++count;
+        found = true;
+        if (! countOnly)
+        {
+            q.c = std::make_unique<Construction> (*project.tracks[(size_t) freezing.track].c);
+            q.context = contextOf (project, freezing.track);
+            q.track = -1;
+            q.variant = freezing.variant;
+            q.fill = false;
+            q.bpm = project.bpm;
+            q.sr = sr;
+            if (freezing.kind != Freeze::Everything)
+                q.c->chain.clear();
+            if (freezing.kind == Freeze::Note)
+            {
+                auto& p = q.c->patterns[(size_t) freezing.variant];
+                int note = 48;
+                for (int i = p.length; --i >= 0;)
+                    if (p.steps[(size_t) i].on)
+                        note = p.steps[(size_t) i].note;
+                p = {};
+                p.length = 64;
+                p.steps[0].on = true;
+                p.steps[0].note = note;
+                p.steps[0].len = 8;
+                p.steps[0].vel = 110;
+                q.c->patterns[0] = p;
+                q.c->transpose.clear();
+                q.c->harmonyBars = 0;
+                q.c->life = {};
+                q.context = {};
+                q.context.helpers.resize (rxHelpers (*q.c).size());
+            }
+            return true;
+        }
+    }
     std::array<juce::uint8, kTracks> seen {};
     auto prepare = [&] (int t, int v)
     {
@@ -122,6 +161,11 @@ bool Lab::nextRequest (RenderRequest& q, bool countOnly)
 
 void Lab::store (RenderRequest& q, AssetPtr a)
 {
+    if (q.track < 0)
+    {
+        frozen (q, a);
+        return;
+    }
     if (! a)
         return;
     auto& t = project.tracks[(size_t) q.track];
@@ -170,6 +214,8 @@ void Lab::timerCallback()
         else
             ++i;
     drainPlayed();
+    drainControllers();
+    followGesture();
     if (live && track().autoTrim)
     {
         // pas encore de son calcule pour connaitre son niveau : on suit la plus forte crete entendue
